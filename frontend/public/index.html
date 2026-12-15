@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#09090B" />
+  <meta name="description" content="Waxtaan : discute anonymement et instantanément avec un Sénégalais au hasard, au pays ou dans la diaspora." />
+  <title>Waxtaan · Parle à un Sénégalais au hasard</title>
+
+  <!-- Polices -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html, body { height: 100%; background: #09090B; }
+    body { font-family: 'Inter', system-ui, sans-serif; color: #f4f4f5; -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
+
+    /* Grain subtil */
+    .grain::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .06; mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    }
+
+    /* Halo lumineux émeraude / ambre derrière le titre */
+    .halo {
+      position: absolute; left: 50%; top: 42%; width: min(900px, 140vw); height: min(700px, 110vw);
+      transform: translate(-50%, -50%); pointer-events: none;
+      background:
+        radial-gradient(closest-side, rgba(16,185,129,.08), transparent 70%),
+        radial-gradient(closest-side at 70% 60%, rgba(251,191,36,.08), transparent 70%);
+      filter: blur(20px);
+    }
+
+    /* Dégradé sénégalais discret */
+    .sn-gradient { background: linear-gradient(90deg, #10B981, #FBBF24, #F43F5E); }
+    .sn-text { background: linear-gradient(90deg, #10B981, #FBBF24, #F43F5E); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+    /* Bulles : apparition douce */
+    @keyframes bulle-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .bulle-in { animation: bulle-in .28s ease-out both; }
+
+    /* Changement de vue */
+    @keyframes vue-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .vue-in { animation: vue-in .4s ease-out both; }
+
+    /* Indicateur de frappe */
+    @keyframes saut { 0%, 80%, 100% { transform: translateY(0); opacity: .4; } 40% { transform: translateY(-3px); opacity: 1; } }
+    .point-frappe { width: 4px; height: 4px; border-radius: 9999px; background: #a1a1aa; display: inline-block; animation: saut 1.1s infinite ease-in-out; }
+    .point-frappe:nth-child(2) { animation-delay: .15s; }
+    .point-frappe:nth-child(3) { animation-delay: .3s; }
+
+    /* Bouton Suivant : état de confirmation (rouge ambré) */
+    .btn-next[data-confirm="true"] {
+      background: rgba(249, 115, 22, .15); border-color: rgba(251, 146, 60, .55); color: #fdba74;
+      box-shadow: 0 0 24px -8px rgba(249, 115, 22, .6);
+    }
+
+    /* Scrollbar discrète */
+    .scroll-fin { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.12) transparent; }
+    .scroll-fin::-webkit-scrollbar { width: 6px; }
+    .scroll-fin::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 9999px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::after, *::before { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+
+<body class="h-[100dvh] overflow-hidden bg-[#09090B] text-zinc-100 selection:bg-emerald-500/30">
+
+  <!-- ===================================================== -->
+  <!-- VUE 1 : ACCUEIL                                        -->
+  <!-- ===================================================== -->
+  <main id="view-home" class="grain vue-in relative flex h-[100dvh] flex-col overflow-hidden">
+    <div class="halo" aria-hidden="true"></div>
+
+    <!-- Top bar -->
+    <header class="relative z-10 flex items-center justify-between px-5 py-4 sm:px-8 sm:py-5">
+      <div class="flex items-center gap-2.5">
+        <span class="font-display text-xl font-bold tracking-tighter text-white">Waxtaan</span>
+        <span class="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider sn-text">SN</span>
+      </div>
+
+      <div class="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 backdrop-blur-xl" role="status" aria-live="polite">
+        <span class="relative flex h-2 w-2">
+          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60"></span>
+          <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+        </span>
+        <span class="font-mono text-xs text-zinc-300"><span id="online-count-home" class="font-semibold text-white">0</span> en ligne</span>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="relative z-10 flex flex-1 flex-col items-center justify-center px-5 pb-10 text-center">
+      <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-zinc-300 backdrop-blur-xl">
+        <span class="sn-text">✦</span>
+        <span>100&nbsp;% Anonyme • Messages éphémères</span>
+        <span class="ml-1 hidden rounded border border-white/10 px-1.5 py-px font-mono text-[10px] tracking-wider text-zinc-400 sm:inline">SN • 221</span>
+      </div>
+
+      <h1 class="font-display max-w-3xl bg-gradient-to-b from-white to-zinc-400 bg-clip-text text-4xl font-bold leading-[1.08] tracking-tight text-transparent sm:text-6xl">
+        Parle à un Sénégalais au hasard.
+      </h1>
+
+      <p class="mt-5 max-w-md text-balance text-zinc-400">
+        Clique, discute instantanément avec quelqu'un du pays ou de la diaspora, et passe au suivant quand tu veux.
+      </p>
+
+      <!-- Sélecteur de salon (segmented control) -->
+      <div id="segment" role="radiogroup" aria-label="Choisir un salon"
+           class="relative mt-9 grid w-full max-w-sm grid-cols-3 rounded-full border border-white/10 bg-zinc-900/60 p-1 ring-1 ring-inset ring-white/5 backdrop-blur-xl">
+        <span id="segment-pill" aria-hidden="true"
+              class="absolute bottom-1 left-1 top-1 w-[calc((100%-0.5rem)/3)] rounded-full bg-white/10 ring-1 ring-inset ring-white/10 transition-transform duration-300 ease-out"></span>
+        <button type="button" role="radio" aria-checked="true" data-room="all"
+                class="seg-btn relative z-10 rounded-full px-2 py-2 text-[13px] font-medium text-white transition-colors duration-300 sm:text-sm">Tout le monde</button>
+        <button type="button" role="radio" aria-checked="false" data-room="senegal"
+                class="seg-btn relative z-10 rounded-full px-2 py-2 text-[13px] font-medium text-zinc-400 transition-colors duration-300 hover:text-zinc-200 sm:text-sm">Sénégal 🇸🇳</button>
+        <button type="button" role="radio" aria-checked="false" data-room="diaspora"
+                class="seg-btn relative z-10 rounded-full px-2 py-2 text-[13px] font-medium text-zinc-400 transition-colors duration-300 hover:text-zinc-200 sm:text-sm">Diaspora 🌍</button>
+      </div>
+
+      <!-- CTA -->
+      <div class="group relative mt-6">
+        <div class="sn-gradient absolute -inset-[1.5px] rounded-2xl opacity-0 blur-[2px] transition-opacity duration-300 ease-out group-hover:opacity-100" aria-hidden="true"></div>
+        <button id="btn-start" type="button"
+                class="relative inline-flex items-center gap-2.5 rounded-2xl bg-emerald-500 px-8 py-4 font-semibold text-zinc-950 shadow-[0_0_40px_-10px_rgba(16,185,129,0.5)] transition-all duration-300 ease-out hover:bg-emerald-400 hover:shadow-[0_0_50px_-8px_rgba(16,185,129,0.65)] active:scale-[0.98] disabled:cursor-wait disabled:opacity-60 disabled:hover:bg-emerald-500 disabled:hover:shadow-[0_0_40px_-10px_rgba(16,185,129,0.5)] disabled:active:scale-100" disabled aria-busy="true">
+          <span id="btn-start-spinner" class="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-zinc-950/25 border-t-zinc-950"></span>
+          <span id="btn-start-label">Connexion au serveur...</span>
+          <i id="btn-start-arrow" data-lucide="arrow-right" class="hidden h-5 w-5 transition-transform duration-300 ease-out group-hover:translate-x-1"></i>
+        </button>
+      </div>
+
+      <p id="server-status" role="status" aria-live="polite" class="mt-3 min-h-[1.25rem] max-w-xs text-xs text-zinc-500"></p>
+
+      <p class="mt-8 flex items-center gap-1.5 text-xs text-zinc-500">
+        <i data-lucide="lock" class="h-3.5 w-3.5"></i>
+        Aucun compte, aucune donnée enregistrée.
+      </p>
+    </section>
+  </main>
+
+  <!-- ===================================================== -->
+  <!-- VUE 2 : SALLE DE DISCUSSION                            -->
+  <!-- ===================================================== -->
+  <main id="view-chat" class="grain relative hidden h-[100dvh] flex-col overflow-hidden">
+    <div class="halo opacity-60" aria-hidden="true"></div>
+
+    <!-- Barre de statut -->
+    <header class="relative z-10 border-b border-white/10 bg-zinc-900/60 px-3 py-3 ring-1 ring-inset ring-white/5 backdrop-blur-xl sm:px-6">
+      <div class="mx-auto flex w-full max-w-2xl items-center gap-2">
+        <button id="btn-home" type="button" aria-label="Retour à l'accueil"
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-zinc-400 transition-all duration-300 hover:bg-white/10 hover:text-white active:scale-[0.96]">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+
+        <!-- État : recherche -->
+        <div id="st-search" class="flex min-w-0 flex-1 items-center justify-between gap-3">
+          <div class="flex min-w-0 items-center gap-2.5">
+            <span class="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-white/15 border-t-emerald-400"></span>
+            <span class="truncate text-sm text-zinc-300">Recherche d'un partenaire...</span>
+          </div>
+          <button id="btn-cancel" type="button"
+                  class="shrink-0 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-zinc-300 transition-all duration-300 hover:bg-white/10 active:scale-[0.97]">Annuler</button>
+        </div>
+
+        <!-- État : connecté -->
+        <div id="st-connected" class="hidden min-w-0 flex-1 items-center justify-between gap-3">
+          <div class="flex min-w-0 items-center gap-2.5">
+            <span class="h-2 w-2 shrink-0 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,.8)]"></span>
+            <span class="truncate text-sm text-zinc-200">Connecté avec un inconnu</span>
+            <span id="room-badge" class="hidden shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-zinc-400 sm:inline-block"></span>
+          </div>
+          <button id="btn-report" type="button" aria-label="Signaler"
+                  class="flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-zinc-500 transition-all duration-300 hover:bg-white/5 hover:text-rose-400 active:scale-[0.97]">
+            <i data-lucide="flag" class="h-3.5 w-3.5"></i>
+            <span class="hidden sm:inline">Signaler</span>
+          </button>
+        </div>
+
+        <!-- État : déconnecté -->
+        <div id="st-left" class="hidden min-w-0 flex-1 items-center gap-2.5">
+          <span class="h-2 w-2 shrink-0 rounded-full bg-rose-500"></span>
+          <span class="truncate text-sm text-zinc-300">L'inconnu a quitté la discussion.</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Fil de discussion -->
+    <section id="messages-scroll" class="scroll-fin relative z-10 min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6">
+      <div id="messages" class="mx-auto flex w-full max-w-2xl flex-col gap-2" aria-live="polite"></div>
+    </section>
+
+    <!-- Indicateur de frappe -->
+    <div class="relative z-10 mx-auto flex h-6 w-full max-w-2xl items-center px-5 sm:px-8">
+      <div id="typing" class="hidden items-center gap-2 text-xs text-zinc-500">
+        <span class="inline-flex items-center gap-1"><span class="point-frappe"></span><span class="point-frappe"></span><span class="point-frappe"></span></span>
+        <span>L'inconnu écrit...</span>
+      </div>
+    </div>
+
+    <!-- Dock flottant -->
+    <footer class="relative z-10 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-1 sm:px-6">
+      <form id="chat-form" autocomplete="off"
+            class="mx-auto flex w-full max-w-2xl items-center gap-2 rounded-2xl border border-white/10 bg-zinc-900/60 p-2 ring-1 ring-inset ring-white/5 backdrop-blur-xl">
+        <button id="btn-next" type="button"
+                class="btn-next flex shrink-0 items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm font-medium text-zinc-300 transition-all duration-300 ease-out hover:bg-white/10 active:scale-[0.98]">
+          <i data-lucide="skip-forward" class="h-4 w-4"></i>
+          <span id="btn-next-label">Suivant</span>
+        </button>
+
+        <input id="msg-input" type="text" maxlength="500" disabled enterkeyhint="send"
+               placeholder="En attente d'un partenaire..."
+               class="min-w-0 flex-1 rounded-xl border border-white/10 bg-zinc-900/90 px-3.5 py-2.5 text-base text-zinc-100 placeholder:text-zinc-600 outline-none transition-all duration-300 focus:border-emerald-500/50 focus:shadow-[0_0_0_3px_rgba(16,185,129,0.08)] disabled:cursor-not-allowed disabled:opacity-50" />
+
+        <button id="btn-send" type="submit" disabled aria-label="Envoyer"
+                class="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-zinc-950 transition-all duration-300 ease-out hover:bg-emerald-400 hover:shadow-[0_0_24px_-6px_rgba(16,185,129,0.7)] active:scale-[0.96] disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-600 disabled:shadow-none">
+          <i data-lucide="send-horizontal" class="h-[18px] w-[18px]"></i>
+        </button>
+      </form>
+    </footer>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" role="status" aria-live="polite"
+       class="pointer-events-none fixed left-1/2 top-4 z-50 -translate-x-1/2 -translate-y-3 rounded-full border border-white/10 bg-zinc-900/90 px-4 py-2 text-sm text-zinc-200 opacity-0 shadow-xl backdrop-blur-xl transition-all duration-300 ease-out"></div>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- URL du serveur Socket.io (Render) : à modifier dans config.js -->
+  <script src="/config.js"></script>
+  <!-- Client Socket.io (même version majeure que le serveur) -->
+  <script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.8.1/dist/socket.io.min.js" crossorigin="anonymous"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      'use strict';
+
+      /* ---------- Références DOM ---------- */
+      const $ = (id) => document.getElementById(id);
+      const viewHome = $('view-home');
+      const viewChat = $('view-chat');
+      const segmentPill = $('segment-pill');
+      const segButtons = Array.from(document.querySelectorAll('.seg-btn'));
+      const btnStart = $('btn-start');
+      const btnHome = $('btn-home');
+      const btnCancel = $('btn-cancel');
+      const btnReport = $('btn-report');
+      const btnNext = $('btn-next');
+      const btnNextLabel = $('btn-next-label');
+      const btnSend = $('btn-send');
+      const form = $('chat-form');
+      const input = $('msg-input');
+      const messagesEl = $('messages');
+      const scrollEl = $('messages-scroll');
+      const typingEl = $('typing');
+      const roomBadge = $('room-badge');
+      const stSearch = $('st-search');
+      const stConnected = $('st-connected');
+      const stLeft = $('st-left');
+      const onlineHome = $('online-count-home');
+      const toastEl = $('toast');
+
+      /* ---------- État ---------- */
+      const SALONS = ['all', 'senegal', 'diaspora'];
+      const LIBELLES = { all: 'Tout le monde', senegal: 'Sénégal 🇸🇳', diaspora: 'Diaspora 🌍' };
+      let salon = 'all';
+      let etat = 'idle'; // idle | searching | connected | left
+      let confirmTimer = null;
+      let typingTimer = null;
+      let toastTimer = null;
+      let typingEnvoye = false;
+      let dernierTypingEmis = 0;
+
+      /* ---------- Icônes Lucide ---------- */
+      function initIcones() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+      initIcones();
+
+      /* ---------- Socket.io ---------- */
+      function normaliserUrl(brut) {
+        let u = String(brut || '').trim().replace(/^["']+|["']+$/g, '').trim();
+        u = u.replace(/^(wss?:\/\/)+(?=https?:\/\/)/i, '');
+        u = u.replace(/^wss:\/\//i, 'https://').replace(/^ws:\/\//i, 'http://');
+        if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u;
+        return u.replace(/\/+$/, '');
+      }
+      const SERVER_URL = normaliserUrl(window.WAXTAAN_SERVER_URL);
+      if (!SERVER_URL) {
+        console.error('[waxtaan] WAXTAAN_SERVER_URL manquant : vérifie config.js');
+      }
+      // Le serveur est sur un autre domaine (Render) : on lui donne l'URL complète.
+      const socket = io(SERVER_URL, {
+        // Polling d'abord, puis montée en WebSocket (nécessaire derrière Render)
+        transports: ['polling', 'websocket'],
+        upgrade: true,
+        timeout: 20000,
+        reconnectionDelayMax: 5000
+      });
+
+      /* ---------- Utilitaires ---------- */
+      // Le serveur échappe le HTML ; on le décode pour l'afficher via textContent (jamais innerHTML).
+      function decoderEntites(texte) {
+        const table = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
+        return String(texte).replace(/&(amp|lt|gt|quot|#39);/g, (m) => table[m]);
+      }
+
+      function toast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.remove('opacity-0', '-translate-y-3');
+        toastEl.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add('opacity-0', '-translate-y-3');
+          toastEl.classList.remove('opacity-100', 'translate-y-0');
+        }, 2600);
+      }
+
+      function scrollerEnBas() {
+        requestAnimationFrame(() => { scrollEl.scrollTop = scrollEl.scrollHeight; });
+      }
+
+      /* ---------- Changement de vue ---------- */
+      function afficherVue(nom) {
+        if (nom === 'chat') {
+          viewHome.classList.add('hidden');
+          viewChat.classList.remove('hidden');
+          viewChat.classList.add('flex', 'vue-in');
+        } else {
+          viewChat.classList.add('hidden');
+          viewChat.classList.remove('flex', 'vue-in');
+          viewHome.classList.remove('hidden');
+          viewHome.classList.remove('vue-in');
+          void viewHome.offsetWidth; // relance l'animation
+          viewHome.classList.add('vue-in');
+        }
+      }
+
+      /* ---------- Segmented control ---------- */
+      function choisirSalon(room) {
+        if (!SALONS.includes(room)) return;
+        salon = room;
+        const index = SALONS.indexOf(room);
+        segmentPill.style.transform = 'translateX(' + (index * 100) + '%)';
+        segButtons.forEach((b) => {
+          const actif = b.dataset.room === room;
+          b.setAttribute('aria-checked', actif ? 'true' : 'false');
+          b.classList.toggle('text-white', actif);
+          b.classList.toggle('text-zinc-400', !actif);
+        });
+      }
+      segButtons.forEach((b) => b.addEventListener('click', () => choisirSalon(b.dataset.room)));
+
+      /* ---------- Fil de discussion ---------- */
+      function viderMessages() {
+        while (messagesEl.firstChild) messagesEl.removeChild(messagesEl.firstChild);
+      }
+
+      function ajouterBulle(texte, moi) {
+        const ligne = document.createElement('div');
+        ligne.className = 'bulle-in flex ' + (moi ? 'justify-end' : 'justify-start');
+        const bulle = document.createElement('div');
+        bulle.className = moi
+          ? 'max-w-[80%] whitespace-pre-wrap break-words rounded-2xl rounded-br-sm bg-emerald-500 px-3.5 py-2 text-[15px] font-medium text-zinc-950'
+          : 'max-w-[80%] whitespace-pre-wrap break-words rounded-2xl rounded-bl-sm border border-white/10 bg-zinc-900 px-3.5 py-2 text-[15px] text-zinc-100';
+        bulle.textContent = texte;
+        ligne.appendChild(bulle);
+        messagesEl.appendChild(ligne);
+        scrollerEnBas();
+      }
+
+      function ajouterNoteSysteme(texte) {
+        const ligne = document.createElement('div');
+        ligne.className = 'bulle-in py-2 text-center text-xs text-zinc-500';
+        ligne.textContent = texte;
+        messagesEl.appendChild(ligne);
+        scrollerEnBas();
+      }
+
+      function ajouterCarteBriseGlace(sujet) {
+        const ligne = document.createElement('div');
+        ligne.className = 'bulle-in my-3 flex justify-center';
+        const carte = document.createElement('div');
+        carte.className = 'w-full max-w-sm rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-center ring-1 ring-inset ring-white/5';
+        const etiquette = document.createElement('div');
+        etiquette.className = 'mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] sn-text';
+        etiquette.textContent = '✦ Pour briser la glace';
+        const sujetEl = document.createElement('div');
+        sujetEl.className = 'font-display text-[15px] font-semibold leading-snug text-zinc-100';
+        sujetEl.textContent = sujet;
+        carte.appendChild(etiquette);
+        carte.appendChild(sujetEl);
+        ligne.appendChild(carte);
+        messagesEl.appendChild(ligne);
+        scrollerEnBas();
+      }
+
+      /* ---------- Gestion des états ---------- */
+      function reinitialiserConfirmation() {
+        clearTimeout(confirmTimer);
+        confirmTimer = null;
+        btnNext.dataset.confirm = 'false';
+        btnNextLabel.textContent = 'Suivant';
+      }
+
+      function setEtat(nouvelEtat) {
+        etat = nouvelEtat;
+        reinitialiserConfirmation();
+
+        const recherche = etat === 'searching';
+        const connecte = etat === 'connected';
+        const parti = etat === 'left';
+
+        stSearch.classList.toggle('hidden', !recherche);
+        stSearch.classList.toggle('flex', recherche);
+        stConnected.classList.toggle('hidden', !connecte);
+        stConnected.classList.toggle('flex', connecte);
+        stLeft.classList.toggle('hidden', !parti);
+        stLeft.classList.toggle('flex', parti);
+
+        input.disabled = !connecte;
+        btnSend.disabled = !connecte;
+        input.placeholder = connecte
+          ? 'Écris ton message...'
+          : parti ? 'La discussion est terminée' : 'En attente d\'un partenaire...';
+
+        // "Suivant" inutile pendant la recherche
+        btnNext.disabled = recherche;
+        btnNext.classList.toggle('opacity-40', recherche);
+        btnNext.classList.toggle('pointer-events-none', recherche);
+
+        if (!connecte) masquerFrappe();
+        if (connecte) input.focus();
+      }
+
+      function masquerFrappe() {
+        typingEl.classList.add('hidden');
+        typingEl.classList.remove('flex');
+      }
+
+      /* ---------- Actions ---------- */
+      function lancerRecherche() {
+        // Sans connexion au serveur, on ne fait pas semblant de chercher.
+        if (!socket.connected) {
+          toast('Pas encore connecté au serveur. Patiente quelques secondes.');
+          majBoutonStart();
+          return;
+        }
+        viderMessages();
+        afficherVue('chat');
+        setEtat('searching');
+        socket.emit('find_match', { room: salon });
+      }
+
+      function retourAccueil() {
+        socket.emit('leave_chat');
+        stopperFrappe();
+        setEtat('idle');
+        viderMessages();
+        afficherVue('home');
+      }
+
+      function envoyerMessage() {
+        if (etat !== 'connected') return;
+        const texte = input.value.replace(/\r\n?/g, '\n').trim().slice(0, 500);
+        if (!texte) return;
+        socket.emit('message', { text: texte });
+        ajouterBulle(texte, true);
+        input.value = '';
+        stopperFrappe();
+        input.focus();
+      }
+
+      function stopperFrappe() {
+        clearTimeout(typingTimer);
+        if (typingEnvoye) {
+          socket.emit('typing', false);
+          typingEnvoye = false;
+        }
+      }
+
+      /* ---------- Événements UI ---------- */
+      btnStart.addEventListener('click', lancerRecherche);
+      btnHome.addEventListener('click', retourAccueil);
+      btnCancel.addEventListener('click', retourAccueil);
+
+      btnReport.addEventListener('click', () => {
+        if (etat === 'connected') socket.emit('report');
+      });
+
+      // Bouton "Suivant" à double sécurité
+      btnNext.addEventListener('click', () => {
+        if (etat === 'searching') return;
+        if (etat === 'left') { lancerRecherche(); return; }
+        if (btnNext.dataset.confirm === 'true') {
+          // 2e clic : on coupe et on relance
+          stopperFrappe();
+          lancerRecherche();
+          return;
+        }
+        // 1er clic : demande de confirmation pendant 3 secondes
+        btnNext.dataset.confirm = 'true';
+        btnNextLabel.textContent = 'Sûr ?';
+        clearTimeout(confirmTimer);
+        confirmTimer = setTimeout(reinitialiserConfirmation, 3000);
+      });
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        envoyerMessage();
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+          e.preventDefault();
+          envoyerMessage();
+        }
+      });
+
+      input.addEventListener('input', () => {
+        if (etat !== 'connected') return;
+        const maintenant = Date.now();
+        if (!typingEnvoye || maintenant - dernierTypingEmis > 2000) {
+          socket.emit('typing', true);
+          typingEnvoye = true;
+          dernierTypingEmis = maintenant;
+        }
+        clearTimeout(typingTimer);
+        typingTimer = setTimeout(stopperFrappe, 1500);
+      });
+
+      /* ---------- Événements Socket.io ---------- */
+      socket.on('online_count', (n) => {
+        onlineHome.textContent = String(n);
+      });
+
+      socket.on('searching', () => {
+        if (etat !== 'searching' && etat !== 'idle') setEtat('searching');
+      });
+
+      socket.on('matched', (data) => {
+        const room = data && SALONS.includes(data.room) ? data.room : 'all';
+        viderMessages();
+        setEtat('connected');
+        roomBadge.textContent = LIBELLES[room];
+        roomBadge.classList.remove('hidden');
+        if (data && typeof data.icebreaker === 'string') {
+          ajouterCarteBriseGlace(data.icebreaker);
+        }
+      });
+
+      socket.on('message', (data) => {
+        if (etat !== 'connected' || !data || typeof data.text !== 'string') return;
+        masquerFrappe();
+        ajouterBulle(decoderEntites(data.text), false);
+      });
+
+      socket.on('typing', (actif) => {
+        if (etat !== 'connected') return;
+        typingEl.classList.toggle('hidden', !actif);
+        typingEl.classList.toggle('flex', Boolean(actif));
+        if (actif) scrollerEnBas();
+      });
+
+      socket.on('partner_left', () => {
+        if (etat === 'idle') return;
+        setEtat('left');
+        ajouterNoteSysteme('L\'inconnu a quitté la discussion. Clique sur « Suivant » pour en rencontrer un autre.');
+      });
+
+      socket.on('flood_warning', (data) => {
+        toast((data && data.message) || 'Doucement ! Tu écris trop vite.');
+      });
+
+      socket.on('report_ack', () => {
+        toast('Signalement envoyé. Merci !');
+      });
+
+      socket.on('geo_denied', (data) => {
+        retourAccueilSansEmission();
+        toast((data && data.message) || 'Ce salon n\'est pas disponible depuis ta position.');
+      });
+
+      /* ---------- État de connexion au serveur (bouton d'accueil) ---------- */
+      const btnStartLabel = $('btn-start-label');
+      const btnStartSpinner = $('btn-start-spinner');
+      const btnStartArrow = $('btn-start-arrow');
+      const serverStatus = $('server-status');
+      const debutConnexion = Date.now();
+      let tentativesEchouees = 0;
+
+      function majBoutonStart() {
+        const connecte = socket.connected;
+        btnStart.disabled = !connecte;
+        btnStart.setAttribute('aria-busy', connecte ? 'false' : 'true');
+        btnStartLabel.textContent = connecte ? 'Lancer le waxtaan' : 'Connexion au serveur...';
+        btnStartSpinner.classList.toggle('hidden', connecte);
+        btnStartArrow.classList.toggle('hidden', !connecte);
+
+        if (connecte) {
+          serverStatus.textContent = '';
+        } else if (!SERVER_URL) {
+          serverStatus.textContent = 'Adresse du serveur manquante : vérifie config.js.';
+        } else if (tentativesEchouees >= 2 || Date.now() - debutConnexion > 6000) {
+          serverStatus.textContent = 'Le serveur se réveille… cela peut prendre jusqu\'à une minute.';
+        } else {
+          serverStatus.textContent = '';
+        }
+      }
+
+      // Rafraîchit le message d'attente même sans nouvel événement réseau.
+      setInterval(() => { if (!socket.connected) majBoutonStart(); }, 1500);
+
+      socket.on('connect', () => {
+        tentativesEchouees = 0;
+        majBoutonStart();
+      });
+
+      socket.on('connect_error', (err) => {
+        tentativesEchouees += 1;
+        console.warn('[waxtaan] Connexion impossible vers', SERVER_URL, '→', err && err.message);
+        majBoutonStart();
+      });
+
+      socket.on('disconnect', () => {
+        majBoutonStart();
+        if (etat !== 'idle') {
+          retourAccueilSansEmission();
+          toast('Connexion perdue. Réessaie dans un instant.');
+        }
+      });
+
+      function retourAccueilSansEmission() {
+        stopperFrappe();
+        setEtat('idle');
+        viderMessages();
+        afficherVue('home');
+      }
+
+      /* ---------- Initialisation ---------- */
+      choisirSalon('all');
+      setEtat('idle');
+      majBoutonStart();
+    });
+  </script>
+</body>
+</html>
