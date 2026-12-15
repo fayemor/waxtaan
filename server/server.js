@@ -6,7 +6,7 @@
  * - Tout vit en mémoire vive (RAM) : aucune base de données,
  *   aucun historique, aucun journal de messages.
  * - Matchmaking par salon : "all" | "senegal" | "diaspora".
- * - Anti-rematch, anti-flood, échappement HTML, limite de taille.
+ * - Anti-flood, échappement HTML, limite de taille.
  */
 
 'use strict';
@@ -69,7 +69,6 @@ const SALONS_VALIDES = ['all', 'senegal', 'diaspora'];
 const MAX_MESSAGE = 500;            // caractères par message
 const FLOOD_MAX = 5;                // messages max…
 const FLOOD_FENETRE_MS = 3000;      // …par fenêtre de 3 secondes
-const REMATCH_BLOCAGE_MS = 60 * 1000; // délai avant de pouvoir retomber sur la même personne
 const FIND_MATCH_MIN_MS = 400;      // anti-spam du bouton "Suivant"
 const REPORT_MIN_MS = 5000;         // anti-spam des signalements
 
@@ -162,7 +161,7 @@ app.get('/health', (req, res) => {
  * ---------------------------------------------------------- */
 /**
  * users : Map<socketId, {
- *   id, socket, pays, salon, partner, interdits: Map<id, expiration>,
+ *   id, socket, pays, salon, partner,
  *   horodatages: number[], dernierFind, dernierReport, signalements
  * }>
  */
@@ -209,13 +208,35 @@ function salonEffectif(a, b) {
   return a;
 }
 
-/** Vérifie si l'utilisateur a récemment quitté l'autre (anti-rematch). */
-function estInterdit(a, b) {
-  const exp = a.interdits.get(b.id);
-  return Boolean(exp && exp > Date.now());
+/* --- Détection du pays (affiché au partenaire : drapeau + nom, jamais l'adresse IP) --- */
+let geoip = null;
+try {
+  geoip = require('geoip-country'); // base de pays embarquée : aucun appel externe, l'IP n'est pas conservée
+} catch (err) {
+  console.warn('[waxtaan] geoip-country absent : le pays viendra uniquement de cf-ipcountry.');
 }
 
-/** Filtre géographique optionnel via l'en-tête Cloudflare cf-ipcountry. */
+/** Adresse IP du visiteur (derrière le proxy de Render / Cloudflare). */
+function ipDuClient(socket) {
+  const h = socket.handshake.headers;
+  const brut = h['cf-connecting-ip'] || String(h['x-forwarded-for'] || '').split(',')[0] || socket.handshake.address || '';
+  return String(brut).trim().replace(/^::ffff:/, '');
+}
+
+/** Code pays à 2 lettres (ex. "SN"), ou chaîne vide si inconnu. */
+function detecterPays(socket) {
+  const cf = String(socket.handshake.headers['cf-ipcountry'] || '').toUpperCase();
+  if (/^[A-Z]{2}$/.test(cf) && cf !== 'XX' && cf !== 'T1') return cf;
+  if (geoip) {
+    try {
+      const r = geoip.lookup(ipDuClient(socket));
+      if (r && /^[A-Z]{2}$/.test(r.country)) return r.country;
+    } catch (err) { /* IP illisible : pays inconnu */ }
+  }
+  return '';
+}
+
+/** Filtre géographique optionnel (activé par ENABLE_GEO_FILTER=true). */
 function geoAutorise(user, salon) {
   if (!ENABLE_GEO_FILTER) return true;
   const pays = user.pays;
@@ -236,9 +257,6 @@ function quitterPartenaire(user, prevenir) {
   user.partner = null;
   if (autre) {
     autre.partner = null;
-    const expiration = Date.now() + REMATCH_BLOCAGE_MS;
-    user.interdits.set(autre.id, expiration);
-    autre.interdits.set(user.id, expiration);
     if (prevenir) autre.socket.emit('partner_left');
   }
 }
@@ -249,18 +267,18 @@ function associer(a, b) {
   b.partner = a.id;
   const salon = salonEffectif(a.salon, b.salon);
   const sujet = BRISE_GLACE[Math.floor(Math.random() * BRISE_GLACE.length)];
-  a.socket.emit('matched', { room: salon, icebreaker: sujet });
-  b.socket.emit('matched', { room: salon, icebreaker: sujet });
+  a.socket.emit('matched', { room: salon, icebreaker: sujet, partnerCountry: b.pays });
+  b.socket.emit('matched', { room: salon, icebreaker: sujet, partnerCountry: a.pays });
 }
 
-/** Parcourt la file et forme toutes les paires possibles. */
+/** Parcourt la file et forme toutes les paires possibles (même avec la personne qu'on vient de quitter). */
 function traiterFile() {
   file = file.filter((id) => users.has(id)); // purge des fantômes
   for (let i = 0; i < file.length; i++) {
     const a = users.get(file[i]);
     for (let j = i + 1; j < file.length; j++) {
       const b = users.get(file[j]);
-      if (a && b && salonsCompatibles(a.salon, b.salon) && !estInterdit(a, b) && !estInterdit(b, a)) {
+      if (a && b && salonsCompatibles(a.salon, b.salon)) {
         file.splice(j, 1);
         file.splice(i, 1);
         associer(a, b);
@@ -275,14 +293,13 @@ function traiterFile() {
  * 5. Gestion des connexions
  * ---------------------------------------------------------- */
 io.on('connection', (socket) => {
-  const pays = String(socket.handshake.headers['cf-ipcountry'] || '').toUpperCase();
+  const pays = detecterPays(socket);
   const user = {
     id: socket.id,
     socket,
     pays,
     salon: 'all',
     partner: null,
-    interdits: new Map(),
     horodatages: [],
     dernierFind: 0,
     dernierReport: 0,
@@ -381,18 +398,9 @@ io.on('connection', (socket) => {
 });
 
 /* ------------------------------------------------------------
- * 6. Tâche périodique : retente le matchmaking (les blocages
- *    anti-rematch expirent avec le temps) et nettoie la RAM.
+ * 6. Tâche périodique : retente le matchmaking par sécurité.
  * ---------------------------------------------------------- */
-setInterval(() => {
-  const maintenant = Date.now();
-  users.forEach((u) => {
-    u.interdits.forEach((exp, id) => {
-      if (exp <= maintenant || !users.has(id)) u.interdits.delete(id);
-    });
-  });
-  traiterFile();
-}, 2000);
+setInterval(traiterFile, 2000);
 
 /* ------------------------------------------------------------
  * 7. Démarrage

@@ -131,7 +131,7 @@
         <button type="button" role="radio" aria-checked="true" data-room="all"
                 class="seg-btn relative z-10 rounded-full px-2 py-2 text-[13px] font-medium text-white transition-colors duration-300 sm:text-sm">Tout le monde</button>
         <button type="button" role="radio" aria-checked="false" data-room="senegal"
-                class="seg-btn relative z-10 rounded-full px-2 py-2 text-[13px] font-medium text-zinc-400 transition-colors duration-300 hover:text-zinc-200 sm:text-sm">Sénégal 🇸🇳</button>
+                class="seg-btn relative z-10 rounded-full px-2 py-2 text-[13px] font-medium text-zinc-400 transition-colors duration-300 hover:text-zinc-200 sm:text-sm"><span class="inline-flex items-center justify-center gap-1.5">Sénégal<img src="https://flagcdn.com/w20/sn.png" alt="" width="16" height="12" class="h-3 w-4 rounded-[2px]" /></span></button>
         <button type="button" role="radio" aria-checked="false" data-room="diaspora"
                 class="seg-btn relative z-10 rounded-full px-2 py-2 text-[13px] font-medium text-zinc-400 transition-colors duration-300 hover:text-zinc-200 sm:text-sm">Diaspora 🌍</button>
       </div>
@@ -174,7 +174,7 @@
         <div id="st-search" class="flex min-w-0 flex-1 items-center justify-between gap-3">
           <div class="flex min-w-0 items-center gap-2.5">
             <span class="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-white/15 border-t-emerald-400"></span>
-            <span class="truncate text-sm text-zinc-300">Recherche d'un partenaire...</span>
+            <span id="search-label" class="truncate text-sm text-zinc-300">Recherche d'un partenaire...</span>
           </div>
           <button id="btn-cancel" type="button"
                   class="shrink-0 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-zinc-300 transition-all duration-300 hover:bg-white/10 active:scale-[0.97]">Annuler</button>
@@ -185,6 +185,10 @@
           <div class="flex min-w-0 items-center gap-2.5">
             <span class="h-2 w-2 shrink-0 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,.8)]"></span>
             <span class="truncate text-sm text-zinc-200">Connecté avec un inconnu</span>
+            <span id="partner-country" class="hidden shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-zinc-300">
+              <img id="partner-flag" alt="" width="16" height="12" class="h-3 w-4 rounded-[2px]" />
+              <span id="partner-country-name"></span>
+            </span>
             <span id="room-badge" class="hidden shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-zinc-400 sm:inline-block"></span>
           </div>
           <button id="btn-report" type="button" aria-label="Signaler"
@@ -270,6 +274,9 @@
       const scrollEl = $('messages-scroll');
       const typingEl = $('typing');
       const roomBadge = $('room-badge');
+      const partnerCountryEl = $('partner-country');
+      const partnerFlagEl = $('partner-flag');
+      const partnerCountryNameEl = $('partner-country-name');
       const stSearch = $('st-search');
       const stConnected = $('st-connected');
       const stLeft = $('st-left');
@@ -278,7 +285,7 @@
 
       /* ---------- État ---------- */
       const SALONS = ['all', 'senegal', 'diaspora'];
-      const LIBELLES = { all: 'Tout le monde', senegal: 'Sénégal 🇸🇳', diaspora: 'Diaspora 🌍' };
+      const LIBELLES = { all: 'Tout le monde', senegal: 'Sénégal', diaspora: 'Diaspora 🌍' };
       let salon = 'all';
       let etat = 'idle'; // idle | searching | connected | left
       let confirmTimer = null;
@@ -286,6 +293,8 @@
       let toastTimer = null;
       let typingEnvoye = false;
       let dernierTypingEmis = 0;
+      let rechercheTimer = null;
+      const searchLabel = $('search-label');
 
       /* ---------- Icônes Lucide ---------- */
       function initIcones() {
@@ -370,6 +379,22 @@
       segButtons.forEach((b) => b.addEventListener('click', () => choisirSalon(b.dataset.room)));
 
       /* ---------- Fil de discussion ---------- */
+      /* ---------- Pays du partenaire (drapeau en image + nom) ---------- */
+      function afficherPaysPartenaire(code) {
+        const valide = typeof code === 'string' && /^[A-Z]{2}$/.test(code);
+        partnerCountryEl.classList.toggle('hidden', !valide);
+        partnerCountryEl.classList.toggle('inline-flex', valide);
+        if (!valide) return;
+        let nom = code;
+        try { nom = new Intl.DisplayNames(['fr'], { type: 'region' }).of(code) || code; } catch (e) { /* navigateur ancien */ }
+        partnerCountryNameEl.textContent = nom;
+        partnerFlagEl.alt = nom;
+        partnerFlagEl.classList.remove('hidden');
+        partnerFlagEl.src = 'https://flagcdn.com/w20/' + code.toLowerCase() + '.png';
+      }
+      // Si l'image du drapeau ne charge pas, le nom du pays suffit.
+      partnerFlagEl.addEventListener('error', () => partnerFlagEl.classList.add('hidden'));
+
       function viderMessages() {
         while (messagesEl.firstChild) messagesEl.removeChild(messagesEl.firstChild);
       }
@@ -446,6 +471,15 @@
         btnNext.disabled = recherche;
         btnNext.classList.toggle('opacity-40', recherche);
         btnNext.classList.toggle('pointer-events-none', recherche);
+
+        // Si la recherche dure, on rassure au lieu de laisser un spinner muet.
+        clearTimeout(rechercheTimer);
+        searchLabel.textContent = 'Recherche d\'un partenaire...';
+        if (recherche) {
+          rechercheTimer = setTimeout(() => {
+            searchLabel.textContent = 'Peu de monde en ligne… on continue de chercher.';
+          }, 8000);
+        }
 
         if (!connecte) masquerFrappe();
         if (connecte) input.focus();
@@ -562,6 +596,7 @@
         setEtat('connected');
         roomBadge.textContent = LIBELLES[room];
         roomBadge.classList.remove('hidden');
+        afficherPaysPartenaire(data && data.partnerCountry);
         if (data && typeof data.icebreaker === 'string') {
           ajouterCarteBriseGlace(data.icebreaker);
         }
