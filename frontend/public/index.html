@@ -4,19 +4,27 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#09090B" />
+  <!-- Application installable (PWA) -->
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Waxtaan" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="description" content="Waxtaan : discute anonymement et instantanément avec un Sénégalais au hasard, au pays ou dans la diaspora." />
   <title>Waxtaan · Parle à un Sénégalais au hasard</title>
 
-  <!-- Aperçu du lien (X, WhatsApp, Facebook…) : remplace TON-DOMAINE par ton adresse Vercel exacte -->
+  <!-- Aperçu du lien (X, WhatsApp, Facebook…) -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Waxtaan · Parle à un Sénégalais au hasard" />
   <meta property="og:description" content="Chat anonyme et instantané avec un Sénégalais au hasard, au pays ou dans la diaspora." />
-  <meta property="og:image" content="https://TON-DOMAINE.vercel.app/og.png" />
-  <meta property="og:url" content="https://TON-DOMAINE.vercel.app/" />
+  <meta property="og:image" content="https://waxtan.vercel.app/og.png" />
+  <meta property="og:url" content="https://waxtan.vercel.app/" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Waxtaan · Parle à un Sénégalais au hasard" />
   <meta name="twitter:description" content="Chat anonyme et instantané avec un Sénégalais au hasard, au pays ou dans la diaspora." />
-  <meta name="twitter:image" content="https://TON-DOMAINE.vercel.app/og.png" />
+  <meta name="twitter:image" content="https://waxtan.vercel.app/og.png" />
 
   <!-- Polices -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -109,6 +117,11 @@
         <span class="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider sn-text">SN</span>
       </div>
 
+      <div class="flex items-center gap-2">
+      <button id="btn-histo" type="button" aria-label="Historique de mes discussions"
+              class="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-zinc-300 backdrop-blur-xl transition-all duration-300 hover:bg-white/10 hover:text-white active:scale-[0.97]">
+        <i data-lucide="history" class="h-3.5 w-3.5"></i><span class="hidden sm:inline">Historique</span>
+      </button>
       <div class="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 backdrop-blur-xl" role="status" aria-live="polite">
         <span class="relative flex h-2 w-2">
           <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60"></span>
@@ -116,13 +129,14 @@
         </span>
         <span class="font-mono text-xs text-zinc-300"><span id="online-count-home" class="font-semibold text-white">0</span> en ligne</span>
       </div>
+      </div>
     </header>
 
     <!-- Hero -->
     <section class="relative z-10 flex flex-1 flex-col items-center justify-center px-5 pb-10 text-center">
       <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-zinc-300 backdrop-blur-xl">
         <span class="sn-text">✦</span>
-        <span>100&nbsp;% Anonyme • Messages éphémères</span>
+        <span>100&nbsp;% Anonyme • Sans compte</span>
         <span class="ml-1 hidden rounded border border-white/10 px-1.5 py-px font-mono text-[10px] tracking-wider text-zinc-400 sm:inline">SN • 221</span>
       </div>
 
@@ -159,8 +173,12 @@
 
       <p class="mt-8 flex items-center gap-1.5 text-xs text-zinc-500">
         <i data-lucide="lock" class="h-3.5 w-3.5"></i>
-        Aucun compte, aucune donnée enregistrée.
+        Aucun compte. Rien n’est enregistré sur nos serveurs.
       </p>
+      <button id="btn-install" type="button"
+              class="mt-4 hidden items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-zinc-300 transition-all duration-300 hover:bg-white/10 hover:text-white active:scale-[0.97]">
+        <i data-lucide="download" class="h-3.5 w-3.5"></i>Installer l’app
+      </button>
     </section>
   </main>
 
@@ -245,6 +263,34 @@
     </footer>
   </main>
 
+  <!-- ===================================================== -->
+  <!-- HISTORIQUE (stocké sur l’appareil uniquement)          -->
+  <!-- ===================================================== -->
+  <section id="view-histo" class="fixed inset-0 z-40 hidden flex-col bg-zinc-950" role="dialog" aria-modal="true" aria-label="Historique de mes discussions">
+    <header class="border-b border-white/10 bg-zinc-900/60 px-3 py-3 sm:px-6">
+      <div class="mx-auto flex w-full max-w-2xl items-center gap-2">
+        <button id="histo-retour" type="button" aria-label="Retour"
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-zinc-400 transition-all duration-300 hover:bg-white/10 hover:text-white active:scale-[0.96]">
+          <i data-lucide="arrow-left" class="h-4 w-4"></i>
+        </button>
+        <h2 id="histo-titre" class="font-display min-w-0 flex-1 truncate text-base font-semibold text-zinc-100">Historique</h2>
+        <button id="histo-action" type="button"
+                class="shrink-0 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-zinc-300 transition-all duration-300 hover:bg-white/10 hover:text-rose-300 active:scale-[0.97]">Tout effacer</button>
+      </div>
+    </header>
+    <div id="histo-corps" class="min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6">
+      <div id="histo-contenu" class="mx-auto flex w-full max-w-2xl flex-col gap-2"></div>
+    </div>
+    <footer id="histo-pied" class="border-t border-white/10 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-6">
+      <label class="mx-auto flex w-full max-w-2xl cursor-pointer items-center justify-between gap-4">
+        <span class="text-sm text-zinc-300">Garder mes discussions sur cet appareil
+          <span class="mt-0.5 block text-xs text-zinc-500">Enregistré seulement ici, jamais sur nos serveurs. Tu peux tout effacer.</span>
+        </span>
+        <input id="histo-switch" type="checkbox" class="h-5 w-5 shrink-0 accent-emerald-500" />
+      </label>
+    </footer>
+  </section>
+
   <!-- Toast -->
   <div id="toast" role="status" aria-live="polite"
        class="pointer-events-none fixed left-1/2 top-4 z-50 -translate-x-1/2 -translate-y-3 rounded-full border border-white/10 bg-zinc-900/90 px-4 py-2 text-sm text-zinc-200 opacity-0 shadow-xl backdrop-blur-xl transition-all duration-300 ease-out"></div>
@@ -321,7 +367,7 @@
         return String(texte).replace(/&(amp|lt|gt|quot|#39);/g, (m) => table[m]);
       }
 
-      function toast(message) {
+      function toast(message, duree = 2600) {
         toastEl.textContent = message;
         toastEl.classList.remove('opacity-0', '-translate-y-3');
         toastEl.classList.add('opacity-100', 'translate-y-0');
@@ -329,7 +375,7 @@
         toastTimer = setTimeout(() => {
           toastEl.classList.add('opacity-0', '-translate-y-3');
           toastEl.classList.remove('opacity-100', 'translate-y-0');
-        }, 2600);
+        }, duree);
       }
 
       function scrollerEnBas() {
@@ -372,7 +418,7 @@
         while (messagesEl.firstChild) messagesEl.removeChild(messagesEl.firstChild);
       }
 
-      function ajouterBulle(texte, moi) {
+      function creerBulle(texte, moi) {
         const ligne = document.createElement('div');
         ligne.className = 'bulle-in flex ' + (moi ? 'justify-end' : 'justify-start');
         const bulle = document.createElement('div');
@@ -381,7 +427,11 @@
           : 'max-w-[80%] whitespace-pre-wrap break-words rounded-2xl rounded-bl-sm border border-white/10 bg-zinc-900 px-3.5 py-2 text-[15px] text-zinc-100';
         bulle.textContent = texte;
         ligne.appendChild(bulle);
-        messagesEl.appendChild(ligne);
+        return ligne;
+      }
+
+      function ajouterBulle(texte, moi) {
+        messagesEl.appendChild(creerBulle(texte, moi));
         scrollerEnBas();
       }
 
@@ -461,6 +511,7 @@
           toast('Serveur injoignable pour le moment. Patiente quelques secondes puis réessaie.');
           return;
         }
+        histoFin();
         viderMessages();
         afficherVue('chat');
         setEtat('searching');
@@ -469,6 +520,7 @@
 
       function retourAccueil() {
         socket.emit('leave_chat');
+        histoFin();
         stopperFrappe();
         setEtat('idle');
         viderMessages();
@@ -481,6 +533,7 @@
         if (!texte) return;
         socket.emit('message', { text: texte });
         ajouterBulle(texte, true);
+        histoAjouter(texte, true);
         input.value = '';
         stopperFrappe();
         input.focus();
@@ -559,15 +612,19 @@
         setEtat('connected');
         roomBadge.textContent = LIBELLES[room];
         roomBadge.classList.remove('hidden');
-        if (data && typeof data.icebreaker === 'string') {
-          ajouterCarteBriseGlace(data.icebreaker);
-        }
+        const sujet = data && typeof data.icebreaker === 'string' ? data.icebreaker : '';
+        histoFin();
+        histoDebut(room, sujet);
+        if (sujet) ajouterCarteBriseGlace(sujet);
+        ajouterCarteHistorique();
       });
 
       socket.on('message', (data) => {
         if (etat !== 'connected' || !data || typeof data.text !== 'string') return;
         masquerFrappe();
-        ajouterBulle(decoderEntites(data.text), false);
+        const recu = decoderEntites(data.text);
+        ajouterBulle(recu, false);
+        histoAjouter(recu, false);
       });
 
       socket.on('typing', (actif) => {
@@ -579,6 +636,7 @@
 
       socket.on('partner_left', () => {
         if (etat === 'idle') return;
+        histoFin();
         setEtat('left');
         ajouterNoteSysteme('L\'inconnu a quitté la discussion. Clique sur « Suivant » pour en rencontrer un autre.');
       });
@@ -617,10 +675,220 @@
       });
 
       function retourAccueilSansEmission() {
+        histoFin();
         stopperFrappe();
         setEtat('idle');
         viderMessages();
         afficherVue('home');
+      }
+
+      /* ---------- Historique local (sur l’appareil uniquement) ---------- */
+      const CLE_HISTO = 'waxtaan:histo:v1';
+      const CLE_PREF = 'waxtaan:histo:pref'; // 'on' | 'off' | absent = pas encore décidé
+      const MAX_CONV = 60;
+      const MAX_MSG = 400;
+      let convCourante = null;
+
+      const viewHisto = $('view-histo');
+      const histoCorps = $('histo-corps');
+      const histoContenu = $('histo-contenu');
+      const histoTitre = $('histo-titre');
+      const histoAction = $('histo-action');
+      const histoPied = $('histo-pied');
+      const histoSwitch = $('histo-switch');
+      let histoVue = 'liste'; // liste | detail
+      let histoOuverte = null;
+      let histoConfirm = null;
+
+      function lire(cle) { try { return localStorage.getItem(cle); } catch (e) { return null; } }
+      function ecrire(cle, valeur) { try { localStorage.setItem(cle, valeur); return true; } catch (e) { return false; } }
+      function histoPref() { return lire(CLE_PREF); }
+
+      function histoLire() {
+        try {
+          const liste = JSON.parse(lire(CLE_HISTO) || '[]');
+          return Array.isArray(liste) ? liste.filter((c) => c && Array.isArray(c.msgs)) : [];
+        } catch (e) { return []; }
+      }
+
+      function histoEcrire(liste) {
+        const l = liste.slice(0, MAX_CONV);
+        // Stockage plein : on retire les plus anciennes jusqu'à ce que ça rentre.
+        while (!ecrire(CLE_HISTO, JSON.stringify(l)) && l.length) l.pop();
+      }
+
+      function histoSauver() {
+        if (!convCourante || histoPref() !== 'on' || !convCourante.msgs.length) return;
+        const liste = histoLire().filter((c) => c.id !== convCourante.id);
+        liste.unshift(convCourante);
+        histoEcrire(liste);
+      }
+
+      function histoDebut(room, sujet) {
+        convCourante = {
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          debut: Date.now(), fin: null, salon: room, sujet: sujet || '', msgs: []
+        };
+      }
+
+      function histoAjouter(texte, moi) {
+        if (!convCourante) return;
+        if (convCourante.msgs.length < MAX_MSG) convCourante.msgs.push({ m: moi ? 1 : 0, t: Date.now(), x: texte });
+        histoSauver(); // enregistré au fil de l'eau : rien n'est perdu si l'app est fermée
+      }
+
+      function histoFin() {
+        if (!convCourante) return;
+        convCourante.fin = Date.now();
+        histoSauver();
+        convCourante = null;
+      }
+
+      function elt(tag, cls, txt) {
+        const e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (txt !== undefined) e.textContent = txt;
+        return e;
+      }
+
+      // Carte de consentement, affichée une seule fois, au premier échange
+      function ajouterCarteHistorique() {
+        if (histoPref() !== null) return;
+        const ligne = elt('div', 'bulle-in my-1 flex justify-center');
+        const carte = elt('div', 'w-full max-w-sm rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-center ring-1 ring-inset ring-white/5');
+        carte.appendChild(elt('div', 'text-sm text-zinc-200', 'Garder tes discussions sur cet appareil pour les retrouver plus tard ?'));
+        carte.appendChild(elt('div', 'mt-1 text-xs text-zinc-500', 'Rien n’est envoyé à nos serveurs. Tu peux tout effacer à tout moment.'));
+        const rang = elt('div', 'mt-3 flex justify-center gap-2');
+        const oui = elt('button', 'rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-zinc-950 transition-all hover:bg-emerald-400 active:scale-[0.98]', 'Oui, garder');
+        const non = elt('button', 'rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-zinc-300 transition-all hover:bg-white/10 active:scale-[0.98]', 'Non merci');
+        oui.type = 'button'; non.type = 'button';
+        oui.addEventListener('click', () => { ecrire(CLE_PREF, 'on'); ligne.remove(); histoSauver(); toast('Historique activé sur cet appareil'); });
+        non.addEventListener('click', () => { ecrire(CLE_PREF, 'off'); ligne.remove(); });
+        rang.appendChild(oui); rang.appendChild(non);
+        carte.appendChild(rang);
+        ligne.appendChild(carte);
+        messagesEl.appendChild(ligne);
+        scrollerEnBas();
+      }
+
+      const fmtDate = (ts) => new Date(ts).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+      function reinitHistoConfirm() {
+        clearTimeout(histoConfirm);
+        histoAction.dataset.confirm = 'false';
+        histoAction.textContent = histoVue === 'liste' ? 'Tout effacer' : 'Supprimer';
+      }
+
+      function histoAfficherListe() {
+        histoVue = 'liste'; histoOuverte = null; reinitHistoConfirm();
+        histoTitre.textContent = 'Historique';
+        histoPied.classList.remove('hidden');
+        histoSwitch.checked = histoPref() === 'on';
+        const liste = histoLire();
+        histoAction.classList.toggle('hidden', liste.length === 0);
+        histoContenu.replaceChildren();
+        histoCorps.scrollTop = 0;
+        if (!liste.length) {
+          const vide = elt('div', 'mt-16 px-6 text-center text-sm text-zinc-500');
+          vide.appendChild(elt('div', 'mb-3 text-3xl', '💬'));
+          vide.appendChild(elt('div', '', histoPref() === 'on'
+            ? 'Aucune discussion pour l’instant. Elles apparaîtront ici.'
+            : 'L’historique est désactivé. Active-le ci-dessous pour retrouver tes prochaines discussions.'));
+          histoContenu.appendChild(vide);
+          return;
+        }
+        liste.forEach((c) => {
+          const b = elt('button', 'flex w-full flex-col gap-1 rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 text-left transition-all duration-300 hover:bg-white/[0.06] active:scale-[0.99]');
+          b.type = 'button';
+          const haut = elt('div', 'flex items-center justify-between gap-3');
+          haut.appendChild(elt('span', 'text-sm font-medium text-zinc-100', LIBELLES[c.salon] || LIBELLES.all));
+          haut.appendChild(elt('span', 'font-mono text-[11px] text-zinc-500', fmtDate(c.debut)));
+          const dernier = c.msgs[c.msgs.length - 1];
+          b.appendChild(haut);
+          b.appendChild(elt('div', 'truncate text-sm text-zinc-400', dernier ? (dernier.m ? 'Toi : ' : '') + dernier.x : ''));
+          b.appendChild(elt('div', 'text-[11px] text-zinc-600', c.msgs.length + (c.msgs.length > 1 ? ' messages' : ' message')));
+          b.addEventListener('click', () => histoAfficherDetail(c.id));
+          histoContenu.appendChild(b);
+        });
+      }
+
+      function histoAfficherDetail(id) {
+        const c = histoLire().find((x) => x.id === id);
+        if (!c) { histoAfficherListe(); return; }
+        histoVue = 'detail'; histoOuverte = id; reinitHistoConfirm();
+        histoTitre.textContent = fmtDate(c.debut);
+        histoAction.classList.remove('hidden');
+        histoPied.classList.add('hidden');
+        histoContenu.replaceChildren();
+        histoContenu.appendChild(elt('div', 'py-2 text-center text-xs text-zinc-500', (LIBELLES[c.salon] || LIBELLES.all) + (c.sujet ? ' · ✦ ' + c.sujet : '')));
+        c.msgs.forEach((m) => histoContenu.appendChild(creerBulle(m.x, Boolean(m.m))));
+        histoContenu.appendChild(elt('div', 'py-3 text-center text-xs text-zinc-600', c.fin ? 'Discussion terminée' : 'Discussion interrompue'));
+        histoCorps.scrollTop = 0;
+      }
+
+      function histoOuvrir() {
+        viewHisto.classList.remove('hidden');
+        viewHisto.classList.add('flex');
+        histoAfficherListe();
+      }
+      function histoFermer() {
+        viewHisto.classList.add('hidden');
+        viewHisto.classList.remove('flex');
+      }
+
+      $('btn-histo').addEventListener('click', histoOuvrir);
+      $('histo-retour').addEventListener('click', () => (histoVue === 'detail' ? histoAfficherListe() : histoFermer()));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !viewHisto.classList.contains('hidden')) $('histo-retour').click();
+      });
+      histoSwitch.addEventListener('change', () => {
+        ecrire(CLE_PREF, histoSwitch.checked ? 'on' : 'off');
+        toast(histoSwitch.checked ? 'Historique activé sur cet appareil' : 'Historique désactivé');
+        histoAfficherListe();
+      });
+      histoAction.addEventListener('click', () => {
+        if (histoAction.dataset.confirm !== 'true') {
+          histoAction.dataset.confirm = 'true';
+          histoAction.textContent = 'Sûr ?';
+          clearTimeout(histoConfirm);
+          histoConfirm = setTimeout(reinitHistoConfirm, 3000);
+          return;
+        }
+        if (histoVue === 'liste') {
+          try { localStorage.removeItem(CLE_HISTO); } catch (e) { /* ignoré */ }
+          toast('Historique effacé');
+        } else {
+          histoEcrire(histoLire().filter((c) => c.id !== histoOuverte));
+          toast('Discussion supprimée');
+        }
+        histoAfficherListe();
+      });
+
+      /* ---------- Installation de l’app (PWA) ---------- */
+      const btnInstall = $('btn-install');
+      let evtInstall = null;
+      const estInstallee = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+      const estIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      function majBoutonInstall() {
+        const afficher = !estInstallee() && Boolean(evtInstall || estIOS);
+        btnInstall.classList.toggle('hidden', !afficher);
+        btnInstall.classList.toggle('inline-flex', afficher);
+      }
+      window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); evtInstall = e; majBoutonInstall(); });
+      window.addEventListener('appinstalled', () => { evtInstall = null; majBoutonInstall(); toast('App installée ✓'); });
+      btnInstall.addEventListener('click', async () => {
+        if (evtInstall) {
+          evtInstall.prompt();
+          try { await evtInstall.userChoice; } catch (e) { /* ignoré */ }
+          evtInstall = null;
+          majBoutonInstall();
+        } else {
+          toast('Sur iPhone : touche « Partager », puis « Sur l’écran d’accueil ».', 6000);
+        }
+      });
+      majBoutonInstall();
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
       }
 
       /* ---------- Initialisation ---------- */
