@@ -6,7 +6,7 @@
  * - Tout vit en mémoire vive (RAM) : aucune base de données,
  *   aucun historique, aucun journal de messages.
  * - Matchmaking par salon : "all" | "senegal" | "diaspora".
- * - Anti-flood, échappement HTML, limite de taille.
+ * - Anti-rematch, anti-flood, échappement HTML, limite de taille.
  */
 
 'use strict';
@@ -44,31 +44,18 @@ chargerEnv();
 const PORT = parseInt(process.env.PORT, 10) || 3000;
 const ENABLE_GEO_FILTER = String(process.env.ENABLE_GEO_FILTER || 'false').toLowerCase() === 'true';
 
-// Origines autorisées (la page hébergée sur Vercel), séparées par des virgules,
-// des espaces ou des points-virgules. Le joker * est accepté pour UN sous-domaine
-// (ex. https://*.vercel.app pour les prévisualisations Vercel).
-/** Nettoie une origine : retire guillemets, espaces, chemin, slash final, majuscules. */
-function normaliserOrigine(brut) {
-  let o = String(brut || '').trim().replace(/^["']+|["']+$/g, '').trim();
-  if (!o) return '';
-  const m = o.match(/^(https?:\/\/[^\/?#\s]+)/i);
-  if (m) {
-    o = m[1];                                              // on garde schéma + hôte (+ port)
-  } else if (/^[a-z0-9*.-]+(:\d+)?$/i.test(o)) {
-    o = 'https://' + o;                                    // "waxtaan.vercel.app" sans schéma
-  }
-  return o.toLowerCase();
-}
-
+// Origines autorisées (la page hébergée sur Vercel), séparées par des virgules.
+// Le joker * est accepté (ex. https://*.vercel.app pour les prévisualisations).
 const ORIGINES_AUTORISEES = String(process.env.CLIENT_ORIGIN || '')
-  .split(/[\s,;]+/)
-  .map(normaliserOrigine)
+  .split(',')
+  .map((o) => o.trim().replace(/\/$/, ''))
   .filter(Boolean);
 
 const SALONS_VALIDES = ['all', 'senegal', 'diaspora'];
 const MAX_MESSAGE = 500;            // caractères par message
 const FLOOD_MAX = 5;                // messages max…
 const FLOOD_FENETRE_MS = 3000;      // …par fenêtre de 3 secondes
+const REMATCH_BLOCAGE_MS = 60 * 1000; // délai avant de pouvoir retomber sur la même personne
 const FIND_MATCH_MIN_MS = 400;      // anti-spam du bouton "Suivant"
 const REPORT_MIN_MS = 5000;         // anti-spam des signalements
 
@@ -91,32 +78,22 @@ const BRISE_GLACE = [
 /* ------------------------------------------------------------
  * 2. Serveur Express + Socket.io
  * ---------------------------------------------------------- */
-const originesRefuseesVues = new Set();
-
 /** Vérifie si l'origine de la page (Vercel) est autorisée à parler à ce serveur. */
 function origineAutorisee(origine) {
   // Pas d'en-tête Origin (curl, sondes de santé…) : on laisse passer
   if (!origine) return true;
-  const propre = normaliserOrigine(origine);
+  const propre = origine.replace(/\/$/, '');
 
   // Développement local : tout localhost / 127.0.0.1, quel que soit le port
   if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(propre)) return true;
 
-  const ok = ORIGINES_AUTORISEES.some((modele) => {
+  return ORIGINES_AUTORISEES.some((modele) => {
     if (!modele.includes('*')) return modele === propre;
     const regex = new RegExp(
-      '^' + modele.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[a-z0-9-]+') + '$'
+      '^' + modele.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^.]+') + '$'
     );
     return regex.test(propre);
   });
-
-  // Un refus de handshake WebSocket apparaît côté navigateur comme une erreur 400 :
-  // on l'écrit dans les journaux Render (une seule fois par origine) pour le diagnostiquer.
-  if (!ok && !originesRefuseesVues.has(propre)) {
-    originesRefuseesVues.add(propre);
-    console.warn(`[waxtaan] Origine REFUSÉE : ${propre} → ajoute-la à CLIENT_ORIGIN sur Render.`);
-  }
-  return ok;
 }
 
 const corsOptions = {
@@ -129,11 +106,6 @@ app.disable('x-powered-by');
 const server = http.createServer(app);
 const io = new Server(server, {
   cors: corsOptions,
-  // Polling d'abord, puis montée en WebSocket : c'est ce que Render attend.
-  transports: ['polling', 'websocket'],
-  allowUpgrades: true,
-  allowEIO3: true,            // accepte aussi les anciens clients Socket.io (protocole v3)
-  connectTimeout: 45000,      // laisse le temps au premier échange après un réveil
   // Le CORS ne protège pas le WebSocket : on vérifie aussi l'origine à la main.
   allowRequest: (req, callback) => {
     callback(null, origineAutorisee(req.headers.origin));
@@ -161,7 +133,7 @@ app.get('/health', (req, res) => {
  * ---------------------------------------------------------- */
 /**
  * users : Map<socketId, {
- *   id, socket, pays, salon, partner,
+ *   id, socket, pays, salon, partner, interdits: Map<id, expiration>,
  *   horodatages: number[], dernierFind, dernierReport, signalements
  * }>
  */
@@ -208,35 +180,13 @@ function salonEffectif(a, b) {
   return a;
 }
 
-/* --- Détection du pays (affiché au partenaire : drapeau + nom, jamais l'adresse IP) --- */
-let geoip = null;
-try {
-  geoip = require('geoip-country'); // base de pays embarquée : aucun appel externe, l'IP n'est pas conservée
-} catch (err) {
-  console.warn('[waxtaan] geoip-country absent : le pays viendra uniquement de cf-ipcountry.');
+/** Vérifie si l'utilisateur a récemment quitté l'autre (anti-rematch). */
+function estInterdit(a, b) {
+  const exp = a.interdits.get(b.id);
+  return Boolean(exp && exp > Date.now());
 }
 
-/** Adresse IP du visiteur (derrière le proxy de Render / Cloudflare). */
-function ipDuClient(socket) {
-  const h = socket.handshake.headers;
-  const brut = h['cf-connecting-ip'] || String(h['x-forwarded-for'] || '').split(',')[0] || socket.handshake.address || '';
-  return String(brut).trim().replace(/^::ffff:/, '');
-}
-
-/** Code pays à 2 lettres (ex. "SN"), ou chaîne vide si inconnu. */
-function detecterPays(socket) {
-  const cf = String(socket.handshake.headers['cf-ipcountry'] || '').toUpperCase();
-  if (/^[A-Z]{2}$/.test(cf) && cf !== 'XX' && cf !== 'T1') return cf;
-  if (geoip) {
-    try {
-      const r = geoip.lookup(ipDuClient(socket));
-      if (r && /^[A-Z]{2}$/.test(r.country)) return r.country;
-    } catch (err) { /* IP illisible : pays inconnu */ }
-  }
-  return '';
-}
-
-/** Filtre géographique optionnel (activé par ENABLE_GEO_FILTER=true). */
+/** Filtre géographique optionnel via l'en-tête Cloudflare cf-ipcountry. */
 function geoAutorise(user, salon) {
   if (!ENABLE_GEO_FILTER) return true;
   const pays = user.pays;
@@ -257,6 +207,9 @@ function quitterPartenaire(user, prevenir) {
   user.partner = null;
   if (autre) {
     autre.partner = null;
+    const expiration = Date.now() + REMATCH_BLOCAGE_MS;
+    user.interdits.set(autre.id, expiration);
+    autre.interdits.set(user.id, expiration);
     if (prevenir) autre.socket.emit('partner_left');
   }
 }
@@ -267,18 +220,18 @@ function associer(a, b) {
   b.partner = a.id;
   const salon = salonEffectif(a.salon, b.salon);
   const sujet = BRISE_GLACE[Math.floor(Math.random() * BRISE_GLACE.length)];
-  a.socket.emit('matched', { room: salon, icebreaker: sujet, partnerCountry: b.pays });
-  b.socket.emit('matched', { room: salon, icebreaker: sujet, partnerCountry: a.pays });
+  a.socket.emit('matched', { room: salon, icebreaker: sujet });
+  b.socket.emit('matched', { room: salon, icebreaker: sujet });
 }
 
-/** Parcourt la file et forme toutes les paires possibles (même avec la personne qu'on vient de quitter). */
+/** Parcourt la file et forme toutes les paires possibles. */
 function traiterFile() {
   file = file.filter((id) => users.has(id)); // purge des fantômes
   for (let i = 0; i < file.length; i++) {
     const a = users.get(file[i]);
     for (let j = i + 1; j < file.length; j++) {
       const b = users.get(file[j]);
-      if (a && b && salonsCompatibles(a.salon, b.salon)) {
+      if (a && b && salonsCompatibles(a.salon, b.salon) && !estInterdit(a, b) && !estInterdit(b, a)) {
         file.splice(j, 1);
         file.splice(i, 1);
         associer(a, b);
@@ -293,13 +246,14 @@ function traiterFile() {
  * 5. Gestion des connexions
  * ---------------------------------------------------------- */
 io.on('connection', (socket) => {
-  const pays = detecterPays(socket);
+  const pays = String(socket.handshake.headers['cf-ipcountry'] || '').toUpperCase();
   const user = {
     id: socket.id,
     socket,
     pays,
     salon: 'all',
     partner: null,
+    interdits: new Map(),
     horodatages: [],
     dernierFind: 0,
     dernierReport: 0,
@@ -398,9 +352,18 @@ io.on('connection', (socket) => {
 });
 
 /* ------------------------------------------------------------
- * 6. Tâche périodique : retente le matchmaking par sécurité.
+ * 6. Tâche périodique : retente le matchmaking (les blocages
+ *    anti-rematch expirent avec le temps) et nettoie la RAM.
  * ---------------------------------------------------------- */
-setInterval(traiterFile, 2000);
+setInterval(() => {
+  const maintenant = Date.now();
+  users.forEach((u) => {
+    u.interdits.forEach((exp, id) => {
+      if (exp <= maintenant || !users.has(id)) u.interdits.delete(id);
+    });
+  });
+  traiterFile();
+}, 2000);
 
 /* ------------------------------------------------------------
  * 7. Démarrage

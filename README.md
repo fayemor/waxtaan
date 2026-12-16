@@ -36,7 +36,3 @@ cd frontend/public && npx serve -l 5173 .    # http://localhost:5173
 ## Offre gratuite Render
 Le service s'endort après ~15 min sans visite ; le premier chargement peut prendre ~50 s.
 Pour l'éviter, un ping toutes les 10 min sur `/health` (ex. UptimeRobot) suffit.
-
-## Dépannage
-- **« WebSocket handshake … 400 »** : l'origine de la page est refusée. Sur Render, `CLIENT_ORIGIN` doit contenir l'URL Vercel exacte (ex. `https://waxtaan.vercel.app`). Les journaux Render affichent alors `Origine REFUSÉE : …` avec la valeur à ajouter.
-- **Le bouton reste sur « Connexion au serveur... »** : vérifie l'URL dans `frontend/public/config.js` et ouvre `/health` sur l'URL Render.
