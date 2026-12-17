@@ -1,6 +1,6 @@
-/* Waxtaan : service worker. Rend l’app installable et utilisable hors ligne (historique compris).
+/* Waxtaan : service worker. Rend l’app installable et utilisable hors ligne.
    Il ne touche jamais au trafic Socket.io (autre domaine : le serveur Render). */
-const VERSION = 'waxtaan-v1';
+const VERSION = 'waxtaan-v3';
 const COQUILLE = ['/', '/config.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 const CDN = ['cdn.tailwindcss.com', 'unpkg.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 

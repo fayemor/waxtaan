@@ -14,6 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
+const crypto = require('crypto');
 const express = require('express');
 const { Server } = require('socket.io');
 
@@ -37,6 +38,10 @@ function chargerEnv() {
   }
 }
 chargerEnv();
+
+process.on('uncaughtException', (err) => console.error('[waxtaan] Exception non gérée :', err));
+process.on('unhandledRejection', (err) => console.error('[waxtaan] Promesse rejetée :', err));
+const GRACE_MS = 45000;
 
 /* ------------------------------------------------------------
  * 1. Configuration
@@ -70,23 +75,104 @@ const MAX_MESSAGE = 500;            // caractères par message
 const FLOOD_MAX = 5;                // messages max…
 const FLOOD_FENETRE_MS = 3000;      // …par fenêtre de 3 secondes
 const FIND_MATCH_MIN_MS = 400;      // anti-spam du bouton "Suivant"
-const REPORT_MIN_MS = 5000;         // anti-spam des signalements
+const BAN_MS = 2 * 60 * 60 * 1000; // bannissement après 3 signalements distincts
+const MAX_BLOCAGES = 3;             // messages refusés avant déconnexion
+const SEL = process.env.SALT_SECRET || crypto.randomBytes(32).toString('hex');
 
-// Sujets brise-glace (choisis côté serveur pour que les deux voient le même)
-const BRISE_GLACE = [
-  'Débat : Thiéboudienne rouge ou blanc ?',
-  'Team Car Rapide ou BRT/TER ?',
-  'Meilleur spot de dibi à Dakar ?',
-  'Ataya : 1er verre amer ou 3e verre sucré ?',
-  'Ngor, Yoff ou Saly ?',
-  'Yassa poulet ou mafé : tu choisis quoi ?',
-  'Thiakry ou lakh : le vrai dessert du dimanche ?',
-  'Le meilleur match des Lions de la Teranga selon toi ?',
-  'Bissap, bouye ou gingembre : ta boisson fétiche ?',
-  'Corniche de Dakar au coucher du soleil ou Lac Rose ?',
-  'Le mbalax, c\'est pour toujours : ton artiste préféré ?',
-  'Tabaski : mouton du village ou mouton du marché ?'
+const THEMES = {
+  anime: ['Quel anime conseillerais-tu à un débutant ?', 'Quel personnage de manga te ressemble le plus ?', 'Quel arc t’a le plus marqué, sans divulgâcher la fin ?'],
+  libre: ['Quel est ton meilleur souvenir de cette année ?', 'Ataya : plutôt le premier ou le troisième verre ?', 'Quel coin du Sénégal recommandes-tu ?'],
+  debats: ['Faut-il quitter son pays pour réussir ?', 'Les réseaux sociaux rapprochent-ils vraiment ?', 'Quelle mesure changerait le plus le quotidien ?'],
+  culture: ['Quel fait historique t’a le plus surpris ?', 'Quel pays rêves-tu de découvrir, et pourquoi ?', 'Quel proverbe wolof te parle le plus ?'],
+  religion: ['Quel enseignement t’accompagne au quotidien ?', 'Comment prépares-tu les grandes fêtes ?', 'Quelle valeur spirituelle manque le plus aujourd’hui ?'],
+  travail: ['Quel métier rêvais-tu de faire enfant ?', 'Salariat ou indépendance : ton choix ?', 'Quel conseil pour une première recherche d’emploi ?'],
+  etudes: ['Quelle matière t’a le plus marqué ?', 'Comment tiens-tu en période d’examens ?', 'Quelle compétence l’école devrait-elle enseigner ?'],
+  sport: ['Ton meilleur souvenir des Lions de la Teranga ?', 'Lutte ou football : que regardes-tu en premier ?', 'Quel sport pratiques-tu vraiment ?'],
+  gaming: ['Quel jeu t’a pris le plus d’heures ?', 'Mobile, console ou PC ?', 'Quel jeu devrait se dérouler à Dakar ?'],
+  musique: ['Quel morceau tourne en boucle chez toi ?', 'Mbalax, rap galsen ou autre ?', 'Quel artiste mérite plus de reconnaissance ?'],
+  tech: ['Quelle application manque au Sénégal ?', 'Quel outil numérique t’a changé la vie ?', 'Quel projet lancerais-tu avec un petit budget ?']
+};
+
+/* Liste à compléter et à faire relire : mots entiers ou expressions, sans accents. */
+const BANNED_WORDS = [
+  // Français
+  'pute', 'putain', 'salope', 'connard', 'connasse', 'con', 'encule', 'enculer', 'nique', 'niquer', 'ntm', 'fdp',
+  'fils de pute', 'merde', 'batard', 'bite', 'couille', 'chatte', 'sexe', 'sexuel', 'baise', 'baiser', 'porno',
+  'nude', 'nudes', 'masturbation', 'penis', 'vagin', 'pd', 'negro',
+  // Wolof
+  'katt', 'lakk sa ndey', 'sa ndey', 'sa ndeye', 'sa baay', 'domeram', 'domaram', 'domu haram', 'doomu haraam',
+  'saay saay', 'thiaga', 'caga', 'katt sa ndey', 'kat', 'katante'
 ];
+
+const SUBSTITUTIONS = { '@': 'a', '4': 'a', '3': 'e', '0': 'o', '1': 'i', '!': 'i', '$': 's', '5': 's' };
+
+function normaliserModeration(texte) {
+  return String(texte)
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[@430$5]|1|!(?=[a-z])/g, (c) => SUBSTITUTIONS[c])
+    .replace(/[^a-z]+/g, ' ')
+    .replace(/(.)\1+/g, '$1')
+    // recolle les lettres isolées : "p u t e" devient "pute"
+    .replace(/\b(?:[a-z] ){2,}[a-z]\b/g, (m) => m.replace(/ /g, ''))
+    .trim();
+}
+
+// Le texte et la liste sont tous deux réduits : "sexxxe" et "sexe" deviennent identiques.
+const FILTRES = BANNED_WORDS.map((mot) => new RegExp(
+  '\\b' + normaliserModeration(mot).split(' ').join('\\s*') + 's?\\b'
+));
+
+function contenuInterdit(texte) {
+  const propre = normaliserModeration(texte);
+  return FILTRES.some((filtre) => filtre.test(propre));
+}
+
+/* --- Numéros de téléphone, liens et réseaux sociaux --- */
+const CHIFFRES = {
+  zero: '0', un: '1', deux: '2', trois: '3', quatre: '4', cinq: '5', six: '6', sept: '7', huit: '8', neuf: '9',
+  dix: '10', onze: '11', douze: '12', treize: '13', quatorze: '14', quinze: '15', seize: '16', vingt: '20',
+  trente: '30', quarante: '40', cinquante: '50', soixante: '60', cent: '100',
+  tus: '0', benn: '1', naar: '2', nett: '3', nent: '4', juroom: '5', fukk: '10'
+};
+const MOTS_CHIFFRES = new RegExp('\\b(' + Object.keys(CHIFFRES).join('|') + ')\\b', 'g');
+const LIENS = /https?|www\.|wa\.me|t\.me|instagram|\binsta\b|snap(chat)?\b|tik\s*tok|facebook|whats\s*app|telegram|[a-z0-9-]\s*(\.|\bpoint\b|\bdot\b)(com|sn|net|org|io|me|fr)\b|[a-z0-9-] (point|dot) (com|sn|net)\b|(^|\s)@[a-z0-9_.]{2,}/;
+
+function sansAccents(texte) {
+  return String(texte).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+function contientContact(texte, user) {
+  const brut = sansAccents(texte);
+  if (LIENS.test(brut)) return true;
+  if (/\b(sept (sept|huit|six|zero|cinq)|trois trois)\b/.test(brut)) return true;
+  const chiffres = brut.replace(/-/g, ' ').replace(MOTS_CHIFFRES, (m) => CHIFFRES[m]);
+  if (/(\+|00)\s*221/.test(chiffres)) return true;
+  const suites = chiffres.match(/\d(?:[\s.,_\-/()*]*\d)*/g) || [];
+  if (suites.some((x) => x.replace(/\D/g, '').length >= 7)) return true;
+  // Numéro découpé en plusieurs messages faits uniquement de chiffres
+  if (/^[\d\s.,_\-/()+*]+$/.test(chiffres)) {
+    user.suite += chiffres.replace(/\D/g, '');
+    return user.suite.length >= 7;
+  }
+  user.suite = '';
+  return false;
+}
+
+/* Blocages et bannissements : en mémoire vive, remis à zéro au redémarrage. */
+const blockedPairs = new Set();
+const signaleurs = new Map(); // empreinte signalée -> Set des empreintes signalantes
+const bannis = new Map();     // empreinte -> fin du bannissement
+const paire = (a, b) => [a, b].sort().join(':');
+
+function estBanni(empreinte) {
+  const fin = bannis.get(empreinte);
+  if (!fin) return false;
+  if (fin > Date.now()) return true;
+  bannis.delete(empreinte);
+  signaleurs.delete(empreinte);
+  return false;
+}
 
 /* ------------------------------------------------------------
  * 2. Serveur Express + Socket.io
@@ -139,8 +225,8 @@ const io = new Server(server, {
     callback(null, origineAutorisee(req.headers.origin));
   },
   maxHttpBufferSize: 4 * 1024, // 4 Ko max par paquet : suffisant pour 500 caractères
-  pingInterval: 15000,
-  pingTimeout: 20000
+  pingInterval: 25000,
+  pingTimeout: 60000
 });
 
 app.use((req, res, next) => {
@@ -153,7 +239,7 @@ app.use((req, res, next) => {
 app.get('/', (req, res) => res.type('text').send('Waxtaan : serveur Socket.io en ligne.'));
 app.get('/health', (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.json({ ok: true, enLigne: users.size });
+  res.json({ ok: true, enLigne: enLigne() });
 });
 
 /* ------------------------------------------------------------
@@ -193,8 +279,18 @@ function nettoyerTexte(brut) {
 }
 
 /** Diffuse le nombre d'utilisateurs connectés. */
+function enLigne() {
+  return Array.from(users.values()).filter((u) => !u.absent).length;
+}
 function diffuserCompteur() {
-  io.emit('online_count', users.size);
+  io.emit('online_count', enLigne());
+}
+
+/** Envoi confirmé : le message reste en attente tant que le destinataire ne l'a pas reçu. */
+function livrer(dest, message) {
+  dest.attente.set(message.id, message);
+  if (dest.attente.size > 50) dest.attente.delete(dest.attente.keys().next().value);
+  if (!dest.absent) dest.socket.emit('message', message, () => dest.attente.delete(message.id));
 }
 
 /** Deux salons sont compatibles si l'un des deux est "all", ou s'ils sont identiques. */
@@ -252,41 +348,59 @@ function retirerDeLaFile(id) {
 
 /** Casse la relation entre un utilisateur et son partenaire actuel. */
 function quitterPartenaire(user, prevenir) {
+  user.messages.clear();
+  user.attente.clear();
   if (!user.partner) return;
   const autre = users.get(user.partner);
   user.partner = null;
   if (autre) {
     autre.partner = null;
+    autre.messages.clear();
+    autre.attente.clear();
     if (prevenir) autre.socket.emit('partner_left');
   }
 }
 
-/** Associe deux utilisateurs et leur envoie le même sujet brise-glace. */
 function associer(a, b) {
   a.partner = b.id;
   b.partner = a.id;
   const salon = salonEffectif(a.salon, b.salon);
-  const sujet = BRISE_GLACE[Math.floor(Math.random() * BRISE_GLACE.length)];
-  a.socket.emit('matched', { room: salon, icebreaker: sujet, partnerCountry: b.pays });
-  b.socket.emit('matched', { room: salon, icebreaker: sujet, partnerCountry: a.pays });
+  const theme = a.theme === 'libre' ? b.theme : a.theme;
+  const sujet = THEMES[theme][Math.floor(Math.random() * THEMES[theme].length)];
+  a.socket.emit('matched', { room: salon, theme, icebreaker: sujet, partnerCountry: b.pays });
+  b.socket.emit('matched', { room: salon, theme, icebreaker: sujet, partnerCountry: a.pays });
 }
 
-/** Parcourt la file et forme toutes les paires possibles (même avec la personne qu'on vient de quitter). */
+/** Thème strict : on ne s'associe qu'avec exactement le même choix. */
+function peuventMatcher(a, b) {
+  return !a.absent && !b.absent && a.theme === b.theme
+    && salonsCompatibles(a.salon, b.salon)
+    && !blockedPairs.has(paire(a.empreinte, b.empreinte));
+}
+
 function traiterFile() {
-  file = file.filter((id) => users.has(id)); // purge des fantômes
+  file = file.filter((id) => users.has(id));
   for (let i = 0; i < file.length; i++) {
-    const a = users.get(file[i]);
     for (let j = i + 1; j < file.length; j++) {
+      const a = users.get(file[i]);
       const b = users.get(file[j]);
-      if (a && b && salonsCompatibles(a.salon, b.salon)) {
+      if (peuventMatcher(a, b)) {
         file.splice(j, 1);
         file.splice(i, 1);
         associer(a, b);
-        i = -1; // on repart du début de la file
+        i = -1;
         break;
       }
     }
   }
+}
+
+function supprimer(user) {
+  clearTimeout(user.minuteur);
+  retirerDeLaFile(user.id);
+  quitterPartenaire(user, true);
+  users.delete(user.id);
+  diffuserCompteur();
 }
 
 /* ------------------------------------------------------------
@@ -294,18 +408,39 @@ function traiterFile() {
  * ---------------------------------------------------------- */
 io.on('connection', (socket) => {
   const pays = detecterPays(socket);
-  const user = {
-    id: socket.id,
-    socket,
-    pays,
-    salon: 'all',
-    partner: null,
-    horodatages: [],
-    dernierFind: 0,
-    dernierReport: 0,
-    signalements: 0
-  };
-  users.set(socket.id, user);
+  const empreinte = crypto.createHash('sha256').update(SEL + ipDuClient(socket)).digest('hex');
+  if (estBanni(empreinte)) {
+    socket.emit('banned');
+    socket.disconnect(true);
+    return;
+  }
+  const recu = socket.handshake.auth && socket.handshake.auth.token;
+  const token = typeof recu === 'string' && /^[a-zA-Z0-9-]{20,64}$/.test(recu) ? recu : crypto.randomUUID();
+  let user = users.get(token);
+  if (user) {
+    const ancien = user.socket;
+    clearTimeout(user.minuteur);
+    user.socket = socket;
+    user.absent = false;
+    if (ancien.id !== socket.id) ancien.disconnect(true);
+  } else {
+    user = {
+      id: token, socket, pays, empreinte,
+      salon: 'all', theme: 'libre', partner: null, absent: false, minuteur: null,
+      messages: new Map(), attente: new Map(), suite: '',
+      blocages: 0, horodatages: [], dernierFind: 0
+    };
+    users.set(token, user);
+  }
+  const partenaireActuel = user.partner && users.get(user.partner);
+  socket.emit('session', {
+    state: partenaireActuel ? 'matched' : 'none',
+    theme: user.theme,
+    room: partenaireActuel ? salonEffectif(user.salon, partenaireActuel.salon) : user.salon,
+    away: Boolean(partenaireActuel && partenaireActuel.absent)
+  });
+  if (partenaireActuel && !partenaireActuel.absent) partenaireActuel.socket.emit('partner_back');
+  for (const message of user.attente.values()) livrer(user, message);
   diffuserCompteur();
 
   /* --- Recherche d'un partenaire --- */
@@ -330,7 +465,14 @@ io.on('connection', (socket) => {
       return;
     }
 
+    if (estBanni(user.empreinte)) {
+      socket.emit('banned');
+      supprimer(user);
+      socket.disconnect(true);
+      return;
+    }
     user.salon = salon;
+    user.theme = donnees && Object.prototype.hasOwnProperty.call(THEMES, donnees.theme) ? donnees.theme : 'libre';
     file.push(user.id);
     socket.emit('searching');
     traiterFile();
@@ -346,26 +488,50 @@ io.on('connection', (socket) => {
   });
 
   /* --- Envoi d'un message --- */
-  socket.on('message', (donnees) => {
-    if (!user.partner) return;
-    const partenaire = users.get(user.partner);
-    if (!partenaire) return;
+  socket.on('send_message', (donnees, repondre) => {
+    const ack = typeof repondre === 'function' ? repondre : () => {};
+    const partenaire = user.partner && users.get(user.partner);
+    if (!partenaire) return ack({ ok: false });
 
-    // Anti-flood : 5 messages max par fenêtre de 3 secondes
     const maintenant = Date.now();
     user.horodatages = user.horodatages.filter((t) => maintenant - t < FLOOD_FENETRE_MS);
     if (user.horodatages.length >= FLOOD_MAX) {
-      socket.emit('flood_warning', { message: 'Doucement ! Tu écris trop vite.' });
+      socket.emit('flood_warning', { message: 'Doucement, tu écris trop vite.' });
+      return ack({ ok: false });
+    }
+    if (!donnees || typeof donnees.text !== 'string') return ack({ ok: false });
+    const propre = nettoyerTexte(donnees.text).slice(0, MAX_MESSAGE);
+    if (!propre) return ack({ ok: false });
+    user.horodatages.push(maintenant);
+
+    const interdit = contenuInterdit(propre);
+    if (!interdit && contientContact(propre, user)) return ack({ ok: false, contact: true });
+    if (interdit) {
+      user.blocages += 1;
+      ack({ ok: false, bloque: true });
+      if (user.blocages >= MAX_BLOCAGES) {
+        socket.emit('kicked');
+        supprimer(user);
+        socket.disconnect(true);
+      }
       return;
     }
 
-    const brut = typeof donnees === 'string' ? donnees : donnees && donnees.text;
-    if (typeof brut !== 'string') return;
-    const propre = nettoyerTexte(brut).slice(0, MAX_MESSAGE);
-    if (!propre) return;
-
-    user.horodatages.push(maintenant);
-    partenaire.socket.emit('message', { text: echapperHtml(propre) });
+    // La citation est reconstruite ici : le client ne peut pas inventer un texte cité.
+    const idCite = donnees.replyTo && typeof donnees.replyTo.id === 'string' ? donnees.replyTo.id : '';
+    const cite = user.messages.get(idCite);
+    const id = crypto.randomUUID();
+    const extrait = propre.slice(0, 120);
+    user.messages.set(id, { text: extrait, sender: 'me' });
+    partenaire.messages.set(id, { text: extrait, sender: 'them' });
+    for (const liste of [user.messages, partenaire.messages]) {
+      if (liste.size > 100) liste.delete(liste.keys().next().value);
+    }
+    const vuParAutre = cite
+      ? { id: idCite, text: echapperHtml(cite.text), sender: cite.sender === 'me' ? 'them' : 'me' }
+      : null;
+    livrer(partenaire, { id, text: echapperHtml(propre), replyTo: vuParAutre });
+    ack({ ok: true, id });
   });
 
   /* --- Indicateur de frappe --- */
@@ -375,24 +541,37 @@ io.on('connection', (socket) => {
     if (partenaire) partenaire.socket.emit('typing', Boolean(estEnTrainDEcrire));
   });
 
-  /* --- Signalement (aucun contenu conservé, simple compteur en RAM) --- */
+  /* --- Signalement : coupe, bloque la paire, bannit après 3 signaleurs --- */
   socket.on('report', () => {
-    const maintenant = Date.now();
-    if (!user.partner || maintenant - user.dernierReport < REPORT_MIN_MS) return;
-    user.dernierReport = maintenant;
-    const partenaire = users.get(user.partner);
-    if (partenaire) {
-      partenaire.signalements += 1;
-      console.log(`[waxtaan] Signalement reçu (total sur cette session : ${partenaire.signalements})`);
+    const partenaire = user.partner && users.get(user.partner);
+    if (!partenaire) return;
+    const cible = partenaire.empreinte;
+    blockedPairs.add(paire(user.empreinte, cible));
+    if (!signaleurs.has(cible)) signaleurs.set(cible, new Set());
+    signaleurs.get(cible).add(user.empreinte);
+    quitterPartenaire(user, true);
+    if (signaleurs.get(cible).size >= 3) {
+      bannis.set(cible, Date.now() + BAN_MS);
+      for (const autre of Array.from(users.values())) {
+        if (autre.empreinte === cible) {
+          autre.socket.emit('banned');
+          const ancien = autre.socket;
+          supprimer(autre);
+          ancien.disconnect(true);
+        }
+      }
     }
     socket.emit('report_ack');
   });
 
-  /* --- Déconnexion --- */
+  /* --- Déconnexion : 45 secondes pour revenir --- */
   socket.on('disconnect', () => {
+    if (user.socket !== socket || users.get(user.id) !== user) return;
+    user.absent = true;
     retirerDeLaFile(user.id);
-    quitterPartenaire(user, true);
-    users.delete(user.id);
+    const autre = user.partner && users.get(user.partner);
+    if (autre && !autre.absent) autre.socket.emit('partner_away');
+    user.minuteur = setTimeout(() => supprimer(user), GRACE_MS);
     diffuserCompteur();
   });
 });
