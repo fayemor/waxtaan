@@ -93,73 +93,6 @@ const THEMES = {
   tech: ['Quelle application manque au Sénégal ?', 'Quel outil numérique t’a changé la vie ?', 'Quel projet lancerais-tu avec un petit budget ?']
 };
 
-/* Bloqués ET comptés comme infraction (3 infractions = bannissement). */
-const BANNED_WORDS = ['wahaaaaaaaa'];
-/* Bloqués sans infraction : mots qui ont aussi un sens courant. */
-const MOTS_AMBIGUS = ['nooooooooooon nnnnno'];
-
-const SUBSTITUTIONS = { '!': 'k' };
-
-function normaliserModeration(texte) {
-  return String(texte)
-    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[@430$5]|1|!(?=[a-z])/g, (c) => SUBSTITUTIONS[c])
-    .replace(/[^a-z]+/g, ' ')
-    .replace(/(.)\1+/g, '$1')
-    // recolle les lettres isolées : "p u t e" devient "pute"
-    .replace(/\b(?:[a-z] ){2,}[a-z]\b/g, (m) => m.replace(/ /g, ''))
-    .trim();
-}
-
-// "xxx" ne doit pas devenir "x" : ce mot est testé sans réduction des répétitions.
-function compiler(liste) {
-  return liste.filter((mot) => mot !== 'xxx').map((mot) => new RegExp(
-    '\\b' + normaliserModeration(mot).split(' ').join('\\s*') + 's?\\b'
-  ));
-}
-const FILTRES = compiler(BANNED_WORDS);
-const FILTRES_AMBIGUS = compiler(MOTS_AMBIGUS);
-
-function niveauInterdit(texte) {
-  if (/\bx{3,}\b/i.test(texte)) return 2;
-  // avec et sans apostrophes : "t'es une fille" et "tes une fille"
-  const versions = [normaliserModeration(texte), normaliserModeration(String(texte).replace(/['’]/g, ''))];
-  if (FILTRES.some((f) => versions.some((v) => f.test(v)))) return 2;
-  return FILTRES_AMBIGUS.some((f) => versions.some((v) => f.test(v))) ? 1 : 0;
-}
-
-/* --- Numéros de téléphone, liens et réseaux sociaux --- */
-const CHIFFRES = {
-  zero: '0', un: '1', deux: '2', trois: '3', quatre: '4', cinq: '5', six: '6', sept: '7', huit: '8', neuf: '9',
-  dix: '10', onze: '11', douze: '12', treize: '13', quatorze: '14', quinze: '15', seize: '16', vingt: '20',
-  trente: '30', quarante: '40', cinquante: '50', soixante: '60', cent: '100',
-  tus: '0', benn: '1', naar: '2', nett: '3', nent: '4', juroom: '5', fukk: '10'
-};
-const MOTS_CHIFFRES = new RegExp('\\b(' + Object.keys(CHIFFRES).join('|') + ')\\b', 'g');
-const LIENS = /https?|www\.|wa\.me|t\.me|instagram|\binsta\b|snap(chat)?\b|\bwhatsapp|tik\s*tok|facebook|whats\s*app|telegram|[a-z0-9-]\s*(\.|\bpoint\b|\bdot\b)(com|sn|net|org|io|me|fr)\b|[a-z0-9-] (point|dot) (com|sn|net)\b|(^|\s)@[a-z0-9_.]{2,}/;
-
-function sansAccents(texte) {
-  return String(texte).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-}
-
-function contientContact(texte, user) {
-  const brut = sansAccents(texte);
-  if (LIENS.test(brut)) return true;
-  if (/\b(sept (sept|huit|six|zero|cinq)|trois trois)\b/.test(brut)) return true;
-  const chiffres = brut.replace(/-/g, ' ').replace(MOTS_CHIFFRES, (m) => CHIFFRES[m]);
-  if (/(\+|00)\s*221/.test(chiffres)) return true;
-  const suites = chiffres.match(/\d(?:[\s.,_\-/()*]*\d)*/g) || [];
-  if (suites.some((x) => x.replace(/\D/g, '').length >= 7)) return true;
-  // Numéro découpé en plusieurs messages faits uniquement de chiffres
-  if (/^[\d\s.,_\-/()+*]+$/.test(chiffres)) {
-    user.suite += chiffres.replace(/\D/g, '');
-    return user.suite.length >= 7;
-  }
-  user.suite = '';
-  return false;
-}
-
 /* Blocages et bannissements : en mémoire vive, remis à zéro au redémarrage. */
 const blockedPairs = new Set();
 const signaleurs = new Map(); // empreinte signalée -> Set des empreintes signalantes
@@ -168,14 +101,6 @@ const paire = (a, b) => [a, b].sort().join(':');
 
 function estBanni() {
   return false; // bannissements désactivés
-}
-function ancienEstBanni(empreinte) {
-  const fin = bannis.get(empreinte);
-  if (!fin) return false;
-  if (fin > Date.now()) return true;
-  bannis.delete(empreinte);
-  signaleurs.delete(empreinte);
-  return false;
 }
 
 /* ------------------------------------------------------------
@@ -549,7 +474,7 @@ io.on('connection', (socket) => {
 
   /* --- Envoi d'un message --- */
   socket.on('send_message', (donnees, repondre) => {
-    const ack = typeof repondre === 'function' ? repondre : () => { };
+    const ack = typeof repondre === 'function' ? repondre : () => {};
     const partenaire = user.partner && users.get(user.partner);
     if (!partenaire) return ack({ ok: false });
 
@@ -563,21 +488,6 @@ io.on('connection', (socket) => {
     const propre = nettoyerTexte(donnees.text).slice(0, MAX_MESSAGE);
     if (!propre) return ack({ ok: false });
     user.horodatages.push(maintenant);
-
-    const niveau = 0; // filtre de mots désactivé
-    const interdit = niveau > 0;
-    if (!interdit && contientContact(propre, user)) return ack({ ok: false, contact: true });
-    if (interdit) {
-      if (niveau === 2) user.blocages += 1;
-      ack({ ok: false, bloque: true });
-      if (user.blocages >= MAX_BLOCAGES) {
-        bannis.set(user.empreinte, Date.now() + 30 * 60 * 1000);
-        socket.emit('kicked');
-        supprimer(user);
-        socket.disconnect(true);
-      }
-      return;
-    }
 
     // La citation est reconstruite ici : le client ne peut pas inventer un texte cité.
     const idCite = donnees.replyTo && typeof donnees.replyTo.id === 'string' ? donnees.replyTo.id : '';
