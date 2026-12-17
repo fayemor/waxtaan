@@ -166,7 +166,10 @@ const signaleurs = new Map(); // empreinte signalée -> Set des empreintes signa
 const bannis = new Map();     // empreinte -> fin du bannissement
 const paire = (a, b) => [a, b].sort().join(':');
 
-function estBanni(empreinte) {
+function estBanni() {
+  return false; // bannissements désactivés
+}
+function ancienEstBanni(empreinte) {
   const fin = bannis.get(empreinte);
   if (!fin) return false;
   if (fin > Date.now()) return true;
@@ -561,7 +564,7 @@ io.on('connection', (socket) => {
     if (!propre) return ack({ ok: false });
     user.horodatages.push(maintenant);
 
-    const niveau = niveauInterdit(propre);
+    const niveau = 0; // filtre de mots désactivé
     const interdit = niveau > 0;
     if (!interdit && contientContact(propre, user)) return ack({ ok: false, contact: true });
     if (interdit) {
@@ -609,17 +612,6 @@ io.on('connection', (socket) => {
     if (!signaleurs.has(cible)) signaleurs.set(cible, new Set());
     signaleurs.get(cible).add(user.empreinte);
     quitterPartenaire(user, true);
-    if (signaleurs.get(cible).size >= 3) {
-      bannis.set(cible, Date.now() + BAN_MS);
-      for (const autre of Array.from(users.values())) {
-        if (autre.empreinte === cible) {
-          autre.socket.emit('banned');
-          const ancien = autre.socket;
-          supprimer(autre);
-          ancien.disconnect(true);
-        }
-      }
-    }
     socket.emit('report_ack');
   });
 
