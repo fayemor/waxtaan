@@ -93,16 +93,10 @@ const THEMES = {
   tech: ['Quelle application manque au Sénégal ?', 'Quel outil numérique t’a changé la vie ?', 'Quel projet lancerais-tu avec un petit budget ?']
 };
 
-/* Liste à compléter et à faire relire : mots entiers ou expressions, sans accents. */
-const BANNED_WORDS = [
-  // Français
-  'pute', 'putain', 'salope', 'connard', 'connasse', 'con', 'encule', 'enculer', 'nique', 'niquer', 'ntm', 'fdp',
-  'fils de pute', 'merde', 'batard', 'bite', 'couille', 'chatte', 'sexe', 'sexuel', 'baise', 'baiser', 'porno',
-  'nude', 'nudes', 'masturbation', 'penis', 'vagin', 'pd', 'negro',
-  // Wolof
-  'katt', 'lakk sa ndey', 'sa ndey', 'sa ndeye', 'sa baay', 'domeram', 'domaram', 'domu haram', 'doomu haraam',
-  'saay saay', 'thiaga', 'caga', 'katt sa ndey', 'kat', 'katante'
-];
+/* Bloqués ET comptés comme infraction (3 infractions = bannissement). */
+const BANNED_WORDS = ['abbo', 'khourr', 'xourr', 'fille ou garcon', 'garcon ou fille', 'fille ou gars', 'gars ou fille', 'goor wala jigeen', 'jigeen wala goor', 'gor wala jigen', 'jigen wala gor', 'goor wala djigene', 'djigene wala goor', 'goor wala jiguen', 'h ou f', 'f ou h', 'homme ou femme', 'femme ou homme', 'xx ou xy', 'xy ou xx', 'mec ou meuf', 'meuf ou mec', 'm ou f', 'f ou m', 'tes une fille', 'tu es une fille', 'tes un gars', 'tes un mec', 'jigeen nga', 'goor nga', 'sa ndeye', 'sa ndey', 'sa baye', 'sa bay', 'sa baay', 'sa mame', 'sa yaye', 'lakk sa ndey', 'domou haram', 'domou kharam', 'domou xaram', 'domu haram', 'doomu haraam', 'domeram', 'domaram', 'niakk fayda', 'niak fayda', 'gnak fayda', 'niakk diom', 'niakk kersa', 'niakk yar', 'con', 'connard', 'connasse', 'salope', 'pute', 'putain', 'batard', 'fdp', 'ntm', 'fils de pute', 'encule', 'enculer', 'nique', 'niquer', 'negro', 'kat', 'katt', 'katante', 'kattante', 'teuss', 'sperme', 'sexe', 'sex', 'nude', 'nudes', 'porno', 'porn', 'xxx', 'bite', 'couille', 'penis', 'vagin', 'clitoris', 'anus', 'baise', 'baiser', 'sodomie', 'fellation', 'branlette', 'masturbation', 'thiaga', 'thiega', 'tiaga', 'tcaga', 'caga', 'saay saay', 'gordjiguene', 'goordjiguene', 'gordjiguen', 'goordjiguen', 'gor djiguen', 'goor djiguen', 'gdj', 'pede', 'pederaste', 'tapette', 'fiotte', 'plan cul', 'plancul', 'plan q', 'planq', 'sugar daddy', 'escort'];
+/* Bloqués sans infraction : mots qui ont aussi un sens courant. */
+const MOTS_AMBIGUS = ['abo', 'khour', 'xour', 'hour', 'hourr', 'kour', 'ndeye', 'ndeyam', 'baye', 'bayam', 'haram', 'kharam', 'xaram', 'saytane', 'iblis', 'sathie', 'dof', 'doff', 'khadiou', 'xadiou', 'mbam', 'bouki', 'kate', 'katou', 'katul', 'katal', 'katma', 'katla', 'data', 'datta', 'koy', 'koye', 'teus', 'bouff', 'loux', 'loukh', 'wene', 'ween', 'tate', 'taat', 'leuf', 'siki', 'mathie', 'macce', 'macc', 'namp', 'nampal', 'suce', 'sucer', 'bander', 'mouiller', 'jouir', 'orgasme', 'chatte', 'cul', 'merde', 'pd', 'homo', 'homosexuel', 'gay', 'lesbienne', 'travelo', 'transsexuel', 'actif', 'passif', 'actif ou passif', 'pq', 'plan discret', 'rencontre discrete', 'massage', 'finition', 'video call', 'videocall', 'appel video', 'sexuel'];
 
 const SUBSTITUTIONS = { '@': 'a', '4': 'a', '3': 'e', '0': 'o', '1': 'i', '!': 'i', '$': 's', '5': 's' };
 
@@ -118,14 +112,21 @@ function normaliserModeration(texte) {
     .trim();
 }
 
-// Le texte et la liste sont tous deux réduits : "sexxxe" et "sexe" deviennent identiques.
-const FILTRES = BANNED_WORDS.map((mot) => new RegExp(
-  '\\b' + normaliserModeration(mot).split(' ').join('\\s*') + 's?\\b'
-));
+// "xxx" ne doit pas devenir "x" : ce mot est testé sans réduction des répétitions.
+function compiler(liste) {
+  return liste.filter((mot) => mot !== 'xxx').map((mot) => new RegExp(
+    '\\b' + normaliserModeration(mot).split(' ').join('\\s*') + 's?\\b'
+  ));
+}
+const FILTRES = compiler(BANNED_WORDS);
+const FILTRES_AMBIGUS = compiler(MOTS_AMBIGUS);
 
-function contenuInterdit(texte) {
-  const propre = normaliserModeration(texte);
-  return FILTRES.some((filtre) => filtre.test(propre));
+function niveauInterdit(texte) {
+  if (/\bx{3,}\b/i.test(texte)) return 2;
+  // avec et sans apostrophes : "t'es une fille" et "tes une fille"
+  const versions = [normaliserModeration(texte), normaliserModeration(String(texte).replace(/['’]/g, ''))];
+  if (FILTRES.some((f) => versions.some((v) => f.test(v)))) return 2;
+  return FILTRES_AMBIGUS.some((f) => versions.some((v) => f.test(v))) ? 1 : 0;
 }
 
 /* --- Numéros de téléphone, liens et réseaux sociaux --- */
@@ -136,7 +137,7 @@ const CHIFFRES = {
   tus: '0', benn: '1', naar: '2', nett: '3', nent: '4', juroom: '5', fukk: '10'
 };
 const MOTS_CHIFFRES = new RegExp('\\b(' + Object.keys(CHIFFRES).join('|') + ')\\b', 'g');
-const LIENS = /https?|www\.|wa\.me|t\.me|instagram|\binsta\b|snap(chat)?\b|tik\s*tok|facebook|whats\s*app|telegram|[a-z0-9-]\s*(\.|\bpoint\b|\bdot\b)(com|sn|net|org|io|me|fr)\b|[a-z0-9-] (point|dot) (com|sn|net)\b|(^|\s)@[a-z0-9_.]{2,}/;
+const LIENS = /https?|www\.|wa\.me|t\.me|instagram|\binsta\b|snap(chat)?\b|\bwhatsapp|tik\s*tok|facebook|whats\s*app|telegram|[a-z0-9-]\s*(\.|\bpoint\b|\bdot\b)(com|sn|net|org|io|me|fr)\b|[a-z0-9-] (point|dot) (com|sn|net)\b|(^|\s)@[a-z0-9_.]{2,}/;
 
 function sansAccents(texte) {
   return String(texte).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -278,6 +279,28 @@ function nettoyerTexte(brut) {
     .trim();
 }
 
+/* --- Quiz de culture générale sur le Sénégal : la 1re réponse de chaque liste est la bonne --- */
+const QUIZ = [
+  ['Quel jour fête-t-on l’indépendance du Sénégal ?', '4 avril', '20 août', '1er janvier'],
+  ['Qui fut le premier président du Sénégal ?', 'Léopold Sédar Senghor', 'Abdou Diouf', 'Mamadou Dia'],
+  ['Qui a fondé le mouridisme ?', 'Cheikh Ahmadou Bamba', 'El Hadj Malick Sy', 'El Hadj Oumar Tall'],
+  ['Dans quelle ville se tient le Grand Magal ?', 'Touba', 'Tivaouane', 'Kaolack'],
+  ['Quelle île est un lieu de mémoire de la traite négrière ?', 'Gorée', 'Ngor', 'Carabane'],
+  ['Quel est l’autre nom du lac Rose ?', 'Lac Retba', 'Lac de Guiers', 'Lac Tanma'],
+  ['Quelle ville est célèbre pour le pont Faidherbe ?', 'Saint-Louis', 'Ziguinchor', 'Thiès'],
+  ['Dans quel pays les Lions ont-ils remporté la CAN 2021 ?', 'Cameroun', 'Égypte', 'Gabon'],
+  ['Le parc du Djoudj est surtout connu pour ses...', 'Oiseaux', 'Éléphants', 'Gorilles'],
+  ['Quel fleuve sépare le Sénégal de la Mauritanie ?', 'Sénégal', 'Gambie', 'Casamance'],
+  ['Qui a écrit « Une si longue lettre » ?', 'Mariama Bâ', 'Aminata Sow Fall', 'Ken Bugul'],
+  ['Quelle ville est connue pour le Gamou des tidjanes ?', 'Tivaouane', 'Touba', 'Mbour']
+];
+const melanger = (liste) => liste.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((p) => p[1]);
+function envoyerQuiz(u) {
+  if (u.quiz && !u.absent) {
+    u.socket.emit('quiz', { question: u.quiz.question, choix: u.quiz.choix, repondu: u.quiz.reponses.has(u.id) });
+  }
+}
+
 /** Diffuse le nombre d'utilisateurs connectés. */
 function enLigne() {
   return Array.from(users.values()).filter((u) => !u.absent).length;
@@ -350,6 +373,8 @@ function retirerDeLaFile(id) {
 function quitterPartenaire(user, prevenir) {
   user.messages.clear();
   user.attente.clear();
+  user.quiz = null;
+  user.score = 0;
   if (!user.partner) return;
   const autre = users.get(user.partner);
   user.partner = null;
@@ -357,11 +382,15 @@ function quitterPartenaire(user, prevenir) {
     autre.partner = null;
     autre.messages.clear();
     autre.attente.clear();
+    autre.quiz = null;
+    autre.score = 0;
     if (prevenir) autre.socket.emit('partner_left');
   }
 }
 
 function associer(a, b) {
+  a.dernier = b.id;
+  b.dernier = a.id;
   a.partner = b.id;
   b.partner = a.id;
   const salon = salonEffectif(a.salon, b.salon);
@@ -374,6 +403,7 @@ function associer(a, b) {
 /** Thème strict : on ne s'associe qu'avec exactement le même choix. */
 function peuventMatcher(a, b) {
   return !a.absent && !b.absent && a.theme === b.theme
+    && a.dernier !== b.id && b.dernier !== a.id
     && salonsCompatibles(a.salon, b.salon)
     && !blockedPairs.has(paire(a.empreinte, b.empreinte));
 }
@@ -441,7 +471,34 @@ io.on('connection', (socket) => {
   });
   if (partenaireActuel && !partenaireActuel.absent) partenaireActuel.socket.emit('partner_back');
   for (const message of user.attente.values()) livrer(user, message);
+  envoyerQuiz(user);
   diffuserCompteur();
+
+  /* --- Quiz à deux --- */
+  socket.on('quiz_start', () => {
+    const autre = user.partner && users.get(user.partner);
+    if (!autre || user.quiz) return;
+    const [question, bonne, ...fausses] = QUIZ[Math.floor(Math.random() * QUIZ.length)];
+    const quiz = { question, bonne, choix: melanger([bonne, ...fausses]), reponses: new Map() };
+    user.quiz = autre.quiz = quiz;
+    envoyerQuiz(user);
+    envoyerQuiz(autre);
+  });
+  socket.on('quiz_answer', (choix) => {
+    const autre = user.partner && users.get(user.partner);
+    const quiz = user.quiz;
+    if (!autre || !quiz || !quiz.choix.includes(choix) || quiz.reponses.has(user.id)) return;
+    quiz.reponses.set(user.id, choix);
+    if (quiz.reponses.size < 2) return;
+    for (const u of [user, autre]) if (quiz.reponses.get(u.id) === quiz.bonne) u.score = (u.score || 0) + 1;
+    for (const [u, v] of [[user, autre], [autre, user]]) {
+      u.quiz = null;
+      u.socket.emit('quiz_result', {
+        bonne: quiz.bonne, toi: quiz.reponses.get(u.id), lui: quiz.reponses.get(v.id),
+        score: u.score || 0, scoreLui: v.score || 0
+      });
+    }
+  });
 
   /* --- Recherche d'un partenaire --- */
   socket.on('find_match', (donnees) => {
@@ -504,12 +561,14 @@ io.on('connection', (socket) => {
     if (!propre) return ack({ ok: false });
     user.horodatages.push(maintenant);
 
-    const interdit = contenuInterdit(propre);
+    const niveau = niveauInterdit(propre);
+    const interdit = niveau > 0;
     if (!interdit && contientContact(propre, user)) return ack({ ok: false, contact: true });
     if (interdit) {
-      user.blocages += 1;
+      if (niveau === 2) user.blocages += 1;
       ack({ ok: false, bloque: true });
       if (user.blocages >= MAX_BLOCAGES) {
+        bannis.set(user.empreinte, Date.now() + 30 * 60 * 1000);
         socket.emit('kicked');
         supprimer(user);
         socket.disconnect(true);

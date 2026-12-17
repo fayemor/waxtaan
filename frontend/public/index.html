@@ -189,6 +189,7 @@
               class="mt-4 hidden items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-zinc-300 transition-all duration-300 hover:bg-white/10 hover:text-white active:scale-[0.97]">
         <i data-lucide="download" class="h-3.5 w-3.5"></i>Installer l’app
       </button>
+      <button id="btn-charte" type="button" class="mt-4 text-xs text-zinc-400 hover:text-emerald-300">Charte de respect</button>
       <a href="/privacy.html" target="_blank" rel="noopener" class="mt-5 text-xs text-zinc-500 underline underline-offset-4 hover:text-zinc-300">Politique de confidentialité &amp; Règles d'utilisation</a>
     </section>
   </main>
@@ -222,6 +223,7 @@
           <div class="flex min-w-0 items-center gap-2.5">
             <span class="h-2 w-2 shrink-0 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,.8)]"></span>
             <span class="truncate text-sm text-zinc-200">Connecté</span>
+            <button id="btn-quiz" type="button" class="flex shrink-0 items-center gap-1 rounded-full border border-amber-400/40 px-2 py-0.5 text-[11px] text-amber-300"><i data-lucide="brain" class="h-3.5 w-3.5"></i>Quiz</button>
             <span id="theme-badge" class="truncate rounded-full border border-emerald-500/30 px-2 py-0.5 text-[11px] text-emerald-300"></span>
             <span id="room-badge" class="hidden shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-zinc-400 sm:inline-block"></span>
           </div>
@@ -289,6 +291,20 @@
       </form>
     </footer>
   </main>
+
+  <div id="charte" role="dialog" aria-modal="true" aria-labelledby="charte-titre" class="fixed inset-0 z-40 hidden items-center justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-md">
+    <div id="charte-carte" class="my-auto w-full max-w-md scale-95 rounded-3xl border border-emerald-500/30 bg-zinc-900/90 p-6 opacity-0 shadow-[0_0_60px_-15px_rgba(16,185,129,.4)] transition duration-300">
+      <span class="inline-flex rounded-2xl bg-emerald-500/10 p-3 text-amber-300"><i data-lucide="shield-alert" class="h-6 w-6"></i></span>
+      <h2 id="charte-titre" class="font-display mt-3 text-xl font-bold text-white">Bienvenue sur Waxtaan — Règles de la communauté</h2>
+      <ul class="mt-4 space-y-3 text-sm text-zinc-300">
+        <li class="flex gap-3"><i data-lucide="user-x" class="h-5 w-5 shrink-0 text-emerald-400"></i><span>Waxtaan n'est pas un site de rencontre. Les questions sur le genre (« fille ou garçon », « H ou F », « goor wala jigeen ») et la drague sont automatiquement bloquées.</span></li>
+        <li class="flex gap-3"><i data-lucide="lock" class="h-5 w-5 shrink-0 text-emerald-400"></i><span>L'envoi de numéros de téléphone, liens ou réseaux sociaux est strictement bloqué pour protéger votre anonymat.</span></li>
+        <li class="flex gap-3"><i data-lucide="shield-check" class="h-5 w-5 shrink-0 text-emerald-400"></i><span>Tout propos vulgaire, sexuel ou irrespectueux (français ou wolof) entraîne un blocage immédiat et un bannissement.</span></li>
+      </ul>
+      <button id="charte-ok" type="button" class="mt-5 w-full rounded-2xl bg-emerald-500 py-3 font-semibold text-zinc-950 transition-transform active:scale-95">J'ai compris et je m'engage</button>
+      <a href="/privacy.html" target="_blank" rel="noopener" class="mt-3 block text-center text-xs text-zinc-500 underline">Politique de confidentialité</a>
+    </div>
+  </div>
 
   <!-- Toast -->
   <div id="toast" role="status" aria-live="polite"
@@ -644,7 +660,7 @@
           } else {
             if (!input.value) input.value = texte;
             if (reponse && reponse.contact) {
-              toast('Par sécurité et pour protéger votre anonymat, le partage de numéros de téléphone, liens ou réseaux sociaux est bloqué sur Waxtaan.', 6000, 'lock');
+              toast('Par sécurité et pour préserver votre anonymat, le partage de numéros de téléphone, liens ou réseaux sociaux est interdit sur Waxtaan.', 6000, 'lock');
             }
             if (reponse && reponse.bloque) {
               toast('Message bloqué : ce contenu ne respecte pas les règles de bienséance de Waxtaan.', 5000, 'shield-alert');
@@ -726,7 +742,73 @@
         if (etat !== 'searching' && etat !== 'idle') setEtat('searching');
       });
 
+      /* ---------- Charte ---------- */
+      function ouvrirCharte() {
+        $('charte').classList.replace('hidden', 'flex');
+        requestAnimationFrame(() => requestAnimationFrame(() => $('charte-carte').classList.remove('scale-95', 'opacity-0')));
+        $('charte-ok').focus();
+      }
+      $('btn-charte').addEventListener('click', ouvrirCharte);
+      $('charte-ok').addEventListener('click', () => {
+        $('charte').classList.replace('flex', 'hidden');
+        $('charte-carte').classList.add('scale-95', 'opacity-0');
+        try { sessionStorage.setItem('waxtaan:charte', '1'); } catch (e) { /* indisponible */ }
+      });
+      let charteVue = false;
+      try { charteVue = sessionStorage.getItem('waxtaan:charte') === '1'; } catch (e) { /* indisponible */ }
+      if (!charteVue) ouvrirCharte();
+
+      /* ---------- Quiz à deux ---------- */
+      let carteQuiz = null;
+      $('btn-quiz').addEventListener('click', () => { if (etat === 'connected') socket.emit('quiz_start'); });
+      function ligneQuiz(parent, texte, classe) {
+        const d = document.createElement('div');
+        d.className = classe;
+        d.textContent = texte;
+        parent.appendChild(d);
+      }
+      socket.on('quiz', (data) => {
+        if (etat !== 'connected') return;
+        if (carteQuiz) carteQuiz.remove();
+        const carte = document.createElement('div');
+        carte.className = 'bulle-in mx-auto my-3 w-full max-w-sm rounded-2xl border border-amber-400/30 bg-zinc-900/80 p-4';
+        ligneQuiz(carte, data.question, 'mb-2 text-sm font-semibold text-zinc-100');
+        data.choix.forEach((choix) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = choix;
+          b.disabled = data.repondu;
+          b.className = 'mt-1.5 block w-full rounded-xl border border-zinc-800 px-3 py-2 text-left text-sm text-zinc-200 enabled:hover:border-emerald-500 disabled:opacity-50';
+          b.addEventListener('click', () => {
+            socket.emit('quiz_answer', choix);
+            carte.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+            b.classList.add('border-emerald-500');
+          });
+          carte.appendChild(b);
+        });
+        carteQuiz = carte;
+        messagesEl.appendChild(carte);
+        scrollerEnBas();
+        if (!colleEnBas) montrerBas(true);
+      });
+      socket.on('quiz_result', (r) => {
+        if (!carteQuiz) return;
+        ligneQuiz(carteQuiz, 'Bonne réponse : ' + r.bonne, 'mt-3 text-sm font-semibold text-emerald-400');
+        ligneQuiz(carteQuiz, 'Toi : ' + r.toi + '. Inconnu : ' + r.lui + '.', 'text-xs text-zinc-400');
+        ligneQuiz(carteQuiz, 'Score : ' + r.score + ' à ' + r.scoreLui + '. Touchez Quiz pour continuer.', 'text-xs text-amber-300');
+        carteQuiz = null;
+        scrollerEnBas();
+      });
+
+      /* Le partenaire est parti : nouvelle recherche dans le même thème. */
+      function chercherAutre() {
+        const salle = session;
+        setTimeout(() => { if (etat === 'left' && salle === session) lancerRecherche(); }, 2000);
+      }
+
       function ouvrirSalle(data) {
+        carteQuiz = null;
+        choisirTheme(data.theme);
         session += 1;
         viderMessages();
         afficherAbsent('');
@@ -761,7 +843,8 @@
         } else if (etat === 'connected') {
           afficherAbsent('');
           setEtat('left');
-          ajouterNoteSysteme('La discussion a expiré.');
+          ajouterNoteSysteme('La discussion a expiré. Recherche d’un autre interlocuteur...');
+          chercherAutre();
         }
       });
       socket.on('partner_away', () => afficherAbsent('Reconnexion de votre interlocuteur en cours...'));
@@ -791,6 +874,8 @@
       socket.on('partner_left', () => {
         if (etat === 'idle') return;
         setEtat('left');
+        chercherAutre();
+        toast('Votre interlocuteur est parti. Recherche dans le même thème...');
         annulerReponse();
         afficherAbsent('');
         ajouterNoteSysteme('L\'inconnu a quitté la discussion. Clique sur « Suivant » pour en rencontrer un autre.');
@@ -821,12 +906,11 @@
       socket.on('connect_error', majCta);
 
       socket.on('kicked', () => {
-        toast('Déconnexion après 3 messages bloqués.', 6000, 'shield-alert');
+        toast('Banni pendant 30 minutes après 3 messages interdits.', 8000, 'shield-alert');
         retourAccueilSansEmission();
-        setTimeout(() => socket.connect(), 8000);
       });
       socket.on('banned', () => {
-        toast('Accès suspendu pendant 2 heures suite à plusieurs signalements.', 8000, 'shield-alert');
+        toast('Accès temporairement suspendu pour non-respect des règles.', 8000, 'shield-alert');
         retourAccueilSansEmission();
       });
 
