@@ -94,11 +94,11 @@ const THEMES = {
 };
 
 /* Bloqués ET comptés comme infraction (3 infractions = bannissement). */
-const BANNED_WORDS = ['abbo', 'khourr', 'xourr', 'fille ou garcon', 'garcon ou fille', 'fille ou gars', 'gars ou fille', 'goor wala jigeen', 'jigeen wala goor', 'gor wala jigen', 'jigen wala gor', 'goor wala djigene', 'djigene wala goor', 'goor wala jiguen', 'h ou f', 'f ou h', 'homme ou femme', 'femme ou homme', 'xx ou xy', 'xy ou xx', 'mec ou meuf', 'meuf ou mec', 'm ou f', 'f ou m', 'tes une fille', 'tu es une fille', 'tes un gars', 'tes un mec', 'jigeen nga', 'goor nga', 'sa ndeye', 'sa ndey', 'sa baye', 'sa bay', 'sa baay', 'sa mame', 'sa yaye', 'lakk sa ndey', 'domou haram', 'domou kharam', 'domou xaram', 'domu haram', 'doomu haraam', 'domeram', 'domaram', 'niakk fayda', 'niak fayda', 'gnak fayda', 'niakk diom', 'niakk kersa', 'niakk yar', 'con', 'connard', 'connasse', 'salope', 'pute', 'putain', 'batard', 'fdp', 'ntm', 'fils de pute', 'encule', 'enculer', 'nique', 'niquer', 'negro', 'kat', 'katt', 'katante', 'kattante', 'teuss', 'sperme', 'sexe', 'sex', 'nude', 'nudes', 'porno', 'porn', 'xxx', 'bite', 'couille', 'penis', 'vagin', 'clitoris', 'anus', 'baise', 'baiser', 'sodomie', 'fellation', 'branlette', 'masturbation', 'thiaga', 'thiega', 'tiaga', 'tcaga', 'caga', 'saay saay', 'gordjiguene', 'goordjiguene', 'gordjiguen', 'goordjiguen', 'gor djiguen', 'goor djiguen', 'gdj', 'pede', 'pederaste', 'tapette', 'fiotte', 'plan cul', 'plancul', 'plan q', 'planq', 'sugar daddy', 'escort'];
+const BANNED_WORDS = ['wahaaaaaaaa'];
 /* Bloqués sans infraction : mots qui ont aussi un sens courant. */
-const MOTS_AMBIGUS = ['abo', 'khour', 'xour', 'hour', 'hourr', 'kour', 'ndeye', 'ndeyam', 'baye', 'bayam', 'haram', 'kharam', 'xaram', 'saytane', 'iblis', 'sathie', 'dof', 'doff', 'khadiou', 'xadiou', 'mbam', 'bouki', 'kate', 'katou', 'katul', 'katal', 'katma', 'katla', 'data', 'datta', 'koy', 'koye', 'teus', 'bouff', 'loux', 'loukh', 'wene', 'ween', 'tate', 'taat', 'leuf', 'siki', 'mathie', 'macce', 'macc', 'namp', 'nampal', 'suce', 'sucer', 'bander', 'mouiller', 'jouir', 'orgasme', 'chatte', 'cul', 'merde', 'pd', 'homo', 'homosexuel', 'gay', 'lesbienne', 'travelo', 'transsexuel', 'actif', 'passif', 'actif ou passif', 'pq', 'plan discret', 'rencontre discrete', 'massage', 'finition', 'video call', 'videocall', 'appel video', 'sexuel'];
+const MOTS_AMBIGUS = ['nooooooooooon nnnnno'];
 
-const SUBSTITUTIONS = { '@': 'a', '4': 'a', '3': 'e', '0': 'o', '1': 'i', '!': 'i', '$': 's', '5': 's' };
+const SUBSTITUTIONS = { '!': 'k' };
 
 function normaliserModeration(texte) {
   return String(texte)
@@ -549,7 +549,7 @@ io.on('connection', (socket) => {
 
   /* --- Envoi d'un message --- */
   socket.on('send_message', (donnees, repondre) => {
-    const ack = typeof repondre === 'function' ? repondre : () => {};
+    const ack = typeof repondre === 'function' ? repondre : () => { };
     const partenaire = user.partner && users.get(user.partner);
     if (!partenaire) return ack({ ok: false });
 
