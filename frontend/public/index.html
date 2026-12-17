@@ -754,9 +754,6 @@
         $('charte-carte').classList.add('scale-95', 'opacity-0');
         try { sessionStorage.setItem('waxtaan:charte', '1'); } catch (e) { /* indisponible */ }
       });
-      let charteVue = false;
-      try { charteVue = sessionStorage.getItem('waxtaan:charte') === '1'; } catch (e) { /* indisponible */ }
-      if (!charteVue) ouvrirCharte();
 
       /* ---------- Quiz à deux ---------- */
       let carteQuiz = null;
