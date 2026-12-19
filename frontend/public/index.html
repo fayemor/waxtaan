@@ -185,6 +185,11 @@
         <i data-lucide="lock" class="h-3.5 w-3.5"></i>
         Aucun compte. Rien n’est enregistré sur nos serveurs.
       </p>
+      <div class="mt-6 flex w-full max-w-sm items-center gap-3 rounded-2xl border border-zinc-800/80 bg-zinc-900/50 px-4 py-3 text-left backdrop-blur-md">
+        <i data-lucide="heart-handshake" class="h-5 w-5 shrink-0 text-amber-300"></i>
+        <p class="min-w-0 flex-1 text-xs leading-relaxed text-zinc-400"><span class="font-medium text-zinc-200">Soutenir les serveurs Waxtaan</span> &bull; Contribution libre via Wave</p>
+        <a id="btn-soutien" href="#" target="_blank" rel="noopener noreferrer" class="shrink-0 rounded-full border border-amber-400/40 px-3 py-1.5 text-xs font-medium text-amber-300 transition-all duration-300 hover:bg-amber-400/10 active:scale-[0.97]">Contribuer</a>
+      </div>
       <button id="btn-install" type="button"
               class="mt-4 hidden items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-zinc-300 transition-all duration-300 hover:bg-white/10 hover:text-white active:scale-[0.97]">
         <i data-lucide="download" class="h-3.5 w-3.5"></i>Installer l’app
@@ -803,6 +808,7 @@
       const SOUTIEN = Object.assign({ lien: 'https://pay.wave.com/m/M_sn_xxrqWHqCfuEn/c/sn/' }, window.WAXTAAN_SUPPORT || {});
       const soutienLien = /^https:\/\//i.test(String(SOUTIEN.lien || '').trim()) ? String(SOUTIEN.lien).trim() : '';
       let soutienTimer = null;
+      if (soutienLien) $('btn-soutien').href = soutienLien; else $('btn-soutien').classList.add('hidden');
       function afficherSoutien() {
         if (!soutienLien || etat !== 'idle') return;
         $('soutien-lien').href = soutienLien;
