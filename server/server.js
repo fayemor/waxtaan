@@ -93,6 +93,117 @@ const THEMES = {
   tech: ['Quelle application manque au Sénégal ?', 'Quel outil numérique t’a changé la vie ?', 'Quel projet lancerais-tu avec un petit budget ?']
 };
 
+/* ------------------------------------------------------------
+ * Modération : blocage du message seulement (aucun bannissement)
+ * ------------------------------------------------------------ */
+const SUBSTITUTIONS = { '@': 'a', '4': 'a', '3': 'e', '0': 'o', '1': 'i', '$': 's', '5': 's' };
+
+/* Liste A : mots bloqués seuls (mot entier, après normalisation). */
+const LISTE_A = [
+  'khour', 'khourr', 'xour', 'xourr', 'hour', 'hourr', 'kour', 'abo', 'abbo',
+  'katante', 'kattante', 'katou', 'katma', 'katla', 'thiaga', 'thiega', 'caga', 'tiaga',
+  'gordjiguene', 'goordjiguene', 'gordjiguen', 'goordjiguen', 'gdj', 'pd', 'pede', 'tapette', 'fiotte',
+  'domou haram', 'domou kharam', 'domou xaram', 'sa ndeye', 'sa ndey', 'sa baye', 'sa mame', 'sa yaye',
+  'plancul', 'planq', 'nude', 'nudes', 'porno', 'sodomie', 'fellation', 'branlette', 'masturbation',
+  'fdp', 'ntm', 'salope', 'connard', 'connasse'
+];
+
+/* Liste B : expressions et tournures (goor, djigeen, oustaz... ne sont jamais bloqués seuls). */
+const LISTE_B = [
+  'goor nga wala djigeen', 'goor wala djigeen', 'goor wala jigeen', 'jigeen wala goor', 'djigeen wala goor',
+  'gor wala jigen', 'goor nga wala jigeen', 'khana goor nga', 'khana djigeen nga', 'khana jigeen nga',
+  'goor nga walla', 'jigeen nga walla',
+  'h ou f', 'f ou h', 'khana h nga', 'khana f nga', 'h nga wala f', 'f nga wala h', 'tes h ou f',
+  'tu es h ou f', 'homme ou femme', 'femme ou homme',
+  'abo wala yaay fall', 'abo wala yay fall', 'yaay fall wala abo', 'yay fall wala abo',
+  'ya oustaz wala ya seyda', 'ya ouztaz wala ya seyda', 'oustaz wala seyda', 'ouztaz wala seyda',
+  'seyda wala oustaz', 'seyda wala ouztaz', 'oustaz wala sokhna', 'sokhna wala oustaz',
+  'mec ou meuf', 'meuf ou mec', 'gars ou fille', 'fille ou gars', 'fille ou garcon', 'garcon ou fille',
+  'xx ou xy', 'xy ou xx', 'm ou f', 'f ou m',
+  'goor ak goor', 'gor ak gor', 'djigeen ak djigeen', 'jigeen ak jigeen',
+  'actif ou passif', 'act ou pass', 'a ou p', 'entre mec', 'entre mecs', 'entre hommes',
+  'plan discret', 'rencontre discrete', 'rencontre discret', 'plan cul', 'plan q', 'plan sexe',
+  'appel video', 'video call',
+  'kat sa', 'kat la', 'sa data', 'sama data', 'sa koy', 'sama koy', 'mathie koy', 'macc koy',
+  'namp wene', 'sa tate', 'sama tate', 'sa leuf'
+];
+
+/* Emojis détournés : sexuels, et questions de genre faites avec des emojis. */
+const EMOJIS_BLOQUES = /[\u{1F346}\u{1F351}\u{1F4A6}\u{1F51E}\u{1F445}\u{1FAE6}]/u;
+const EMOJI_H = '[\\u{1F466}\\u{1F468}\\u{1F9D4}\\u{1F6B9}\\u2642][\\u{1F3FB}-\\u{1F3FF}\\uFE0F]*';
+const EMOJI_F = '[\\u{1F467}\\u{1F469}\\u{1F6BA}\\u2640][\\u{1F3FB}-\\u{1F3FF}\\uFE0F]*';
+const LIEN_EMOJI = '[\\s\\u200D]*(?:ou|wala|walla|vs|/|\\?|,|\\||-)[\\s\\u200D]*';
+const EMOJIS_GENRE = new RegExp(
+  `${EMOJI_H}${LIEN_EMOJI}${EMOJI_F}|${EMOJI_F}${LIEN_EMOJI}${EMOJI_H}|${EMOJI_H}\\s*${EMOJI_F}\\s*\\?|${EMOJI_F}\\s*${EMOJI_H}\\s*\\?`, 'u'
+);
+const EMOJIS_ASSEMBLES = /\p{Extended_Pictographic}[\uFE0F\u{1F3FB}-\u{1F3FF}]*(?:\u200D\p{Extended_Pictographic}[\uFE0F\u{1F3FB}-\u{1F3FF}]*)+/gu; // familles et couples : autorisés
+
+function normaliserModeration(texte) {
+  return String(texte)
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[@43015$]/g, (c) => SUBSTITUTIONS[c])
+    .replace(/[^a-z]+/g, ' ')
+    .replace(/\b(?:[a-z] ){2,}[a-z]\b/g, (m) => m.replace(/ /g, '')) // "s e x e" -> "sexe"
+    .replace(/(.)\1+/g, '$1')                                         // "khourrr" -> "khour"
+    .trim();
+}
+
+/* Variantes d'orthographe ramenées à une forme unique, sur le texte et sur les listes. */
+function canon(texte) {
+  return texte
+    .replace(/\bd?jig(?:u?e|i)?n(?:e)?\b/g, 'jigen')
+    .replace(/\b(?:oustaz|ouztaz|ustaz|uztaz)\b/g, 'ustaz')
+    .replace(/\b(?:seyda|sayda|sokhna|soxna)\b/g, 'seyda')
+    .replace(/\bwal+a?\b/g, 'wala');
+}
+
+function motif(entree) {
+  return new RegExp('\\b' + canon(normaliserModeration(entree)).split(' ').join('\\s*') + '\\b');
+}
+const FILTRES_A = LISTE_A.map(motif);
+const FILTRES_B = LISTE_B.map(motif);
+
+function contenuInterdit(texte) {
+  const brut = String(texte);
+  if (EMOJIS_BLOQUES.test(brut)) return true;
+  if (EMOJIS_GENRE.test(brut.replace(EMOJIS_ASSEMBLES, ' '))) return true;
+  // avec et sans apostrophes : "t'es h ou f" et "tes h ou f"
+  const versions = [brut, brut.replace(/['’]/g, '')].map((t) => canon(normaliserModeration(t)));
+  return versions.some((v) => FILTRES_A.some((f) => f.test(v)) || FILTRES_B.some((f) => f.test(v)));
+}
+
+/* --- Numéros de téléphone, liens et réseaux sociaux --- */
+const CHIFFRES = {
+  zero: '0', un: '1', deux: '2', trois: '3', quatre: '4', cinq: '5', six: '6', sept: '7', huit: '8', neuf: '9',
+  dix: '10', onze: '11', douze: '12', treize: '13', quatorze: '14', quinze: '15', seize: '16', vingt: '20',
+  trente: '30', quarante: '40', cinquante: '50', soixante: '60', cent: '100',
+  tus: '0', benn: '1', naar: '2', nett: '3', nent: '4', juroom: '5', fukk: '10'
+};
+const MOTS_CHIFFRES = new RegExp('\\b(' + Object.keys(CHIFFRES).join('|') + ')\\b', 'g');
+const LIENS = /https?|www\.|wa\.me|t\.me|instagram|\binsta\b|snap(chat)?\b|tik\s*tok|facebook|\bwhats\s*app|telegram|[a-z0-9-]\s*(\.|\bpoint\b|\bdot\b)(com|sn|net|org|io|me|fr)\b|(^|\s)@[a-z0-9_.]{2,}/;
+
+function sansAccents(texte) {
+  return String(texte).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+function contientContact(texte, user) {
+  const brut = sansAccents(texte);
+  if (LIENS.test(brut)) return true;
+  if (/\b(sept (sept|huit|six|zero|cinq)|trois trois)\b/.test(brut)) return true;
+  const chiffres = brut.replace(/-/g, ' ').replace(MOTS_CHIFFRES, (m) => CHIFFRES[m]);
+  if (/(\+|00)\s*221/.test(chiffres)) return true;
+  const suites = chiffres.match(/\d(?:[\s.,_\-/()*]*\d)*/g) || [];
+  if (suites.some((x) => x.replace(/\D/g, '').length >= 7)) return true;
+  // Numéro découpé en plusieurs messages faits uniquement de chiffres
+  if (/^[\d\s.,_\-/()+*]+$/.test(chiffres)) {
+    user.suite += chiffres.replace(/\D/g, '');
+    return user.suite.length >= 7;
+  }
+  user.suite = '';
+  return false;
+}
+
 /* Blocages et bannissements : en mémoire vive, remis à zéro au redémarrage. */
 const blockedPairs = new Set();
 const signaleurs = new Map(); // empreinte signalée -> Set des empreintes signalantes
@@ -144,8 +255,9 @@ app.disable('x-powered-by');
 const server = http.createServer(app);
 const io = new Server(server, {
   cors: corsOptions,
-  // Polling d'abord, puis montée en WebSocket : c'est ce que Render attend.
-  transports: ['polling', 'websocket'],
+  // WebSocket pur : plus de polling HTTP, beaucoup moins de requêtes et de mémoire à forte charge.
+  transports: ['websocket'],
+  perMessageDeflate: false,
   allowUpgrades: true,
   allowEIO3: true,            // accepte aussi les anciens clients Socket.io (protocole v3)
   connectTimeout: 45000,      // laisse le temps au premier échange après un réveil
@@ -153,9 +265,9 @@ const io = new Server(server, {
   allowRequest: (req, callback) => {
     callback(null, origineAutorisee(req.headers.origin));
   },
-  maxHttpBufferSize: 4 * 1024, // 4 Ko max par paquet : suffisant pour 500 caractères
+  maxHttpBufferSize: 4096, // 4 Ko max par paquet : suffisant pour 500 caractères
   pingInterval: 25000,
-  pingTimeout: 60000
+  pingTimeout: 90000
 });
 
 app.use((req, res, next) => {
@@ -233,9 +345,8 @@ function envoyerQuiz(u) {
 function enLigne() {
   return Array.from(users.values()).filter((u) => !u.absent).length;
 }
-function diffuserCompteur() {
-  io.emit('online_count', enLigne());
-}
+// Un seul envoi global toutes les 5 secondes (jamais à chaque connexion / déconnexion).
+setInterval(() => io.emit('online_count', io.engine.clientsCount), 5000);
 
 /** Envoi confirmé : le message reste en attente tant que le destinataire ne l'a pas reçu. */
 function livrer(dest, message) {
@@ -336,21 +447,26 @@ function peuventMatcher(a, b) {
     && !blockedPairs.has(paire(a.empreinte, b.empreinte));
 }
 
-function traiterFile() {
+/** Ne compare que les personnes du même thème (theme === null : tous les thèmes). */
+function traiterFile(theme = null) {
   file = file.filter((id) => users.has(id));
-  for (let i = 0; i < file.length; i++) {
-    for (let j = i + 1; j < file.length; j++) {
-      const a = users.get(file[i]);
-      const b = users.get(file[j]);
-      if (peuventMatcher(a, b)) {
-        file.splice(j, 1);
-        file.splice(i, 1);
+  const ids = theme === null ? file.slice() : file.filter((id) => users.get(id).theme === theme);
+  const pris = new Set();
+  for (let i = 0; i < ids.length; i++) {
+    if (pris.has(ids[i])) continue;
+    const a = users.get(ids[i]);
+    for (let j = i + 1; j < ids.length; j++) {
+      if (pris.has(ids[j])) continue;
+      const b = users.get(ids[j]);
+      if (a.theme === b.theme && peuventMatcher(a, b)) {
+        pris.add(ids[i]);
+        pris.add(ids[j]);
         associer(a, b);
-        i = -1;
         break;
       }
     }
   }
+  if (pris.size) file = file.filter((id) => !pris.has(id));
 }
 
 function supprimer(user) {
@@ -358,7 +474,6 @@ function supprimer(user) {
   retirerDeLaFile(user.id);
   quitterPartenaire(user, true);
   users.delete(user.id);
-  diffuserCompteur();
 }
 
 /* ------------------------------------------------------------
@@ -400,7 +515,7 @@ io.on('connection', (socket) => {
   if (partenaireActuel && !partenaireActuel.absent) partenaireActuel.socket.emit('partner_back');
   for (const message of user.attente.values()) livrer(user, message);
   envoyerQuiz(user);
-  diffuserCompteur();
+  socket.emit('online_count', io.engine.clientsCount);
 
   /* --- Quiz à deux --- */
   socket.on('quiz_start', () => {
@@ -460,7 +575,7 @@ io.on('connection', (socket) => {
     user.theme = donnees && Object.prototype.hasOwnProperty.call(THEMES, donnees.theme) ? donnees.theme : 'libre';
     file.push(user.id);
     socket.emit('searching');
-    traiterFile();
+    traiterFile(user.theme);
   });
 
   /* --- Annulation / retour à l'accueil --- */
@@ -488,6 +603,9 @@ io.on('connection', (socket) => {
     const propre = nettoyerTexte(donnees.text).slice(0, MAX_MESSAGE);
     if (!propre) return ack({ ok: false });
     user.horodatages.push(maintenant);
+
+    if (contenuInterdit(propre)) return ack({ ok: false, bloque: true, motif: 'interdit' });
+    if (contientContact(propre, user)) return ack({ ok: false, bloque: true, motif: 'contact' });
 
     // La citation est reconstruite ici : le client ne peut pas inventer un texte cité.
     const idCite = donnees.replyTo && typeof donnees.replyTo.id === 'string' ? donnees.replyTo.id : '';
@@ -533,7 +651,6 @@ io.on('connection', (socket) => {
     const autre = user.partner && users.get(user.partner);
     if (autre && !autre.absent) autre.socket.emit('partner_away');
     user.minuteur = setTimeout(() => supprimer(user), GRACE_MS);
-    diffuserCompteur();
   });
 });
 
@@ -541,6 +658,19 @@ io.on('connection', (socket) => {
  * 6. Tâche périodique : retente le matchmaking par sécurité.
  * ---------------------------------------------------------- */
 setInterval(traiterFile, 2000);
+
+/* Purge mémoire : toutes les 60 s, retire les anciennes entrées des Map. */
+setInterval(() => {
+  const maintenant = Date.now();
+  for (const [empreinte, fin] of bannis) {
+    if (fin <= maintenant) bannis.delete(empreinte);
+  }
+  const connectees = new Set();
+  for (const u of users.values()) connectees.add(u.empreinte);
+  for (const cible of signaleurs.keys()) {
+    if (!connectees.has(cible)) signaleurs.delete(cible);
+  }
+}, 60000);
 
 /* ------------------------------------------------------------
  * 7. Démarrage

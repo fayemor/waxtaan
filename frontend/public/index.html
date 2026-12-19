@@ -1,10 +1,8 @@
 <!DOCTYPE html>
 <html lang="fr" class="h-full">
-
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport"
-    content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#09090B" />
   <!-- Application installable (PWA) -->
   <link rel="manifest" href="/manifest.webmanifest" />
@@ -14,29 +12,24 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Waxtaan" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-  <meta name="description"
-    content="Waxtaan : discute anonymement et instantanément avec un Sénégalais au hasard, au pays ou dans la diaspora." />
+  <meta name="description" content="Waxtaan : discute anonymement et instantanément avec un Sénégalais au hasard, au pays ou dans la diaspora." />
   <title>Waxtaan · Parle à un Sénégalais au hasard</title>
 
   <!-- Aperçu du lien (X, WhatsApp, Facebook…) -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Waxtaan · Parle à un Sénégalais au hasard" />
-  <meta property="og:description"
-    content="Chat anonyme et instantané avec un Sénégalais au hasard, au pays ou dans la diaspora." />
+  <meta property="og:description" content="Chat anonyme et instantané avec un Sénégalais au hasard, au pays ou dans la diaspora." />
   <meta property="og:image" content="https://waxtan.vercel.app/og.png" />
   <meta property="og:url" content="https://waxtan.vercel.app/" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Waxtaan · Parle à un Sénégalais au hasard" />
-  <meta name="twitter:description"
-    content="Chat anonyme et instantané avec un Sénégalais au hasard, au pays ou dans la diaspora." />
+  <meta name="twitter:description" content="Chat anonyme et instantané avec un Sénégalais au hasard, au pays ou dans la diaspora." />
   <meta name="twitter:image" content="https://waxtan.vercel.app/og.png" />
 
   <!-- Polices -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
-    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS (CDN) -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -55,162 +48,62 @@
   </script>
 
   <style>
-    html,
-    body {
-      height: 100%;
-      background: #09090B;
-    }
-
-    body {
-      font-family: 'Inter', system-ui, sans-serif;
-      color: #f4f4f5;
-      -webkit-font-smoothing: antialiased;
-      overscroll-behavior: none;
-    }
+    html, body { height: 100%; background: #09090B; }
+    body { font-family: 'Inter', system-ui, sans-serif; color: #f4f4f5; -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
 
     /* Grain subtil */
     .grain::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      opacity: .06;
-      mix-blend-mode: overlay;
+      content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .06; mix-blend-mode: overlay;
       background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
     }
 
     /* Halo lumineux émeraude / ambre derrière le titre */
     .halo {
-      position: absolute;
-      left: 50%;
-      top: 42%;
-      width: min(900px, 140vw);
-      height: min(700px, 110vw);
-      transform: translate(-50%, -50%);
-      pointer-events: none;
+      position: fixed; left: 50%; top: 42%; width: min(900px, 140vw); height: min(700px, 110vw);
+      transform: translate(-50%, -50%); pointer-events: none;
       background:
-        radial-gradient(closest-side, rgba(16, 185, 129, .08), transparent 70%),
-        radial-gradient(closest-side at 70% 60%, rgba(251, 191, 36, .08), transparent 70%);
+        radial-gradient(closest-side, rgba(16,185,129,.08), transparent 70%),
+        radial-gradient(closest-side at 70% 60%, rgba(251,191,36,.08), transparent 70%);
       filter: blur(20px);
     }
 
     /* Dégradé sénégalais discret */
-    .sn-gradient {
-      background: linear-gradient(90deg, #10B981, #FBBF24, #F43F5E);
-    }
-
-    .sn-text {
-      background: linear-gradient(90deg, #10B981, #FBBF24, #F43F5E);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
+    .sn-gradient { background: linear-gradient(90deg, #10B981, #FBBF24, #F43F5E); }
+    .sn-text { background: linear-gradient(90deg, #10B981, #FBBF24, #F43F5E); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
     /* Bulles : apparition douce */
-    @keyframes bulle-in {
-      from {
-        opacity: 0;
-        transform: translateY(6px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .bulle-in {
-      animation: bulle-in .28s ease-out both;
-    }
+    @keyframes bulle-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .bulle-in { animation: bulle-in .28s ease-out both; }
 
     /* Changement de vue */
-    @keyframes vue-in {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .vue-in {
-      animation: vue-in .4s ease-out both;
-    }
+    @keyframes vue-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .vue-in { animation: vue-in .4s ease-out backwards; }
 
     /* Indicateur de frappe */
-    @keyframes saut {
-
-      0%,
-      80%,
-      100% {
-        transform: translateY(0);
-        opacity: .4;
-      }
-
-      40% {
-        transform: translateY(-3px);
-        opacity: 1;
-      }
-    }
-
-    .point-frappe {
-      width: 4px;
-      height: 4px;
-      border-radius: 9999px;
-      background: #a1a1aa;
-      display: inline-block;
-      animation: saut 1.1s infinite ease-in-out;
-    }
-
-    .point-frappe:nth-child(2) {
-      animation-delay: .15s;
-    }
-
-    .point-frappe:nth-child(3) {
-      animation-delay: .3s;
-    }
+    @keyframes saut { 0%, 80%, 100% { transform: translateY(0); opacity: .4; } 40% { transform: translateY(-3px); opacity: 1; } }
+    .point-frappe { width: 4px; height: 4px; border-radius: 9999px; background: #a1a1aa; display: inline-block; animation: saut 1.1s infinite ease-in-out; }
+    .point-frappe:nth-child(2) { animation-delay: .15s; }
+    .point-frappe:nth-child(3) { animation-delay: .3s; }
 
     /* Bouton Suivant : état de confirmation (rouge ambré) */
     .btn-next[data-confirm="true"] {
-      background: rgba(249, 115, 22, .15);
-      border-color: rgba(251, 146, 60, .55);
-      color: #fdba74;
+      background: rgba(249, 115, 22, .15); border-color: rgba(251, 146, 60, .55); color: #fdba74;
       box-shadow: 0 0 24px -8px rgba(249, 115, 22, .6);
     }
 
     /* Scrollbar discrète */
-    .scroll-fin {
-      scrollbar-width: thin;
-      scrollbar-color: rgba(255, 255, 255, .12) transparent;
-    }
-
-    .scroll-fin::-webkit-scrollbar {
-      width: 6px;
-    }
-
-    .scroll-fin::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, .12);
-      border-radius: 9999px;
-    }
+    .scroll-fin { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.12) transparent; }
+    .scroll-fin::-webkit-scrollbar { width: 6px; }
+    .scroll-fin::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 9999px; }
 
     @media (prefers-reduced-motion: reduce) {
-
-      *,
-      *::after,
-      *::before {
-        animation-duration: .01ms !important;
-        transition-duration: .01ms !important;
-      }
+      *, *::after, *::before { animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
   </style>
 </head>
 
 <body class="h-[100dvh] overflow-hidden bg-[#09090B] text-zinc-100 selection:bg-emerald-500/30">
-  <div aria-hidden="true" class="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px]"
-    style="background:linear-gradient(90deg,#10B981 33%,#FBBF24 33% 66%,#F43F5E 66%)"></div>
+  <div aria-hidden="true" class="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px]" style="background:linear-gradient(90deg,#10B981 33%,#FBBF24 33% 66%,#F43F5E 66%)"></div>
 
   <!-- ===================================================== -->
   <!-- VUE 1 : ACCUEIL                                        -->
@@ -222,36 +115,29 @@
     <header class="relative z-10 flex items-center justify-between px-5 py-4 sm:px-8 sm:py-5">
       <div class="flex items-center gap-2.5">
         <span class="font-display text-xl font-bold tracking-tighter text-white">Waxtaan</span>
-        <span
-          class="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider sn-text">SN</span>
+        <span class="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider sn-text">SN</span>
       </div>
 
       <div class="flex items-center gap-2">
-        <div class="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 backdrop-blur-xl"
-          role="status" aria-live="polite">
-          <span class="relative flex h-2 w-2">
-            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60"></span>
-            <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
-          </span>
-          <span class="font-mono text-xs text-zinc-300"><span id="online-count-home"
-              class="font-semibold text-white">0</span> en ligne</span>
-        </div>
+      <div class="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 backdrop-blur-xl" role="status" aria-live="polite">
+        <span class="relative flex h-2 w-2">
+          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60"></span>
+          <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+        </span>
+        <span class="font-mono text-xs text-zinc-300"><span id="online-count-home" class="font-semibold text-white">0</span> en ligne</span>
+      </div>
       </div>
     </header>
 
     <!-- Hero -->
     <section class="relative z-10 flex flex-1 flex-col items-center justify-center px-5 pb-10 text-center">
-      <div
-        class="mb-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-zinc-300 backdrop-blur-xl">
+      <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-zinc-300 backdrop-blur-xl">
         <i data-lucide="sparkle" class="h-3.5 w-3.5 text-emerald-400"></i>
         <span>100&nbsp;% anonyme, sans compte</span>
-        <span
-          class="ml-1 hidden rounded border border-white/10 px-1.5 py-px font-mono text-[10px] tracking-wider text-zinc-400 sm:inline">SN
-          221</span>
+        <span class="ml-1 hidden rounded border border-white/10 px-1.5 py-px font-mono text-[10px] tracking-wider text-zinc-400 sm:inline">SN 221</span>
       </div>
 
-      <h1
-        class="font-display max-w-3xl text-balance bg-gradient-to-b from-white to-zinc-400 bg-clip-text text-4xl font-bold leading-[1.08] tracking-tight text-transparent sm:text-6xl">
+      <h1 class="font-display max-w-3xl text-balance bg-gradient-to-b from-white to-zinc-400 bg-clip-text text-4xl font-bold leading-[1.08] tracking-tight text-transparent sm:text-6xl">
         Parle à un Sénégalais au hasard.
       </h1>
 
@@ -261,48 +147,37 @@
 
       <!-- Sélecteur de salon (segmented control) -->
       <div id="segment" role="radiogroup" aria-label="Choisir un salon"
-        class="relative mt-9 grid w-full max-w-sm grid-cols-3 rounded-full border border-white/10 bg-zinc-900/60 p-1 ring-1 ring-inset ring-white/5 backdrop-blur-xl">
+           class="relative mt-9 grid w-full max-w-sm grid-cols-3 rounded-full border border-white/10 bg-zinc-900/60 p-1 ring-1 ring-inset ring-white/5 backdrop-blur-xl">
         <span id="segment-pill" aria-hidden="true"
-          class="absolute bottom-1 left-1 top-1 w-[calc((100%-0.5rem)/3)] rounded-full bg-white/10 ring-1 ring-inset ring-white/10 transition-transform duration-300 ease-out"></span>
+              class="absolute bottom-1 left-1 top-1 w-[calc((100%-0.5rem)/3)] rounded-full bg-white/10 ring-1 ring-inset ring-white/10 transition-transform duration-300 ease-out"></span>
         <button type="button" role="radio" aria-checked="true" data-room="all"
-          class="seg-btn relative z-10 rounded-full px-2 py-2 text-[13px] font-medium text-white transition-colors duration-300 sm:text-sm">Tout
-          le monde</button>
+                class="seg-btn relative z-10 rounded-full px-2 py-2 text-[13px] font-medium text-white transition-colors duration-300 sm:text-sm">Tout le monde</button>
         <button type="button" role="radio" aria-checked="false" data-room="senegal"
-          class="seg-btn relative z-10 rounded-full px-2 py-2 text-[13px] font-medium text-zinc-400 transition-colors duration-300 hover:text-zinc-200 sm:text-sm">Sénégal</button>
+                class="seg-btn relative z-10 rounded-full px-2 py-2 text-[13px] font-medium text-zinc-400 transition-colors duration-300 hover:text-zinc-200 sm:text-sm">Sénégal</button>
         <button type="button" role="radio" aria-checked="false" data-room="diaspora"
-          class="seg-btn relative z-10 rounded-full px-2 py-2 text-[13px] font-medium text-zinc-400 transition-colors duration-300 hover:text-zinc-200 sm:text-sm">Diaspora</button>
+                class="seg-btn relative z-10 rounded-full px-2 py-2 text-[13px] font-medium text-zinc-400 transition-colors duration-300 hover:text-zinc-200 sm:text-sm">Diaspora</button>
       </div>
 
       <div class="relative mt-4 w-full max-w-sm">
-        <button id="theme-btn" type="button" aria-haspopup="listbox" aria-expanded="false"
-          class="flex w-full items-center gap-2.5 rounded-2xl border border-zinc-800/80 bg-zinc-900/70 px-4 py-3 text-sm text-zinc-200 backdrop-blur-md transition-transform active:scale-[0.98]">
-          <span id="theme-courant" class="flex flex-1 items-center gap-2.5"></span><i data-lucide="chevron-down"
-            class="h-4 w-4 text-zinc-500"></i>
+        <button id="theme-btn" type="button" aria-haspopup="listbox" aria-expanded="false" class="flex w-full items-center gap-2.5 rounded-2xl border border-zinc-800/80 bg-zinc-900/70 px-4 py-3 text-sm text-zinc-200 backdrop-blur-md transition-transform active:scale-[0.98]">
+          <span id="theme-courant" class="flex flex-1 items-center gap-2.5"></span><i data-lucide="chevron-down" class="h-4 w-4 text-zinc-500"></i>
         </button>
-        <div id="themes" role="listbox" aria-label="Thèmes"
-          class="scroll-fin absolute inset-x-0 top-full z-30 mt-2 hidden max-h-64 overflow-y-auto rounded-2xl border border-zinc-800/80 bg-zinc-900 p-1 shadow-2xl">
-        </div>
+        <div id="themes" role="listbox" aria-label="Thèmes" class="scroll-fin absolute inset-x-0 top-full z-30 mt-2 hidden max-h-64 overflow-y-auto rounded-2xl border border-zinc-800/80 bg-zinc-900 p-1 shadow-2xl"></div>
       </div>
 
-      <p
-        class="mt-5 flex max-w-md items-start gap-2 rounded-2xl border border-zinc-800/80 bg-zinc-900/70 px-4 py-3 text-left text-xs text-zinc-300 backdrop-blur-md">
+      <p class="mt-5 flex max-w-md items-start gap-2 rounded-2xl border border-zinc-800/80 bg-zinc-900/70 px-4 py-3 text-left text-xs text-zinc-300 backdrop-blur-md">
         <i data-lucide="shield-check" class="h-4 w-4 shrink-0 text-emerald-400"></i>
-        <span>Waxtaan est un espace d'échange amical et culturel, pas un site de rencontre. Restez courtois et
-          respectueux.</span>
+        <span>Waxtaan est un espace d'échange amical et culturel, pas un site de rencontre. Restez courtois et respectueux.</span>
       </p>
 
       <!-- CTA -->
       <div class="group relative mt-6">
-        <div
-          class="sn-gradient absolute -inset-[1.5px] rounded-2xl opacity-0 blur-[2px] transition-opacity duration-300 ease-out group-hover:opacity-100"
-          aria-hidden="true"></div>
+        <div class="sn-gradient absolute -inset-[1.5px] rounded-2xl opacity-0 blur-[2px] transition-opacity duration-300 ease-out group-hover:opacity-100" aria-hidden="true"></div>
         <button id="btn-start" type="button"
-          class="relative inline-flex items-center gap-2.5 rounded-2xl bg-emerald-500 px-8 py-4 font-semibold text-zinc-950 shadow-[0_0_40px_-10px_rgba(16,185,129,0.5)] transition-all duration-300 ease-out hover:bg-emerald-400 hover:shadow-[0_0_50px_-8px_rgba(16,185,129,0.65)] active:scale-[0.98]">
-          <span id="cta-spinner"
-            class="mx-16 h-5 w-5 animate-spin rounded-full border-2 border-zinc-950/20 border-t-zinc-950"></span>
+                class="relative inline-flex items-center gap-2.5 rounded-2xl bg-emerald-500 px-8 py-4 font-semibold text-zinc-950 shadow-[0_0_40px_-10px_rgba(16,185,129,0.5)] transition-all duration-300 ease-out hover:bg-emerald-400 hover:shadow-[0_0_50px_-8px_rgba(16,185,129,0.65)] active:scale-[0.98]">
+          <span id="cta-spinner" class="mx-16 h-5 w-5 animate-spin rounded-full border-2 border-zinc-950/20 border-t-zinc-950"></span>
           <span id="cta-texte" class="hidden">Lancer le waxtaan</span>
-          <span id="cta-fleche" class="hidden"><i data-lucide="arrow-right"
-              class="h-5 w-5 transition-transform duration-300 ease-out group-hover:translate-x-1"></i></span>
+          <span id="cta-fleche" class="hidden"><i data-lucide="arrow-right" class="h-5 w-5 transition-transform duration-300 ease-out group-hover:translate-x-1"></i></span>
         </button>
       </div>
 
@@ -311,14 +186,12 @@
         Aucun compte. Rien n’est enregistré sur nos serveurs.
       </p>
       <button id="btn-install" type="button"
-        class="mt-4 hidden items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-zinc-300 transition-all duration-300 hover:bg-white/10 hover:text-white active:scale-[0.97]">
+              class="mt-4 hidden items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-zinc-300 transition-all duration-300 hover:bg-white/10 hover:text-white active:scale-[0.97]">
         <i data-lucide="download" class="h-3.5 w-3.5"></i>Installer l’app
       </button>
-      <button id="btn-charte" type="button" class="mt-4 text-xs text-zinc-400 hover:text-emerald-300">Charte de
-        respect</button>
-      <a href="/privacy.html" target="_blank" rel="noopener"
-        class="mt-5 text-xs text-zinc-500 underline underline-offset-4 hover:text-zinc-300">Politique de confidentialité
-        &amp; Règles d'utilisation</a>
+      <p id="alerte-accueil" role="status" class="mt-3 hidden max-w-sm text-center text-xs text-zinc-400"></p>
+      <button id="btn-charte" type="button" class="mt-4 text-xs text-zinc-400 hover:text-emerald-300">Charte de respect</button>
+      <a href="/privacy.html" target="_blank" rel="noopener" class="mt-5 text-xs text-zinc-500 underline underline-offset-4 hover:text-zinc-300">Politique de confidentialité &amp; Règles d'utilisation</a>
     </section>
   </main>
 
@@ -329,23 +202,21 @@
     <div class="halo opacity-60" aria-hidden="true"></div>
 
     <!-- Barre de statut -->
-    <header
-      class="relative z-10 border-b border-white/10 bg-zinc-900/60 px-3 py-3 ring-1 ring-inset ring-white/5 backdrop-blur-xl sm:px-6">
+    <header class="relative z-10 border-b border-white/10 bg-zinc-900/60 px-3 py-3 ring-1 ring-inset ring-white/5 backdrop-blur-xl sm:px-6">
       <div class="mx-auto flex w-full max-w-2xl items-center gap-2">
         <button id="btn-home" type="button" aria-label="Retour à l'accueil"
-          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-zinc-400 transition-all duration-300 hover:bg-white/10 hover:text-white active:scale-[0.96]">
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-zinc-400 transition-all duration-300 hover:bg-white/10 hover:text-white active:scale-[0.96]">
           <i data-lucide="x" class="h-4 w-4"></i>
         </button>
 
         <!-- État : recherche -->
         <div id="st-search" class="flex min-w-0 flex-1 items-center justify-between gap-3">
           <div class="flex min-w-0 items-center gap-2.5">
-            <span
-              class="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-white/15 border-t-emerald-400"></span>
+            <span class="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-white/15 border-t-emerald-400"></span>
             <span class="truncate text-sm text-zinc-300">Recherche d'un partenaire...</span>
           </div>
           <button id="btn-cancel" type="button"
-            class="shrink-0 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-zinc-300 transition-all duration-300 hover:bg-white/10 active:scale-[0.97]">Annuler</button>
+                  class="shrink-0 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-zinc-300 transition-all duration-300 hover:bg-white/10 active:scale-[0.97]">Annuler</button>
         </div>
 
         <!-- État : connecté -->
@@ -353,16 +224,12 @@
           <div class="flex min-w-0 items-center gap-2.5">
             <span class="h-2 w-2 shrink-0 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,.8)]"></span>
             <span class="truncate text-sm text-zinc-200">Connecté</span>
-            <button id="btn-quiz" type="button"
-              class="flex shrink-0 items-center gap-1 rounded-full border border-amber-400/40 px-2 py-0.5 text-[11px] text-amber-300"><i
-                data-lucide="brain" class="h-3.5 w-3.5"></i>Quiz</button>
-            <span id="theme-badge"
-              class="truncate rounded-full border border-emerald-500/30 px-2 py-0.5 text-[11px] text-emerald-300"></span>
-            <span id="room-badge"
-              class="hidden shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-zinc-400 sm:inline-block"></span>
+            <button id="btn-quiz" type="button" class="flex shrink-0 items-center gap-1 rounded-full border border-amber-400/40 px-2 py-0.5 text-[11px] text-amber-300"><i data-lucide="brain" class="h-3.5 w-3.5"></i>Quiz</button>
+            <span id="theme-badge" class="truncate rounded-full border border-emerald-500/30 px-2 py-0.5 text-[11px] text-emerald-300"></span>
+            <span id="room-badge" class="hidden shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-zinc-400 sm:inline-block"></span>
           </div>
           <button id="btn-report" type="button" aria-label="Signaler"
-            class="flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-zinc-500 transition-all duration-300 hover:bg-white/5 hover:text-rose-400 active:scale-[0.97]">
+                  class="flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-zinc-500 transition-all duration-300 hover:bg-white/5 hover:text-rose-400 active:scale-[0.97]">
             <i data-lucide="flag" class="h-3.5 w-3.5"></i>
             <span class="hidden sm:inline">Signaler</span>
           </button>
@@ -378,21 +245,16 @@
 
     <!-- Fil de discussion -->
     <p class="relative z-10 flex items-center justify-center gap-1.5 px-3 pt-2 text-center text-[11px] text-zinc-500">
-      <i data-lucide="eye-off" class="h-3.5 w-3.5 shrink-0"></i>Par respect pour la vie privée, les captures d'écran
-      sont déconseillées sur Waxtaan.
+      <i data-lucide="eye-off" class="h-3.5 w-3.5 shrink-0"></i>Par respect pour la vie privée, les captures d'écran sont déconseillées sur Waxtaan.
     </p>
-    <div id="bandeau-theme"
-      class="relative z-10 border-b border-zinc-800/80 px-3 py-1.5 text-center text-xs text-zinc-400"></div>
-    <div id="absent" role="status"
-      class="relative z-10 hidden bg-amber-500/10 px-3 py-1.5 text-center text-xs text-amber-300"></div>
-    <section id="messages-scroll"
-      class="select-none [-webkit-touch-callout:none] transition-[filter] scroll-fin relative z-10 min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6">
+    <div id="bandeau-theme" class="relative z-10 border-b border-zinc-800/80 px-3 py-1.5 text-center text-xs text-zinc-400"></div>
+    <div id="absent" role="status" class="relative z-10 hidden bg-amber-500/10 px-3 py-1.5 text-center text-xs text-amber-300"></div>
+    <section id="messages-scroll" class="select-none [-webkit-touch-callout:none] transition-[filter] scroll-fin relative z-10 min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6">
       <div id="messages" class="mx-auto flex w-full max-w-2xl flex-col gap-2" aria-live="polite"></div>
     </section>
 
     <div class="relative z-20 h-0">
-      <button id="btn-bas" type="button"
-        class="absolute bottom-1 right-4 hidden items-center gap-1.5 rounded-full border border-zinc-800/80 bg-zinc-900 px-3 py-2 text-xs text-zinc-200 shadow-xl">
+      <button id="btn-bas" type="button" class="absolute bottom-1 right-4 hidden items-center gap-1.5 rounded-full border border-zinc-800/80 bg-zinc-900 px-3 py-2 text-xs text-zinc-200 shadow-xl">
         <i data-lucide="arrow-down" class="h-3.5 w-3.5"></i>Nouveau message
       </button>
     </div>
@@ -400,77 +262,76 @@
     <!-- Indicateur de frappe -->
     <div class="relative z-10 mx-auto flex h-6 w-full max-w-2xl items-center px-5 sm:px-8">
       <div id="typing" class="hidden items-center gap-2 text-xs text-zinc-500">
-        <span class="inline-flex items-center gap-1"><span class="point-frappe"></span><span
-            class="point-frappe"></span><span class="point-frappe"></span></span>
+        <span class="inline-flex items-center gap-1"><span class="point-frappe"></span><span class="point-frappe"></span><span class="point-frappe"></span></span>
         <span>L'inconnu écrit...</span>
       </div>
     </div>
 
     <!-- Dock flottant -->
     <footer class="relative z-10 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-1 sm:px-6">
-      <div id="citation"
-        class="mx-auto mb-1 hidden w-full max-w-2xl items-center gap-2 rounded-xl border-l-2 border-emerald-500 bg-zinc-900/80 px-3 py-2 text-xs text-zinc-400">
+      <div id="alerte" role="status" aria-live="polite" class="mx-auto mb-1 hidden w-full max-w-2xl items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs text-rose-200">
+        <span id="alerte-icone" class="shrink-0"></span><span id="alerte-texte" class="min-w-0 flex-1"></span>
+      </div>
+      <div id="citation" class="mx-auto mb-1 hidden w-full max-w-2xl items-center gap-2 rounded-xl border-l-2 border-emerald-500 bg-zinc-900/80 px-3 py-2 text-xs text-zinc-400">
         <span id="citation-texte" class="min-w-0 flex-1 truncate"></span>
-        <button id="citation-annuler" type="button" aria-label="Annuler la réponse" class="p-1 hover:text-white"><i
-            data-lucide="x" class="h-4 w-4"></i></button>
+        <button id="citation-annuler" type="button" aria-label="Annuler la réponse" class="p-1 hover:text-white"><i data-lucide="x" class="h-4 w-4"></i></button>
       </div>
       <form id="chat-form" autocomplete="off"
-        class="mx-auto flex w-full max-w-2xl items-center gap-2 rounded-2xl border border-white/10 bg-zinc-900/60 p-2 ring-1 ring-inset ring-white/5 backdrop-blur-xl">
+            class="mx-auto flex w-full max-w-2xl items-center gap-2 rounded-2xl border border-white/10 bg-zinc-900/60 p-2 ring-1 ring-inset ring-white/5 backdrop-blur-xl">
         <button id="btn-next" type="button"
-          class="btn-next flex shrink-0 items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm font-medium text-zinc-300 transition-all duration-300 ease-out hover:bg-white/10 active:scale-[0.98]">
+                class="btn-next flex shrink-0 items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm font-medium text-zinc-300 transition-all duration-300 ease-out hover:bg-white/10 active:scale-[0.98]">
           <i data-lucide="skip-forward" class="h-4 w-4"></i>
           <span id="btn-next-label">Suivant</span>
         </button>
 
         <input id="msg-input" type="text" maxlength="500" disabled enterkeyhint="send"
-          placeholder="En attente d'un partenaire..."
-          class="min-w-0 flex-1 rounded-xl border border-white/10 bg-zinc-900/90 px-3.5 py-2.5 text-base text-zinc-100 placeholder:text-zinc-600 outline-none transition-all duration-300 focus:border-emerald-500/50 focus:shadow-[0_0_0_3px_rgba(16,185,129,0.08)] disabled:cursor-not-allowed disabled:opacity-50" />
+               placeholder="En attente d'un partenaire..."
+               class="min-w-0 flex-1 rounded-xl border border-white/10 bg-zinc-900/90 px-3.5 py-2.5 text-base text-zinc-100 placeholder:text-zinc-600 outline-none transition-all duration-300 focus:border-emerald-500/50 focus:shadow-[0_0_0_3px_rgba(16,185,129,0.08)] disabled:cursor-not-allowed disabled:opacity-50" />
 
         <button id="btn-send" type="submit" disabled aria-label="Envoyer"
-          class="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-zinc-950 transition-all duration-300 ease-out hover:bg-emerald-400 hover:shadow-[0_0_24px_-6px_rgba(16,185,129,0.7)] active:scale-[0.96] disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-600 disabled:shadow-none">
+                class="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-zinc-950 transition-all duration-300 ease-out hover:bg-emerald-400 hover:shadow-[0_0_24px_-6px_rgba(16,185,129,0.7)] active:scale-[0.96] disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-600 disabled:shadow-none">
           <i data-lucide="send-horizontal" class="h-[18px] w-[18px]"></i>
         </button>
       </form>
     </footer>
   </main>
 
-  <div id="charte" role="dialog" aria-modal="true" aria-labelledby="charte-titre"
-    class="fixed inset-0 z-40 hidden items-center justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-md">
-    <div id="charte-carte"
-      class="my-auto w-full max-w-md scale-95 rounded-3xl border border-emerald-500/30 bg-zinc-900/90 p-6 opacity-0 shadow-[0_0_60px_-15px_rgba(16,185,129,.4)] transition duration-300">
-      <span class="inline-flex rounded-2xl bg-emerald-500/10 p-3 text-amber-300"><i data-lucide="shield-alert"
-          class="h-6 w-6"></i></span>
-      <h2 id="charte-titre" class="font-display mt-3 text-xl font-bold text-white">Bienvenue sur Waxtaan — Règles de la
-        communauté</h2>
+  <div id="charte" role="dialog" aria-modal="true" aria-labelledby="charte-titre" class="fixed inset-0 z-40 hidden items-center justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-md">
+    <div id="charte-carte" class="my-auto w-full max-w-md scale-95 rounded-3xl border border-emerald-500/30 bg-zinc-900/90 p-6 opacity-0 shadow-[0_0_60px_-15px_rgba(16,185,129,.4)] transition duration-300">
+      <span class="inline-flex rounded-2xl bg-emerald-500/10 p-3 text-amber-300"><i data-lucide="shield-alert" class="h-6 w-6"></i></span>
+      <h2 id="charte-titre" class="font-display mt-3 text-xl font-bold text-white">Bienvenue sur Waxtaan — Règles de la communauté</h2>
       <ul class="mt-4 space-y-3 text-sm text-zinc-300">
-        <li class="flex gap-3"><i data-lucide="user-x" class="h-5 w-5 shrink-0 text-emerald-400"></i><span>Waxtaan n'est
-            pas un site de rencontre. Merci de ne pas poser de questions de drague ou sur le genre.</span></li>
-        <li class="flex gap-3"><i data-lucide="lock" class="h-5 w-5 shrink-0 text-emerald-400"></i><span>L'envoi de
-            numéros de téléphone, liens ou réseaux sociaux est strictement bloqué pour protéger votre anonymat.</span>
-        </li>
-        <li class="flex gap-3"><i data-lucide="shield-check" class="h-5 w-5 shrink-0 text-emerald-400"></i><span>Tout
-            propos vulgaire, sexuel ou irrespectueux est interdit et peut être signalé.</span></li>
+        <li class="flex gap-3"><i data-lucide="user-x" class="h-5 w-5 shrink-0 text-emerald-400"></i><span>Waxtaan n'est pas un site de rencontre. Les questions de genre (« H ou F ? ») et la drague sont bloquées automatiquement.</span></li>
+        <li class="flex gap-3"><i data-lucide="lock" class="h-5 w-5 shrink-0 text-emerald-400"></i><span>L'envoi de numéros de téléphone, de liens ou de réseaux sociaux est strictement bloqué pour protéger ton anonymat.</span></li>
+        <li class="flex gap-3"><i data-lucide="shield-check" class="h-5 w-5 shrink-0 text-emerald-400"></i><span>Tout propos vulgaire, sexuel ou irrespectueux est interdit et peut être signalé.</span></li>
       </ul>
-      <button id="charte-ok" type="button"
-        class="mt-5 w-full rounded-2xl bg-emerald-500 py-3 font-semibold text-zinc-950 transition-transform active:scale-95">J'ai
-        compris et je m'engage</button>
-      <a href="/privacy.html" target="_blank" rel="noopener"
-        class="mt-3 block text-center text-xs text-zinc-500 underline">Politique de confidentialité</a>
+      <button id="charte-ok" type="button" class="mt-5 w-full rounded-2xl bg-emerald-500 py-3 font-semibold text-zinc-950 transition-transform active:scale-95">J'ai compris et je m'engage</button>
+      <a href="/privacy.html" target="_blank" rel="noopener" class="mt-3 block text-center text-xs text-zinc-500 underline">Politique de confidentialité</a>
     </div>
   </div>
 
-  <!-- Toast -->
-  <div id="toast" role="status" aria-live="polite"
-    class="pointer-events-none fixed left-1/2 top-4 z-50 -translate-x-1/2 -translate-y-3 rounded-full border border-white/10 bg-zinc-900/90 px-4 py-2 text-sm text-zinc-200 opacity-0 shadow-xl backdrop-blur-xl transition-all duration-300 ease-out">
-  </div>
+  <!-- Carte flottante de soutien des serveurs (Wave), affichée à chaque ouverture de l'app -->
+  <aside id="soutien" role="complementary" aria-labelledby="soutien-titre" class="fixed bottom-4 left-4 right-4 z-40 hidden translate-y-4 rounded-2xl border border-amber-400/25 bg-zinc-900/95 p-4 opacity-0 shadow-[0_10px_50px_-10px_rgba(0,0,0,.8)] backdrop-blur-xl transition duration-300 sm:left-auto sm:right-5 sm:bottom-5 sm:w-[22rem]">
+    <button id="soutien-fermer" type="button" aria-label="Fermer" class="absolute right-3 top-3 rounded-lg p-1 text-zinc-500 transition-colors hover:bg-white/5 hover:text-white"><i data-lucide="x" class="h-4 w-4"></i></button>
+    <div class="flex items-start gap-3 pr-6">
+      <span class="inline-flex shrink-0 rounded-xl bg-amber-400 p-2.5 text-zinc-950"><i data-lucide="heart-handshake" class="h-5 w-5"></i></span>
+      <div class="min-w-0">
+        <h2 id="soutien-titre" class="font-display text-base font-bold uppercase tracking-tight text-white">Tu aimes Waxtaan ?</h2>
+        <p class="mt-1 text-sm leading-snug text-zinc-400">Soutiens les serveurs avec une contribution libre via Wave pour que Waxtaan reste gratuit, sans compte et sans pub.</p>
+      </div>
+    </div>
+    <div class="mt-3 flex items-center gap-2">
+      <a id="soutien-lien" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-semibold text-zinc-950 transition-all duration-300 hover:bg-amber-300 active:scale-[0.97]"><i data-lucide="heart-handshake" class="h-4 w-4"></i>Contribuer avec Wave</a>
+      <button id="soutien-plus-tard" type="button" class="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-zinc-300 transition-all duration-300 hover:bg-white/10 active:scale-[0.97]">Plus tard</button>
+    </div>
+  </aside>
 
   <!-- Scripts -->
   <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
   <!-- URL du serveur Socket.io (Render) : à modifier dans config.js -->
   <script src="/config.js"></script>
   <!-- Client Socket.io (même version majeure que le serveur) -->
-  <script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.8.1/dist/socket.io.min.js"
-    crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.8.1/dist/socket.io.min.js" crossorigin="anonymous"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       'use strict';
@@ -490,6 +351,7 @@
       const btnSend = $('btn-send');
       const form = $('chat-form');
       const input = $('msg-input');
+      input.addEventListener('input', () => masquerAlerte());
       const messagesEl = $('messages');
       const scrollEl = $('messages-scroll');
       const typingEl = $('typing');
@@ -499,7 +361,6 @@
       const stLeft = $('st-left');
       const themeBadge = $('theme-badge');
       const onlineHome = $('online-count-home');
-      const toastEl = $('toast');
 
       /* ---------- État ---------- */
       const SALONS = ['all', 'senegal', 'diaspora'];
@@ -516,6 +377,7 @@
       let salon = 'all';
       let session = 0;
       let etat = 'idle'; // idle | searching | connected | left
+      let inChatRoom = false; // vrai tant qu'une discussion est en cours (sert à la reprise après une coupure)
       let confirmTimer = null;
       let typingTimer = null;
       let toastTimer = null;
@@ -544,7 +406,8 @@
       }
       const socket = io(SERVER_URL, {
         auth: { token: jeton },
-        transports: ['websocket', 'polling'],
+        transports: ['websocket'],   // WebSocket pur, comme le serveur
+        upgrade: false,
         reconnectionDelayMax: 5000
       });
 
@@ -555,24 +418,28 @@
         return String(texte).replace(/&(amp|lt|gt|quot|#39);/g, (m) => table[m]);
       }
 
-      function toast(message, duree = 2600, icone) {
-        toastEl.textContent = message;
-        if (icone) {
+      function masquerAlerte() {
+        clearTimeout(toastTimer);
+        $('alerte').classList.replace('flex', 'hidden');
+        $('alerte-accueil').classList.add('hidden');
+      }
+      // Alerte discrète : bandeau au-dessus de la saisie (chat) ou ligne sous le bouton (accueil), 4 secondes.
+      function toast(message, duree, icone) {
+        clearTimeout(toastTimer);
+        if (etat === 'idle') {
+          $('alerte-accueil').textContent = message;
+          $('alerte-accueil').classList.remove('hidden');
+        } else {
           const i = document.createElement('i');
-          i.dataset.lucide = icone;
-          i.className = 'mr-2 inline h-4 w-4 text-rose-400';
-          toastEl.prepend(i);
+          i.dataset.lucide = icone || 'info';
+          i.className = 'h-3.5 w-3.5';
+          $('alerte-icone').replaceChildren(i);
+          $('alerte-texte').textContent = message;
+          $('alerte').classList.replace('hidden', 'flex');
           initIcones();
         }
-        toastEl.classList.remove('opacity-0', '-translate-y-3');
-        toastEl.classList.add('opacity-100', 'translate-y-0');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          toastEl.classList.add('opacity-0', '-translate-y-3');
-          toastEl.classList.remove('opacity-100', 'translate-y-0');
-        }, duree);
+        toastTimer = setTimeout(masquerAlerte, 4000);
       }
-
       let colleEnBas = true;
       function montrerBas(visible) {
         $('btn-bas').classList.toggle('hidden', !visible);
@@ -593,6 +460,7 @@
       /* ---------- Changement de vue ---------- */
       function afficherVue(nom) {
         if (nom === 'chat') {
+          masquerSoutien();
           viewHome.classList.add('hidden');
           viewChat.classList.remove('hidden');
           viewChat.classList.add('flex', 'vue-in');
@@ -750,6 +618,7 @@
         const recherche = etat === 'searching';
         const connecte = etat === 'connected';
         const parti = etat === 'left';
+        inChatRoom = connecte;
 
         stSearch.classList.toggle('hidden', !recherche);
         stSearch.classList.toggle('flex', recherche);
@@ -814,11 +683,12 @@
             ajouterBulle(texte, true, reponse.id, cite);
           } else {
             if (!input.value) input.value = texte;
-            if (reponse && reponse.contact) {
-              toast('Par sécurité et pour préserver votre anonymat, le partage de numéros de téléphone, liens ou réseaux sociaux est interdit sur Waxtaan.', 6000, 'lock');
-            }
             if (reponse && reponse.bloque) {
-              toast('Message bloqué : ce contenu ne respecte pas les règles de bienséance de Waxtaan.', 5000, 'shield-alert');
+              if (reponse.motif === 'contact') {
+                toast('Par sécurité et pour préserver votre anonymat, le partage de numéros de téléphone, liens ou réseaux sociaux est interdit sur Waxtaan.', 4000, 'lock');
+              } else {
+                toast('Message bloqué : ce contenu ne respecte pas les règles de bienséance de Waxtaan.', 4000, 'shield-alert');
+              }
             }
           }
         });
@@ -837,7 +707,7 @@
       }
 
       /* ---------- Événements UI ---------- */
-      btnStart.addEventListener('click', lancerRecherche);
+      btnStart.addEventListener('click', demarrer);
       btnHome.addEventListener('click', retourAccueil);
       btnCancel.addEventListener('click', retourAccueil);
 
@@ -897,20 +767,59 @@
         if (etat !== 'searching' && etat !== 'idle') setEtat('searching');
       });
 
-      /* ---------- Charte ---------- */
+      /* ---------- Charte : modale d'accueil, à accepter avant d'entrer ---------- */
+      let charteAcceptee = false;
+      try { charteAcceptee = localStorage.getItem('waxtaan:charte:v2') === '1'; } catch (e) { /* indisponible */ }
+      let apresCharte = null; // action à lancer une fois la charte acceptée
       function ouvrirCharte() {
         $('charte').classList.replace('hidden', 'flex');
         requestAnimationFrame(() => requestAnimationFrame(() => $('charte-carte').classList.remove('scale-95', 'opacity-0')));
         $('charte-ok').focus();
       }
-      $('btn-charte').addEventListener('click', ouvrirCharte);
-      $('charte-ok').addEventListener('click', () => {
+      function fermerCharte() {
         $('charte').classList.replace('flex', 'hidden');
         $('charte-carte').classList.add('scale-95', 'opacity-0');
-        try { sessionStorage.setItem('waxtaan:charte', '1'); } catch (e) { /* indisponible */ }
+      }
+      function demarrer() {
+        lancerRecherche();
+      }
+      $('btn-charte').addEventListener('click', ouvrirCharte);
+      $('charte-ok').addEventListener('click', () => {
+        charteAcceptee = true;
+        try { localStorage.setItem('waxtaan:charte:v2', '1'); } catch (e) { /* indisponible */ }
+        fermerCharte();
+        const suite = apresCharte;
+        apresCharte = null;
+        if (suite) suite();
+      });
+      // Fermeture au clic sur le fond ou avec Échap : seulement si la charte a déjà été acceptée.
+      $('charte').addEventListener('click', (e) => { if (e.target === $('charte') && charteAcceptee) fermerCharte(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && charteAcceptee && !$('charte').classList.contains('hidden')) fermerCharte();
       });
 
+      /* ---------- Soutien des serveurs (Wave) : carte flottante à chaque ouverture ---------- */
+      // Lien de don Wave (modifiable ici, ou via window.WAXTAAN_SUPPORT = { lien: '...' } dans config.js).
+      const SOUTIEN = Object.assign({ lien: 'https://pay.wave.com/m/M_sn_xxrqWHqCfuEn/c/sn/' }, window.WAXTAAN_SUPPORT || {});
+      const soutienLien = /^https:\/\//i.test(String(SOUTIEN.lien || '').trim()) ? String(SOUTIEN.lien).trim() : '';
+      let soutienTimer = null;
+      function afficherSoutien() {
+        if (!soutienLien || etat !== 'idle') return;
+        $('soutien-lien').href = soutienLien;
+        $('soutien').classList.remove('hidden');
+        requestAnimationFrame(() => requestAnimationFrame(() => $('soutien').classList.remove('translate-y-4', 'opacity-0')));
+      }
+      function masquerSoutien() {
+        clearTimeout(soutienTimer);
+        $('soutien').classList.add('translate-y-4', 'opacity-0');
+        soutienTimer = setTimeout(() => $('soutien').classList.add('hidden'), 300);
+      }
+      $('soutien-fermer').addEventListener('click', masquerSoutien);
+      $('soutien-plus-tard').addEventListener('click', masquerSoutien);
+      $('soutien-lien').addEventListener('click', masquerSoutien);
+
       /* ---------- Quiz à deux ---------- */
+      const dejaRecus = new Set(); // identifiants des messages déjà reçus (évite les doublons après une reconnexion)
       let carteQuiz = null;
       $('btn-quiz').addEventListener('click', () => { if (etat === 'connected') socket.emit('quiz_start'); });
       function ligneQuiz(parent, texte, classe) {
@@ -943,6 +852,10 @@
         scrollerEnBas();
         if (!colleEnBas) montrerBas(true);
       });
+      socket.on('quiz_epuise', () => {
+        if (etat !== 'connected') return;
+        ajouterNoteSysteme('Toutes les questions de ce thème ont déjà été posées dans cette discussion.');
+      });
       socket.on('quiz_result', (r) => {
         if (!carteQuiz) return;
         ligneQuiz(carteQuiz, 'Bonne réponse : ' + r.bonne, 'mt-3 text-sm font-semibold text-emerald-400');
@@ -960,6 +873,7 @@
 
       function ouvrirSalle(data) {
         carteQuiz = null;
+        dejaRecus.clear();
         choisirTheme(data.theme);
         session += 1;
         viderMessages();
@@ -1002,7 +916,6 @@
       socket.on('partner_away', () => afficherAbsent('Reconnexion de votre interlocuteur en cours...'));
       socket.on('partner_back', () => afficherAbsent(''));
 
-      const dejaRecus = new Set();
       socket.on('message', (data, confirmer) => {
         if (typeof confirmer === 'function') confirmer();
         if (data && dejaRecus.has(data.id)) return;
@@ -1027,9 +940,8 @@
         if (etat === 'idle') return;
         setEtat('left');
         chercherAutre();
-        toast('Votre interlocuteur est parti. Recherche dans le même thème...');
         annulerReponse();
-        afficherAbsent('');
+        afficherAbsent('Votre interlocuteur est parti. Recherche d’un autre dans le même thème...');
         ajouterNoteSysteme('L\'inconnu a quitté la discussion. Clique sur « Suivant » pour en rencontrer un autre.');
       });
 
@@ -1054,7 +966,11 @@
         $('cta-texte').classList.toggle('hidden', !pret);
         $('cta-fleche').classList.toggle('hidden', !pret);
       }
-      socket.on('connect', majCta);
+      socket.on('connect', () => {
+        majCta();
+        // Reconnexion pendant une discussion (écran verrouillé, coupure 4G) : on rattache la salle existante.
+        if (inChatRoom) socket.emit('resume_session', { sessionToken: jeton });
+      });
       socket.on('connect_error', majCta);
 
       socket.on('kicked', () => {
@@ -1074,6 +990,7 @@
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden && !socket.connected) socket.connect();
       });
+      window.addEventListener('online', () => { if (!socket.connected) socket.connect(); });
 
       function retourAccueilSansEmission() {
         stopperFrappe();
@@ -1126,14 +1043,14 @@
       });
       majBoutonInstall();
       if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => { }); });
+        window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
       }
 
       /* ---------- Initialisation ---------- */
       choisirSalon('all');
       setEtat('idle');
+      setTimeout(afficherSoutien, 1500); // la carte de soutien apparaît à chaque entrée dans l'app
     });
   </script>
 </body>
-
 </html>

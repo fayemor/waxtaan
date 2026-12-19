@@ -1,38 +1,195 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="h-full">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Waxtaan · Confidentialité et règles</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Plus+Jakarta+Sans:wght@700&display=swap" rel="stylesheet">
-<style>
-body{margin:0;background:#09090B;color:#d4d4d8;font:16px/1.7 Inter,system-ui,sans-serif;border-top:2px solid;border-image:linear-gradient(90deg,#10B981 33%,#FBBF24 33% 66%,#F43F5E 66%) 1}
-main{max-width:65ch;margin:auto;padding:32px 20px 64px}
-h1,h2{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#fafafa;line-height:1.25}
-h2{font-size:1.15rem;margin-top:2em}
-a{color:#10B981}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090B" />
+  <meta name="description" content="Waxtaan : politique de confidentialité et règles d'utilisation." />
+  <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+  <title>Confidentialité &amp; Règles d'utilisation · Waxtaan</title>
+
+  <!-- Polices -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html { background: #09090B; scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, sans-serif; color: #f4f4f5; background: #09090B; -webkit-font-smoothing: antialiased; }
+    .halo {
+      position: absolute; left: 50%; top: 0; width: min(900px, 140vw); height: min(520px, 90vw);
+      transform: translate(-50%, -30%); pointer-events: none;
+      background:
+        radial-gradient(closest-side, rgba(16,185,129,.08), transparent 70%),
+        radial-gradient(closest-side at 70% 60%, rgba(251,191,36,.08), transparent 70%);
+      filter: blur(20px);
+    }
+    .sn-text { background: linear-gradient(90deg, #10B981, #FBBF24, #F43F5E); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .prose-w h2 { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 1.125rem; font-weight: 700; color: #fff; margin-top: 2.25rem; letter-spacing: -0.01em; }
+    .prose-w h3 { font-weight: 600; color: #e4e4e7; margin-top: 1.25rem; font-size: .95rem; }
+    .prose-w p, .prose-w li { color: #a1a1aa; font-size: .9rem; line-height: 1.7; }
+    .prose-w p { margin-top: .6rem; }
+    .prose-w ul { margin-top: .6rem; padding-left: 1.1rem; list-style: disc; }
+    .prose-w li { margin-top: .35rem; }
+    .prose-w li::marker { color: #10B981; }
+    .prose-w strong { color: #e4e4e7; font-weight: 600; }
+    .prose-w a { color: #6ee7b7; text-decoration: underline; text-underline-offset: 3px; }
+    .prose-w a:hover { color: #a7f3d0; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
 </head>
-<body>
-<main>
-<a href="/">Retour à Waxtaan</a>
-<h1>Politique de confidentialité et règles d’utilisation</h1>
-<p>Dernière mise à jour : 17 décembre 2026.</p>
-<p>Waxtaan est un espace d’échange amical et culturel, pas un site de rencontre. Le service est réservé aux personnes de 18 ans et plus.</p>
-<h2>Des échanges éphémères</h2>
-<p>Aucun compte ni base de données de messages. Aucun historique n’est enregistré. Les messages passent par la mémoire vive du serveur pendant la discussion, puis disparaissent. Si votre connexion est coupée, la salle et les messages en attente de livraison sont gardés 45 secondes au plus. Votre interlocuteur peut toutefois copier ou photographier ce que vous écrivez.</p>
-<h2>Données techniques</h2>
-<p>Votre adresse IP sert à estimer votre pays et à calculer une empreinte SHA-256, utilisée uniquement contre les abus (empêcher deux personnes de se retrouver après un signalement). Cette empreinte est une donnée pseudonymisée, gardée en mémoire vive et effacée au redémarrage du serveur. Un identifiant de session aléatoire est conservé dans votre navigateur jusqu’à la fermeture de l’onglet.</p>
-<p>Nos hébergeurs (Render, Vercel) et les fournisseurs de polices et de bibliothèques peuvent traiter des données de connexion, dont l’adresse IP, selon leurs propres règles.</p>
-<h2>Votre responsabilité</h2>
-<p>Chacun répond de ses propos. Sont strictement interdits : les contenus illicites ou sexuels, le harcèlement, les menaces, la haine, toute atteinte à un mineur et l’usurpation d’identité. Le partage de numéros, de liens et de réseaux sociaux est bloqué.</p>
-<h2>Signalement</h2>
-<p>Le bouton Signaler coupe immédiatement la discussion et empêche une nouvelle mise en relation, tant que le serveur n’a pas redémarré et que l’adresse reste la même.</p>
-<h2>Réquisitions judiciaires</h2>
-<p>Nous répondons aux réquisitions officielles d’une autorité compétente, dans la limite des données réellement disponibles. Le contenu des discussions terminées n’est pas conservé.</p>
-<h2>Vos droits</h2>
-<p>La loi sénégalaise n° 2008-12 du 25 janvier 2008 vous donne des droits sur vos données personnelles, notamment d’accès, de rectification et d’opposition. Vous pouvez aussi saisir la Commission de protection des données personnelles (CDP).</p>
-<p>Contact : <strong>[adresse e-mail à compléter]</strong></p>
-</main>
+
+<body class="min-h-full bg-[#09090B] text-zinc-100 selection:bg-emerald-500/30">
+  <div aria-hidden="true" class="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px]" style="background:linear-gradient(90deg,#10B981 33%,#FBBF24 33% 66%,#F43F5E 66%)"></div>
+
+  <div class="relative overflow-hidden">
+    <div class="halo" aria-hidden="true"></div>
+
+    <header class="relative z-10 mx-auto flex w-full max-w-3xl items-center justify-between px-5 py-5 sm:px-8">
+      <a href="/" class="flex items-center gap-2.5" aria-label="Retour à Waxtaan">
+        <span class="font-display text-xl font-bold tracking-tighter text-white">Waxtaan</span>
+        <span class="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider sn-text">SN</span>
+      </a>
+      <a href="/" class="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-zinc-300 transition-all duration-300 hover:bg-white/10 hover:text-white active:scale-[0.97]">Retour à l'accueil</a>
+    </header>
+
+    <main class="relative z-10 mx-auto w-full max-w-3xl px-5 pb-20 sm:px-8">
+      <p class="mt-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-zinc-300">Dernière mise à jour : décembre 2026</p>
+      <h1 class="font-display mt-4 text-balance bg-gradient-to-b from-white to-zinc-400 bg-clip-text text-3xl font-bold leading-[1.1] tracking-tight text-transparent sm:text-5xl">Confidentialité &amp; Règles d'utilisation</h1>
+      <p class="mt-4 max-w-xl text-zinc-400">Waxtaan est un espace d'échange amical et culturel entre Sénégalais, au pays et dans la diaspora. Voici, simplement, ce que fait le service avec tes données et ce que nous attendons de chacun.</p>
+
+      <nav aria-label="Sommaire" class="mt-8 rounded-2xl border border-zinc-800/80 bg-zinc-900/60 p-4 backdrop-blur-md">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Sommaire</p>
+        <ul class="mt-2 grid gap-1.5 text-sm sm:grid-cols-2">
+          <li><a class="text-zinc-300 hover:text-emerald-300" href="#essentiel">L'essentiel en bref</a></li>
+          <li><a class="text-zinc-300 hover:text-emerald-300" href="#donnees">Données et anonymat</a></li>
+          <li><a class="text-zinc-300 hover:text-emerald-300" href="#messages">Tes messages</a></li>
+          <li><a class="text-zinc-300 hover:text-emerald-300" href="#technique">Stockage sur ton appareil</a></li>
+          <li><a class="text-zinc-300 hover:text-emerald-300" href="#prestataires">Hébergeurs et tiers</a></li>
+          <li><a class="text-zinc-300 hover:text-emerald-300" href="#regles">Règles d'utilisation</a></li>
+          <li><a class="text-zinc-300 hover:text-emerald-300" href="#moderation">Modération et signalement</a></li>
+          <li><a class="text-zinc-300 hover:text-emerald-300" href="#soutien">Soutien des serveurs</a></li>
+        </ul>
+      </nav>
+
+      <article class="prose-w">
+        <section id="essentiel">
+          <h2>L'essentiel en bref</h2>
+          <ul>
+            <li><strong>Aucun compte</strong> : pas d'e-mail, pas de mot de passe, pas de profil.</li>
+            <li><strong>Aucun historique</strong> : les messages ne sont écrits dans aucune base de données ni dans aucun journal.</li>
+            <li><strong>Anonymat</strong> : ton interlocuteur ne voit jamais ton adresse IP ni aucune information qui t'identifie.</li>
+            <li><strong>Pas un site de rencontre</strong> : les questions de genre, la drague et le partage de contacts sont bloqués.</li>
+          </ul>
+        </section>
+
+        <section id="donnees">
+          <h2>Données et anonymat</h2>
+          <h3>Ce qui est traité</h3>
+          <ul>
+            <li><strong>Un identifiant de session aléatoire</strong>, généré sur ton appareil, qui permet de te retrouver dans ta discussion si ta connexion se coupe quelques secondes (écran verrouillé, passage sur une autre application, mauvaise couverture 4G).</li>
+            <li><strong>Ton adresse IP</strong>, lue au moment de la connexion. Elle n'est pas conservée en clair : le serveur n'en garde qu'une empreinte cryptographique, mélangée à un sel secret, qui sert uniquement à empêcher qu'une personne signalée te soit de nouveau associée.</li>
+            <li><strong>Ton pays approximatif</strong>, déduit de l'adresse IP à partir d'une base embarquée sur le serveur, sans appel à un service externe. Il sert aux salons « Sénégal » et « Diaspora » et peut être transmis à ton interlocuteur sous la forme d'un simple code de pays, jamais sous la forme d'une adresse IP.</li>
+            <li><strong>Tes choix</strong> : le salon et le thème que tu sélectionnes, le temps de te mettre en relation.</li>
+          </ul>
+          <h3>Où cela vit</h3>
+          <p>Tout est conservé uniquement dans la mémoire vive du serveur. Rien n'est écrit sur disque ni dans une base de données. Les informations de session disparaissent quand la discussion se termine, 60 secondes après une coupure de connexion non rétablie, ou lorsque le serveur redémarre.</p>
+          <h3>Ce que nous ne faisons pas</h3>
+          <ul>
+            <li>Nous ne vendons aucune donnée et n'affichons aucune publicité ciblée.</li>
+            <li>Nous ne demandons ni ton nom, ni ton numéro de téléphone, ni ta localisation précise.</li>
+            <li>Nous ne créons aucun profil à ton sujet.</li>
+          </ul>
+        </section>
+
+        <section id="messages">
+          <h2>Tes messages</h2>
+          <ul>
+            <li>Les messages transitent par le serveur pour être remis à ton interlocuteur. Ils ne sont pas enregistrés.</li>
+            <li>Si ton interlocuteur se déconnecte brièvement, quelques messages récents peuvent rester en attente en mémoire vive, uniquement pour lui être remis à son retour. Ils sont effacés dès la remise ou à la fin de la discussion.</li>
+            <li>Les messages sont filtrés automatiquement par le serveur (mots interdits, numéros de téléphone, liens). Le filtre décide, il ne conserve pas le contenu.</li>
+            <li>Ton interlocuteur est une personne réelle : ce que tu écris peut être copié par lui. Ne partage jamais d'informations sensibles.</li>
+            <li>Par respect pour la vie privée, les captures d'écran sont déconseillées. L'écran des messages est volontairement flouté lorsque la fenêtre perd le focus ; ce n'est pas une protection absolue.</li>
+          </ul>
+        </section>
+
+        <section id="technique">
+          <h2>Stockage sur ton appareil</h2>
+          <ul>
+            <li><strong>sessionStorage</strong> : l'identifiant de session aléatoire, effacé à la fermeture de l'onglet.</li>
+            <li><strong>localStorage</strong> : un simple indicateur « charte acceptée », afin de ne pas te réafficher la fenêtre d'accueil à chaque visite.</li>
+            <li><strong>Application installable</strong> : si tu installes Waxtaan sur ton téléphone, un service worker met en cache les fichiers de l'interface pour accélérer le chargement. Il ne contient aucune conversation.</li>
+            <li>Aucun cookie publicitaire ou de suivi n'est utilisé par Waxtaan.</li>
+          </ul>
+        </section>
+
+        <section id="prestataires">
+          <h2>Hébergeurs et services tiers</h2>
+          <p>La page Waxtaan est hébergée par <strong>Vercel</strong> et le serveur de discussion par <strong>Render</strong>. Comme tout hébergeur, ils peuvent conserver des journaux techniques de connexion (adresse IP, date, volume de données) selon leurs propres politiques, indépendamment de Waxtaan. Les polices (Google Fonts), les icônes (Lucide) et certains scripts sont chargés depuis des réseaux de diffusion de contenu publics, qui voient donc une requête technique depuis ton appareil.</p>
+        </section>
+
+        <section id="regles">
+          <h2>Règles d'utilisation</h2>
+          <p>Waxtaan est un espace amical et culturel. En l'utilisant, tu t'engages à respecter les règles suivantes.</p>
+          <h3>Ce qui est interdit</h3>
+          <ul>
+            <li><strong>La drague et les questions de genre</strong> (« homme ou femme ? », « H ou F ? », et toutes les tournures équivalentes en français ou en wolof). Waxtaan n'est pas un site de rencontre.</li>
+            <li><strong>Le partage de coordonnées</strong> : numéros de téléphone, liens, pseudonymes de réseaux sociaux ou de messageries. Ils sont bloqués pour protéger ton anonymat et celui des autres.</li>
+            <li><strong>Les propos vulgaires, sexuels, injurieux ou discriminatoires</strong>, y compris les insultes visant la famille, l'orientation ou l'appartenance d'une personne.</li>
+            <li><strong>Le harcèlement</strong>, les menaces, l'incitation à la haine ou à la violence.</li>
+            <li><strong>L'usurpation d'identité</strong>, l'arnaque, la sollicitation d'argent et le démarchage commercial.</li>
+            <li><strong>Le spam</strong> : messages répétés ou envoyés à une cadence anormale.</li>
+          </ul>
+          <h3>Ce que nous attendons</h3>
+          <ul>
+            <li>Reste courtois, respectueux et dans le thème choisi.</li>
+            <li>Passe au suivant, sans insister, si la discussion ne te convient pas.</li>
+            <li>Waxtaan n'est pas conçu pour les enfants. Les mineurs doivent l'utiliser avec l'accord et sous la responsabilité d'un adulte.</li>
+          </ul>
+        </section>
+
+        <section id="moderation">
+          <h2>Modération et signalement</h2>
+          <ul>
+            <li><strong>Blocage automatique</strong> : un message qui enfreint les règles n'est tout simplement pas envoyé, et une courte alerte s'affiche au-dessus de la zone de saisie.</li>
+            <li><strong>Mots courants autorisés</strong> : des mots ordinaires, comme « goor » ou « djigeen », ne sont pas bloqués lorsqu'ils sont utilisés seuls dans une phrase normale. Ce sont les tournures détournées qui le sont.</li>
+            <li><strong>Signalement</strong> : le bouton « Signaler » met fin à la discussion et empêche que tu sois de nouveau associé à cette personne pendant au moins 24 heures. Il ne transmet pas le contenu de la conversation.</li>
+            <li><strong>Sanctions</strong> : en cas d'abus répétés ou grave, l'accès au service peut être suspendu temporairement. La suspension repose sur l'empreinte technique décrite plus haut, jamais sur ton identité.</li>
+          </ul>
+        </section>
+
+        <section id="soutien">
+          <h2>Soutien des serveurs</h2>
+          <p>Waxtaan est gratuit. Une contribution libre via Wave peut être proposée sur la page d'accueil pour aider à financer les serveurs. Elle est strictement facultative, ne donne aucun avantage particulier et n'est jamais demandée pendant une discussion. Méfie-toi de toute personne qui te demanderait de l'argent dans une conversation : signale-la.</p>
+        </section>
+
+        <section id="evolutions">
+          <h2>Évolutions de ce document</h2>
+          <p>Cette page peut évoluer avec le service. La date de dernière mise à jour figure en haut de page. En continuant à utiliser Waxtaan après une modification, tu acceptes la version à jour.</p>
+        </section>
+      </article>
+
+      <div class="mt-12 flex flex-col items-center gap-4 border-t border-white/10 pt-8 text-center">
+        <a href="/" class="inline-flex items-center gap-2.5 rounded-2xl bg-emerald-500 px-7 py-3.5 text-sm font-semibold text-zinc-950 shadow-[0_0_40px_-10px_rgba(16,185,129,0.5)] transition-all duration-300 hover:bg-emerald-400 active:scale-[0.98]">Retourner à Waxtaan</a>
+        <p class="text-xs text-zinc-500">Waxtaan &bull; Parle à un Sénégalais au hasard</p>
+      </div>
+    </main>
+  </div>
 </body>
 </html>
