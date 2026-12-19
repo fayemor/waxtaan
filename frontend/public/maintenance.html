@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Waxtaan — Maintenance en cours</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+        rel="stylesheet" />
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-6px)' },
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body {
+            background-color: #09090B;
+            color: #F4F4F5;
+            min-height: 100dvh;
+        }
+
+        /* Grille de fond très subtile */
+        .bg-grid {
+            background-size: 40px 40px;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 35%, transparent 100%);
+            -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 35%, transparent 100%);
+        }
+
+        /* Halo ambiant émeraude / ambre */
+        .ambient-glow {
+            background:
+                radial-gradient(circle at 50% -10%, rgba(16, 185, 129, 0.14) 0%, rgba(9, 9, 11, 0) 55%),
+                radial-gradient(circle at 85% 60%, rgba(245, 158, 11, 0.06) 0%, rgba(9, 9, 11, 0) 45%);
+        }
+
+        /* Carte avec légère brillance sur la bordure */
+        .glass-card {
+            background: linear-gradient(180deg, rgba(24, 24, 27, 0.85) 0%, rgba(15, 15, 18, 0.92) 100%);
+            box-shadow:
+                0 25px 50px -12px rgba(0, 0, 0, 0.65),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+        }
+    </style>
+</head>
+
+<body
+    class="flex flex-col justify-between antialiased selection:bg-emerald-500/25 selection:text-emerald-200 relative overflow-x-hidden">
+
+    <!-- Arrière-plan décoratif -->
+    <div class="fixed inset-0 ambient-glow pointer-events-none"></div>
+    <div class="fixed inset-0 bg-grid pointer-events-none"></div>
+
+    <!-- Liseré tricolore discret -->
+    <div class="w-full h-[3px] flex shrink-0 relative z-10">
+        <div class="flex-1 bg-emerald-500"></div>
+        <div class="flex-1 bg-amber-400"></div>
+        <div class="flex-1 bg-rose-500"></div>
+    </div>
+
+    <!-- Header Minimaliste -->
+    <header
+        class="relative z-10 px-4 sm:px-8 py-4 border-b border-zinc-800/70 bg-zinc-950/75 backdrop-blur-xl flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <div
+                class="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                <i data-lucide="message-circle" class="w-4 h-4"></i>
+            </div>
+            <span class="font-display font-bold text-lg tracking-tight text-white">Waxtaan</span>
+            <span
+                class="font-mono text-[10px] font-medium uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400">
+                SN
+            </span>
+        </div>
+
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/25">
+            <span class="relative flex h-2 w-2">
+                <span
+                    class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-400"></span>
+            </span>
+            <span class="font-mono text-xs font-medium text-amber-300">Maintenance</span>
+        </div>
+    </header>
+
+    <!-- Contenu central -->
+    <main class="relative z-10 flex-1 flex items-center justify-center px-4 py-12">
+        <div
+            class="w-full max-w-md rounded-3xl glass-card border border-zinc-800/80 p-7 sm:p-9 text-center backdrop-blur-xl">
+
+            <!-- Icône animée -->
+            <div class="relative w-16 h-16 mx-auto mb-6 animate-float">
+                <div class="absolute inset-0 rounded-2xl bg-amber-500/20 blur-xl animate-pulse-slow"></div>
+                <div
+                    class="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-500/15 to-zinc-900 border border-amber-500/35 flex items-center justify-center text-amber-400">
+                    <i data-lucide="wrench" class="w-7 h-7"></i>
+                </div>
+            </div>
+
+            <!-- Titre & description -->
+            <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-3 leading-tight">
+                Waxtaan fait peau neuve
+            </h1>
+
+            <p class="text-sm text-zinc-400 leading-relaxed mb-7">
+                Nous effectuons une mise à jour majeure de nos serveurs pour améliorer la stabilité des discussions et
+                déployer de nouvelles fonctionnalités.
+            </p>
+
+            <!-- Bloc heure de réouverture + compte à rebours -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-zinc-950/90 border border-zinc-800/90 mb-6">
+                <div class="flex items-center justify-center gap-2 text-xs font-medium text-zinc-400 mb-3">
+                    <i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span>Réouverture prévue aujourd’hui à <strong class="font-mono text-emerald-400">20h00
+                            GMT</strong></span>
+                </div>
+
+                <!-- Compte à rebours -->
+                <div id="countdown" class="grid grid-cols-3 gap-2 font-mono">
+                    <div class="rounded-xl bg-zinc-900/90 border border-zinc-800 py-2.5">
+                        <div id="hours" class="text-xl sm:text-2xl font-semibold text-white">00</div>
+                        <div class="text-[10px] uppercase tracking-wider text-zinc-500 mt-0.5">Heures</div>
+                    </div>
+                    <div class="rounded-xl bg-zinc-900/90 border border-zinc-800 py-2.5">
+                        <div id="minutes" class="text-xl sm:text-2xl font-semibold text-white">00</div>
+                        <div class="text-[10px] uppercase tracking-wider text-zinc-500 mt-0.5">Min</div>
+                    </div>
+                    <div class="rounded-xl bg-zinc-900/90 border border-zinc-800 py-2.5">
+                        <div id="seconds" class="text-xl sm:text-2xl font-semibold text-emerald-400">00</div>
+                        <div class="text-[10px] uppercase tracking-wider text-zinc-500 mt-0.5">Sec</div>
+                    </div>
+                </div>
+                <p id="reopen-msg" class="hidden text-xs font-medium text-emerald-400 mt-3">
+                    La maintenance touche à sa fin, essayez d’actualiser la page !
+                </p>
+            </div>
+
+            <!-- Boutons d'action -->
+            <div class="space-y-3 mb-5">
+                <button type="button" onclick="window.location.reload()"
+                    class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-zinc-950 font-semibold text-sm py-3 px-4 transition-all duration-150 shadow-lg shadow-emerald-500/20">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    <span>Actualiser la page</span>
+                </button>
+
+                <button type="button" onclick="openSupportModal()"
+                    class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-amber-500/35 text-amber-300 font-semibold text-sm py-3 px-4 transition-all duration-150">
+                    <i data-lucide="coffee" class="w-4 h-4"></i>
+                    <span>Offrir un café / Financer le serveur</span>
+                </button>
+            </div>
+
+            <p class="text-xs text-zinc-500">
+                Merci pour votre patience et votre fidélité.
+            </p>
+        </div>
+    </main>
+
+    <!-- Fenêtre modale : Offrir un café / Financer le serveur -->
+    <div id="support-modal"
+        class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm" role="dialog"
+        aria-modal="true" aria-labelledby="support-modal-title"
+        onclick="if (event.target === this) closeSupportModal()">
+        <div class="w-full max-w-md rounded-3xl glass-card border border-zinc-800 p-6 sm:p-7 text-left relative">
+            <div class="flex items-start justify-between gap-4 mb-4">
+                <div class="flex items-center gap-3">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-400">
+                        <i data-lucide="coffee" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 id="support-modal-title" class="font-display text-lg font-bold text-white">
+                            Soutenir Waxtaan
+                        </h2>
+                        <p class="text-xs text-zinc-400">Aide à payer l’hébergement et le serveur</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeSupportModal()" aria-label="Fermer la fenêtre"
+                    class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800/80 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <p class="text-xs text-zinc-400 leading-relaxed mb-4">
+                Choisis un montant symbolique en <strong class="text-zinc-200">FCFA</strong> ou saisis le tien :
+            </p>
+
+            <!-- Montants rapides -->
+            <div class="grid grid-cols-4 gap-2 mb-3" id="preset-amounts">
+                <button type="button" data-amount="500"
+                    class="amount-btn py-2 rounded-xl text-xs font-mono font-semibold border border-zinc-700 bg-zinc-900/90 text-zinc-200 hover:border-amber-400/60 transition-colors">
+                    500 F
+                </button>
+                <button type="button" data-amount="1000"
+                    class="amount-btn py-2 rounded-xl text-xs font-mono font-semibold border border-amber-500 bg-amber-500/15 text-amber-300 transition-colors">
+                    1 000 F
+                </button>
+                <button type="button" data-amount="2500"
+                    class="amount-btn py-2 rounded-xl text-xs font-mono font-semibold border border-zinc-700 bg-zinc-900/90 text-zinc-200 hover:border-amber-400/60 transition-colors">
+                    2 500 F
+                </button>
+                <button type="button" data-amount="5000"
+                    class="amount-btn py-2 rounded-xl text-xs font-mono font-semibold border border-zinc-700 bg-zinc-900/90 text-zinc-200 hover:border-amber-400/60 transition-colors">
+                    5 000 F
+                </button>
+            </div>
+
+            <!-- Montant libre -->
+            <div class="mb-4">
+                <label for="custom-amount"
+                    class="block text-[11px] font-mono uppercase tracking-wider text-zinc-500 mb-1.5">
+                    Montant personnalisé (FCFA)
+                </label>
+                <input id="custom-amount" type="number" min="100" step="50" value="1000"
+                    class="w-full rounded-xl bg-zinc-950 border border-zinc-800 focus:border-emerald-500 focus:outline-none px-3.5 py-2.5 text-sm font-mono text-white" />
+            </div>
+
+            <!-- Bloc infos paiement (à remplacer par tes vrais liens/numéros) -->
+            <div class="rounded-2xl bg-zinc-950/90 border border-zinc-800/90 p-3.5 mb-5 space-y-2 text-xs">
+                <div class="flex items-center justify-between text-zinc-300">
+                    <span class="text-zinc-500">Mobile Money / Lien</span>
+                    <span id="support-ref" class="font-mono text-emerald-400">waxtaan.sn/soutien</span>
+                </div>
+                <button type="button" onclick="copySupportRef()"
+                    class="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 py-2 text-zinc-200 font-medium transition-colors">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    <span id="copy-label">Copier le lien de soutien</span>
+                </button>
+            </div>
+
+            <!-- Validation -->
+            <a id="support-checkout-link" href="https://example.com/soutenir-waxtaan?amount=1000" target="_blank"
+                rel="noopener noreferrer"
+                class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-semibold text-sm py-3 px-4 transition-colors">
+                <i data-lucide="heart" class="w-4 h-4"></i>
+                <span id="support-cta-text">Contribuer 1 000 FCFA</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer
+        class="relative z-10 py-5 px-4 text-center text-xs text-zinc-500 border-t border-zinc-900/80 bg-zinc-950/60 backdrop-blur-md">
+        <span class="font-medium text-zinc-400">Waxtaan</span> — Échanges culturels et amicaux en direct
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        // Compte à rebours calé sur 20h00 heure du Sénégal (UTC+0 / Africa/Dakar)
+        function getDakarTargetTimestamp() {
+            const now = new Date();
+            const dakarFormatter = new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Africa/Dakar',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+            });
+            const [year, month, day] = dakarFormatter.format(now).split('-').map(Number);
+
+            return Date.UTC(year, month - 1, day, 20, 0, 0);
+        }
+
+        function updateCountdown() {
+            const targetMs = getDakarTargetTimestamp();
+            const diff = targetMs - Date.now();
+
+            if (diff <= 0) {
+                document.getElementById('hours').textContent = '00';
+                document.getElementById('minutes').textContent = '00';
+                document.getElementById('seconds').textContent = '00';
+                document.getElementById('reopen-msg').classList.remove('hidden');
+                return;
+            }
+
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+        }
+
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+        // Modale soutien / café
+        const supportModal = document.getElementById('support-modal');
+        const customAmountInput = document.getElementById('custom-amount');
+        const supportCtaText = document.getElementById('support-cta-text');
+        const supportCheckoutLink = document.getElementById('support-checkout-link');
+        const SUPPORT_BASE_URL = 'https://example.com/soutenir-waxtaan'; // Remplace par ton lien Wave / PayTech / Ko-fi
+
+        function syncSupportAmount(value) {
+            const amount = Math.max(100, Number(value) || 1000);
+            customAmountInput.value = amount;
+            supportCtaText.textContent = `Contribuer ${amount.toLocaleString('fr-FR')} FCFA`;
+            supportCheckoutLink.href = `${SUPPORT_BASE_URL}?amount=${encodeURIComponent(amount)}`;
+
+            document.querySelectorAll('.amount-btn').forEach((btn) => {
+                const active = Number(btn.dataset.amount) === amount;
+                btn.className = active
+                    ? 'amount-btn py-2 rounded-xl text-xs font-mono font-semibold border border-amber-500 bg-amber-500/15 text-amber-300 transition-colors'
+                    : 'amount-btn py-2 rounded-xl text-xs font-mono font-semibold border border-zinc-700 bg-zinc-900/90 text-zinc-200 hover:border-amber-400/60 transition-colors';
+            });
+        }
+
+        function openSupportModal() {
+            supportModal.classList.remove('hidden');
+            supportModal.classList.add('flex');
+            syncSupportAmount(customAmountInput.value);
+        }
+
+        function closeSupportModal() {
+            supportModal.classList.add('hidden');
+            supportModal.classList.remove('flex');
+        }
+
+        function copySupportRef() {
+            const refText = document.getElementById('support-ref').textContent.trim();
+            navigator.clipboard?.writeText(refText).then(() => {
+                const label = document.getElementById('copy-label');
+                label.textContent = 'Lien copié !';
+                setTimeout(() => { label.textContent = 'Copier le lien de soutien'; }, 2000);
+            });
+        }
+
+        document.querySelectorAll('.amount-btn').forEach((btn) => {
+            btn.addEventListener('click', () => syncSupportAmount(btn.dataset.amount));
+        });
+        customAmountInput.addEventListener('input', (e) => syncSupportAmount(e.target.value));
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeSupportModal();
+        });
+    </script>
+</body>
+
+</html>
