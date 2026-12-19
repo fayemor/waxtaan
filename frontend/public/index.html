@@ -145,20 +145,7 @@
         Clique, discute instantanément avec quelqu'un du pays ou de la diaspora, et passe au suivant quand tu veux.
       </p>
 
-      <!-- Sélecteur de salon (segmented control) -->
-      <div id="segment" role="radiogroup" aria-label="Choisir un salon"
-           class="relative mt-9 grid w-full max-w-sm grid-cols-3 rounded-full border border-white/10 bg-zinc-900/60 p-1 ring-1 ring-inset ring-white/5 backdrop-blur-xl">
-        <span id="segment-pill" aria-hidden="true"
-              class="absolute bottom-1 left-1 top-1 w-[calc((100%-0.5rem)/3)] rounded-full bg-white/10 ring-1 ring-inset ring-white/10 transition-transform duration-300 ease-out"></span>
-        <button type="button" role="radio" aria-checked="true" data-room="all"
-                class="seg-btn relative z-10 rounded-full px-2 py-2 text-[13px] font-medium text-white transition-colors duration-300 sm:text-sm">Tout le monde</button>
-        <button type="button" role="radio" aria-checked="false" data-room="senegal"
-                class="seg-btn relative z-10 rounded-full px-2 py-2 text-[13px] font-medium text-zinc-400 transition-colors duration-300 hover:text-zinc-200 sm:text-sm">Sénégal</button>
-        <button type="button" role="radio" aria-checked="false" data-room="diaspora"
-                class="seg-btn relative z-10 rounded-full px-2 py-2 text-[13px] font-medium text-zinc-400 transition-colors duration-300 hover:text-zinc-200 sm:text-sm">Diaspora</button>
-      </div>
-
-      <div class="relative mt-4 w-full max-w-sm">
+      <div class="relative mt-9 w-full max-w-sm">
         <button id="theme-btn" type="button" aria-haspopup="listbox" aria-expanded="false" class="flex w-full items-center gap-2.5 rounded-2xl border border-zinc-800/80 bg-zinc-900/70 px-4 py-3 text-sm text-zinc-200 backdrop-blur-md transition-transform active:scale-[0.98]">
           <span id="theme-courant" class="flex flex-1 items-center gap-2.5"></span><i data-lucide="chevron-down" class="h-4 w-4 text-zinc-500"></i>
         </button>
@@ -282,19 +269,19 @@
         <button id="citation-annuler" type="button" aria-label="Annuler la réponse" class="p-1 hover:text-white"><i data-lucide="x" class="h-4 w-4"></i></button>
       </div>
       <form id="chat-form" autocomplete="off"
-            class="mx-auto flex w-full max-w-2xl items-center gap-2 rounded-2xl border border-white/10 bg-zinc-900/60 p-2 ring-1 ring-inset ring-white/5 backdrop-blur-xl">
+            class="mx-auto flex w-full max-w-2xl items-end gap-2 rounded-2xl border border-white/10 bg-zinc-900/60 p-2 ring-1 ring-inset ring-white/5 backdrop-blur-xl">
         <button id="btn-next" type="button"
-                class="btn-next flex shrink-0 items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm font-medium text-zinc-300 transition-all duration-300 ease-out hover:bg-white/10 active:scale-[0.98]">
+                class="btn-next flex h-[46px] shrink-0 items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm font-medium text-zinc-300 transition-all duration-300 ease-out hover:bg-white/10 active:scale-[0.98]">
           <i data-lucide="skip-forward" class="h-4 w-4"></i>
           <span id="btn-next-label">Suivant</span>
         </button>
 
-        <input id="msg-input" type="text" maxlength="500" disabled enterkeyhint="send"
-               placeholder="En attente d'un partenaire..."
-               class="min-w-0 flex-1 rounded-xl border border-white/10 bg-zinc-900/90 px-3.5 py-2.5 text-base text-zinc-100 placeholder:text-zinc-600 outline-none transition-all duration-300 focus:border-emerald-500/50 focus:shadow-[0_0_0_3px_rgba(16,185,129,0.08)] disabled:cursor-not-allowed disabled:opacity-50" />
+        <textarea id="message-input" rows="1" maxlength="500" disabled enterkeyhint="send"
+                  placeholder="Écrire un message..."
+                  class="min-w-0 flex-1 resize-none overflow-y-auto max-h-32 rounded-2xl border border-zinc-700 bg-zinc-900 px-3.5 py-2.5 text-base leading-6 text-white placeholder-zinc-400 outline-none transition-colors duration-300 focus:border-emerald-500/60 disabled:cursor-not-allowed disabled:opacity-50"></textarea>
 
         <button id="btn-send" type="submit" disabled aria-label="Envoyer"
-                class="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-zinc-950 transition-all duration-300 ease-out hover:bg-emerald-400 hover:shadow-[0_0_24px_-6px_rgba(16,185,129,0.7)] active:scale-[0.96] disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-600 disabled:shadow-none">
+                class="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-zinc-950 transition-all duration-300 ease-out hover:bg-emerald-400 hover:shadow-[0_0_24px_-6px_rgba(16,185,129,0.7)] active:scale-[0.96] disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-600 disabled:shadow-none">
           <i data-lucide="send-horizontal" class="h-[18px] w-[18px]"></i>
         </button>
       </form>
@@ -316,19 +303,16 @@
   </div>
 
   <!-- Carte flottante de soutien des serveurs (Wave), affichée à chaque ouverture de l'app -->
-  <aside id="soutien" role="complementary" aria-labelledby="soutien-titre" class="fixed bottom-4 left-4 right-4 z-40 hidden translate-y-4 rounded-2xl border border-amber-400/25 bg-zinc-900/95 p-4 opacity-0 shadow-[0_10px_50px_-10px_rgba(0,0,0,.8)] backdrop-blur-xl transition duration-300 sm:left-auto sm:right-5 sm:bottom-5 sm:w-[22rem]">
+  <aside id="soutien" role="complementary" aria-labelledby="soutien-titre" class="fixed bottom-4 left-4 right-4 z-40 hidden translate-y-4 rounded-2xl border border-white/10 bg-zinc-900/95 p-4 opacity-0 shadow-[0_10px_50px_-10px_rgba(0,0,0,.8)] backdrop-blur-xl transition duration-300 sm:left-auto sm:right-5 sm:bottom-5 sm:w-80">
     <button id="soutien-fermer" type="button" aria-label="Fermer" class="absolute right-3 top-3 rounded-lg p-1 text-zinc-500 transition-colors hover:bg-white/5 hover:text-white"><i data-lucide="x" class="h-4 w-4"></i></button>
     <div class="flex items-start gap-3 pr-6">
       <span class="inline-flex shrink-0 rounded-xl bg-amber-400 p-2.5 text-zinc-950"><i data-lucide="heart-handshake" class="h-5 w-5"></i></span>
       <div class="min-w-0">
-        <h2 id="soutien-titre" class="font-display text-base font-bold uppercase tracking-tight text-white">Tu aimes Waxtaan ?</h2>
-        <p class="mt-1 text-sm leading-snug text-zinc-400">Soutiens les serveurs avec une contribution libre via Wave pour que Waxtaan reste gratuit, sans compte et sans pub.</p>
+        <h2 id="soutien-titre" class="font-display text-base font-semibold text-white">Tu aimes Waxtaan ?</h2>
+        <p class="mt-1 text-sm leading-snug text-zinc-400">Soutiens les serveurs avec une contribution libre pour que Waxtaan reste 100 % gratuit.</p>
       </div>
     </div>
-    <div class="mt-3 flex items-center gap-2">
-      <a id="soutien-lien" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-semibold text-zinc-950 transition-all duration-300 hover:bg-amber-300 active:scale-[0.97]"><i data-lucide="heart-handshake" class="h-4 w-4"></i>Contribuer avec Wave</a>
-      <button id="soutien-plus-tard" type="button" class="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-zinc-300 transition-all duration-300 hover:bg-white/10 active:scale-[0.97]">Plus tard</button>
-    </div>
+    <a id="soutien-lien" href="#" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex items-center gap-2 rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-semibold text-zinc-950 transition-all duration-300 hover:bg-amber-300 active:scale-[0.97]"><i data-lucide="heart-handshake" class="h-4 w-4"></i>Contribuer via Wave</a>
   </aside>
 
   <!-- Scripts -->
@@ -345,8 +329,6 @@
       const $ = (id) => document.getElementById(id);
       const viewHome = $('view-home');
       const viewChat = $('view-chat');
-      const segmentPill = $('segment-pill');
-      const segButtons = Array.from(document.querySelectorAll('.seg-btn'));
       const btnStart = $('btn-start');
       const btnHome = $('btn-home');
       const btnCancel = $('btn-cancel');
@@ -355,8 +337,14 @@
       const btnNextLabel = $('btn-next-label');
       const btnSend = $('btn-send');
       const form = $('chat-form');
-      const input = $('msg-input');
-      input.addEventListener('input', () => masquerAlerte());
+      const input = $('message-input');
+      // Le champ grandit avec le texte (jusqu'à max-h-32) et reprend sa taille après l'envoi.
+      function ajusterChamp() {
+        input.style.height = 'auto';
+        if (input.value) input.style.height = Math.min(input.scrollHeight, 128) + 'px';
+        else input.style.height = '';
+      }
+      input.addEventListener('input', () => { masquerAlerte(); ajusterChamp(); });
       const messagesEl = $('messages');
       const scrollEl = $('messages-scroll');
       const typingEl = $('typing');
@@ -368,8 +356,6 @@
       const onlineHome = $('online-count-home');
 
       /* ---------- État ---------- */
-      const SALONS = ['all', 'senegal', 'diaspora'];
-      const LIBELLES = { all: 'Tout le monde', senegal: 'Sénégal', diaspora: 'Diaspora' };
       const THEMES = [
         ['libre', 'Discussion libre', 'messages-square'], ['anime', 'Anime & Manga', 'tv'], ['debats', 'Débats & Société', 'scale'],
         ['culture', 'Culture générale', 'globe'], ['religion', 'Religion & Spiritualité', 'book-open'],
@@ -379,7 +365,6 @@
       ];
       let theme = 'libre';
       let reponseA = null;
-      let salon = 'all';
       let session = 0;
       let etat = 'idle'; // idle | searching | connected | left
       let inChatRoom = false; // vrai tant qu'une discussion est en cours (sert à la reprise après une coupure)
@@ -478,21 +463,6 @@
           viewHome.classList.add('vue-in');
         }
       }
-
-      /* ---------- Segmented control ---------- */
-      function choisirSalon(room) {
-        if (!SALONS.includes(room)) return;
-        salon = room;
-        const index = SALONS.indexOf(room);
-        segmentPill.style.transform = 'translateX(' + (index * 100) + '%)';
-        segButtons.forEach((b) => {
-          const actif = b.dataset.room === room;
-          b.setAttribute('aria-checked', actif ? 'true' : 'false');
-          b.classList.toggle('text-white', actif);
-          b.classList.toggle('text-zinc-400', !actif);
-        });
-      }
-      segButtons.forEach((b) => b.addEventListener('click', () => choisirSalon(b.dataset.room)));
 
       /* ---------- Menu des thèmes ---------- */
       function contenuTheme(cible, icone, nom) {
@@ -635,7 +605,7 @@
         input.disabled = !connecte;
         btnSend.disabled = !connecte;
         input.placeholder = connecte
-          ? 'Écris ton message...'
+          ? 'Écrire un message...'
           : parti ? 'La discussion est terminée' : 'En attente d\'un partenaire...';
 
         // "Suivant" inutile pendant la recherche
@@ -664,7 +634,7 @@
         viderMessages();
         afficherVue('chat');
         setEtat('searching');
-        socket.emit('find_match', { room: salon, theme });
+        socket.emit('find_match', { theme });
       }
 
       function retourAccueil() {
@@ -687,7 +657,7 @@
           if (reponse && reponse.ok) {
             ajouterBulle(texte, true, reponse.id, cite);
           } else {
-            if (!input.value) input.value = texte;
+            if (!input.value) { input.value = texte; ajusterChamp(); }
             if (reponse && reponse.bloque) {
               if (reponse.motif === 'contact') {
                 toast('Par sécurité et pour préserver votre anonymat, le partage de numéros de téléphone, liens ou réseaux sociaux est interdit sur Waxtaan.', 4000, 'lock');
@@ -698,6 +668,7 @@
           }
         });
         input.value = '';
+        ajusterChamp();
         annulerReponse();
         stopperFrappe();
         input.focus();
@@ -744,8 +715,10 @@
         envoyerMessage();
       });
 
+      const toucheTactile = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
       input.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        // Ordinateur : Entrée envoie, Maj+Entrée saute une ligne. Téléphone : Entrée saute une ligne, le bouton envoie.
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !toucheTactile) {
           e.preventDefault();
           envoyerMessage();
         }
@@ -821,7 +794,6 @@
         soutienTimer = setTimeout(() => $('soutien').classList.add('hidden'), 300);
       }
       $('soutien-fermer').addEventListener('click', masquerSoutien);
-      $('soutien-plus-tard').addEventListener('click', masquerSoutien);
       $('soutien-lien').addEventListener('click', masquerSoutien);
 
       /* ---------- Quiz à deux ---------- */
@@ -888,8 +860,6 @@
         const t = THEMES.find((x) => x[0] === data.theme) || THEMES[0];
         themeBadge.textContent = t[1];
         $('bandeau-theme').textContent = 'Thème : ' + t[1] + '. Restez dans le sujet.';
-        roomBadge.textContent = LIBELLES[SALONS.includes(data.room) ? data.room : 'all'];
-        roomBadge.classList.remove('hidden');
       }
       function afficherAbsent(texte) {
         $('absent').textContent = texte;
@@ -911,7 +881,7 @@
           }
           afficherAbsent(data.away ? 'Reconnexion de votre interlocuteur en cours...' : '');
         } else if (etat === 'searching') {
-          socket.emit('find_match', { room: salon, theme });
+          socket.emit('find_match', { theme });
         } else if (etat === 'connected') {
           afficherAbsent('');
           setEtat('left');
@@ -1053,7 +1023,6 @@
       }
 
       /* ---------- Initialisation ---------- */
-      choisirSalon('all');
       setEtat('idle');
       setTimeout(afficherSoutien, 1500); // la carte de soutien apparaît à chaque entrée dans l'app
     });
