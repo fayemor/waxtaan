@@ -8,7 +8,7 @@
  * - Matchmaking par salon : "all" | "senegal" | "diaspora".
  * - Anti-flood, échappement HTML, limite de taille.
  * - WebSocket pur (pas de polling) : consommation mémoire divisée par ~3.
- * - Discussion conservée 60 s après une coupure (écran verrouillé, 4G).
+ * - Discussion conservée 5 min après une coupure (écran verrouillé, 4G).
  *
  * COMMANDE DE DÉMARRAGE RENDER (Settings > Start Command) :
  *     node --max-old-space-size=420 server.js
@@ -46,14 +46,13 @@ chargerEnv();
 
 process.on('uncaughtException', (err) => console.error('[waxtaan] Exception non gérée :', err));
 process.on('unhandledRejection', (err) => console.error('[waxtaan] Promesse rejetée :', err));
-const GRACE_MS = 60000;                 // la salle reste ouverte 60 s après une coupure
+const GRACE_MS = 300000;                // la salle reste ouverte 5 min après une coupure (app en arrière-plan, WhatsApp, 4G)
 const TOKEN_RE = /^[a-zA-Z0-9-]{20,64}$/;
 
 /* ------------------------------------------------------------
  * 1. Configuration
  * ---------------------------------------------------------- */
 const PORT = parseInt(process.env.PORT, 10) || 3000;
-const ENABLE_GEO_FILTER = String(process.env.ENABLE_GEO_FILTER || 'false').toLowerCase() === 'true';
 
 // Origines autorisées (la page hébergée sur Vercel), séparées par des virgules,
 // des espaces ou des points-virgules. Le joker * est accepté pour UN sous-domaine
@@ -76,7 +75,6 @@ const ORIGINES_AUTORISEES = String(process.env.CLIENT_ORIGIN || '')
   .map(normaliserOrigine)
   .filter(Boolean);
 
-const SALONS_VALIDES = ['all', 'senegal', 'diaspora'];
 // Interrupteurs de modération : false = aucun blocage, true = filtre actif.
 const MODERATION_MOTS = false;      // mots interdits, questions de genre, drague (listes A et B)
 const MODERATION_CONTACTS = false;  // numéros de téléphone, liens, réseaux sociaux
@@ -84,23 +82,39 @@ const MAX_MESSAGE = 500;            // caractères par message
 const FLOOD_MAX = 5;                // messages max…
 const FLOOD_FENETRE_MS = 3000;      // …par fenêtre de 3 secondes
 const FIND_MATCH_MIN_MS = 400;      // anti-spam du bouton "Suivant"
-const BAN_MS = 2 * 60 * 60 * 1000; // bannissement après 3 signalements distincts
 const BLOCAGE_MS = 24 * 60 * 60 * 1000; // un signalement bloque la paire 24 h (puis purge mémoire)
-const MAX_BLOCAGES = 3;             // messages refusés avant déconnexion
+const BAN_MS = 2 * 60 * 60 * 1000;   // bannissement : 2 heures
+const HIST_MAX = 30;                // derniers messages joints à un signalement
+const RAPPORTS_MAX = 200;           // signalements gardés en mémoire
+const RAPPORT_TTL_MS = 48 * 60 * 60 * 1000;
+const AUTO_BAN_SEUIL = 3;           // 3 personnes différentes qui signalent la même personne en 24 h : ban automatique
+const RECENT_MS = 3 * 60 * 1000;    // fenêtre pour retrouver la dernière personne (coupure, départ, sortie par erreur)
+const SAVE_DEMANDE_MS = 60 * 1000;  // une demande de sauvegarde expire après 60 s
+const ECOUTE_COMPTEURS_MS = 4000;   // salon Écoute : les compteurs des files sont diffusés au plus toutes les 4 s
+const ECOUTE_SUIVANT_MAX = 3;       // salon Écoute : 3 « Suivant » d'un écoutant…
+const ECOUTE_SUIVANT_FENETRE_MS = 30 * 1000; // …en moins de 30 s : pause
+const ECOUTE_PAUSE_MS = 5 * 60 * 1000;       // durée de la pause anti-chasse
+const ECOUTE_BLOCAGE_MS = 30 * 60 * 1000;    // rôle d'écoutant bloqué après un signalement
+const ADMIN_KEY = process.env.ADMIN_KEY || ''; // page /admin désactivée si absente ou trop courte (< 12 caractères)
 const SEL = process.env.SALT_SECRET || crypto.randomBytes(32).toString('hex');
 
 const THEMES = {
-  anime: ['Quel anime conseillerais-tu à un débutant ?', 'Quel personnage de manga te ressemble le plus ?', 'Quel arc t’a le plus marqué, sans divulgâcher la fin ?'],
-  libre: ['Quel est ton meilleur souvenir de cette année ?', 'Ataya : plutôt le premier ou le troisième verre ?', 'Quel coin du Sénégal recommandes-tu ?'],
-  debats: ['Faut-il quitter son pays pour réussir ?', 'Les réseaux sociaux rapprochent-ils vraiment ?', 'Quelle mesure changerait le plus le quotidien ?'],
-  culture: ['Quel fait historique t’a le plus surpris ?', 'Quel pays rêves-tu de découvrir, et pourquoi ?', 'Quel proverbe wolof te parle le plus ?'],
-  religion: ['Quel enseignement t’accompagne au quotidien ?', 'Comment prépares-tu les grandes fêtes ?', 'Quelle valeur spirituelle manque le plus aujourd’hui ?'],
-  travail: ['Quel métier rêvais-tu de faire enfant ?', 'Salariat ou indépendance : ton choix ?', 'Quel conseil pour une première recherche d’emploi ?'],
-  etudes: ['Quelle matière t’a le plus marqué ?', 'Comment tiens-tu en période d’examens ?', 'Quelle compétence l’école devrait-elle enseigner ?'],
-  sport: ['Ton meilleur souvenir des Lions de la Teranga ?', 'Lutte ou football : que regardes-tu en premier ?', 'Quel sport pratiques-tu vraiment ?'],
-  gaming: ['Quel jeu t’a pris le plus d’heures ?', 'Mobile, console ou PC ?', 'Quel jeu devrait se dérouler à Dakar ?'],
-  musique: ['Quel morceau tourne en boucle chez toi ?', 'Mbalax, rap galsen ou autre ?', 'Quel artiste mérite plus de reconnaissance ?'],
-  tech: ['Quelle application manque au Sénégal ?', 'Quel outil numérique t’a changé la vie ?', 'Quel projet lancerais-tu avec un petit budget ?']
+  anime: ['Quel anime conseillerais-tu à un débutant ?', 'Quel personnage de manga te ressemble le plus ?', 'Quel arc t’a le plus marqué, sans divulgâcher la fin ?', 'Quel anime t’a fait pleurer ?', 'Opening ou ending : lequel écoutes-tu en boucle ?', 'Quel personnage aurais-tu voulu être ?', 'Sous-titré ou doublé : quel est ton camp ?', 'Quel anime mérite plus de succès ?'],
+  libre: ['Quel est ton meilleur souvenir de cette année ?', 'Ataya : plutôt le premier ou le troisième verre ?', 'Quel coin du Sénégal recommandes-tu ?', 'Quel plat te rappelle ton enfance ?', 'Quelle est la dernière chose qui t’a fait rire aux éclats ?', 'Quelle habitude sénégalaise ne changerais-tu jamais ?', 'Quel conseil aimerais-tu avoir reçu plus tôt ?', 'Si tu pouvais dîner avec quelqu’un, qui serait-ce ?'],
+  debats: ['Faut-il quitter son pays pour réussir ?', 'Les réseaux sociaux rapprochent-ils vraiment ?', 'Quelle mesure changerait le plus le quotidien ?', 'Réussir, est-ce gagner de l’argent ou être libre ?', 'Le téléphone nous isole-t-il ou nous connecte-t-il ?', 'Faut-il plus de place pour les jeunes en politique ?', 'Quelle tradition faut-il absolument garder ?', 'Le mariage est-il encore une priorité pour ta génération ?'],
+  culture: ['Quel fait historique t’a le plus surpris ?', 'Quel pays rêves-tu de découvrir, et pourquoi ?', 'Quel proverbe wolof te parle le plus ?', 'Quel livre t’a marqué, et pourquoi ?', 'Quelle personnalité africaine admires-tu ?', 'Quel film as-tu revu plusieurs fois ?', 'Quelle langue aimerais-tu apprendre ?', 'Quelle ville du Sénégal a le plus d’histoire selon toi ?'],
+  religion: ['Quel enseignement t’accompagne au quotidien ?', 'Comment prépares-tu les grandes fêtes ?', 'Quelle valeur spirituelle manque le plus aujourd’hui ?', 'Quel moment de recueillement te fait du bien ?', 'Quelle leçon de vie as-tu retenue de ta famille ?', 'Que signifie pour toi vivre avec sincérité ?', 'Quel conseil de sagesse t’a aidé dans une épreuve ?', 'Comment la foi t’aide-t-elle dans les moments difficiles ?'],
+  travail: ['Quel métier rêvais-tu de faire enfant ?', 'Salariat ou indépendance : ton choix ?', 'Quel conseil pour une première recherche d’emploi ?', 'Quelle compétence veux-tu développer cette année ?', 'Travailler au pays ou à l’étranger : où te vois-tu ?', 'Quel est le meilleur conseil de carrière reçu ?', 'Quel projet professionnel te fait peur et t’attire à la fois ?', 'Quel métier mériterait plus de respect ?'],
+  etudes: ['Quelle matière t’a le plus marqué ?', 'Comment tiens-tu en période d’examens ?', 'Quelle compétence l’école devrait-elle enseigner ?', 'Quelle filière conseillerais-tu aujourd’hui ?', 'Étudier au pays ou à l’étranger : ton avis ?', 'Quel professeur t’a le plus inspiré ?', 'Quelle astuce de révision marche vraiment pour toi ?', 'Quelle formation te ferait envie maintenant ?'],
+  sport: ['Ton meilleur souvenir des Lions de la Teranga ?', 'Lutte ou football : que regardes-tu en premier ?', 'Quel sport pratiques-tu vraiment ?', 'Qui est ton joueur sénégalais préféré, toutes époques ?', 'Quel lutteur te fait vibrer ?', 'Quel match mémorable as-tu suivi avec des amis ?', 'Quel sport aimerais-tu voir plus au Sénégal ?', 'Quel est ton rituel avant un grand match ?'],
+  gaming: ['Quel jeu t’a pris le plus d’heures ?', 'Mobile, console ou PC ?', 'Quel jeu devrait se dérouler à Dakar ?', 'Quel jeu te détend le plus ?', 'Quel jeu mérite d’être plus connu ?', 'Jeux en solo ou en équipe : ta préférence ?', 'Quel jeu de ton enfance te manque ?', 'Quel est ton meilleur souvenir de partie entre amis ?'],
+  musique: ['Quel morceau tourne en boucle chez toi ?', 'Mbalax, rap galsen ou autre ?', 'Quel artiste mérite plus de reconnaissance ?', 'Quelle chanson te rappelle un moment précis ?', 'Quel concert rêverais-tu de voir ?', 'Quel instrument aimerais-tu savoir jouer ?', 'Quelle musique écoutes-tu quand tu travailles ?', 'Quel artiste sénégalais te fait voyager ?'],
+  tech: ['Quelle application manque au Sénégal ?', 'Quel outil numérique t’a changé la vie ?', 'Quel projet lancerais-tu avec un petit budget ?', 'Quelle innovation africaine t’a impressionné ?', 'L’intelligence artificielle : chance ou danger pour les jeunes ?', 'Quelle application utilises-tu tous les jours ?', 'Quel métier du numérique te tente ?', 'Quel service numérique devrait être gratuit pour tous ?'],
+  sante: ['Quelle habitude simple t’aide à rester en forme ?', 'Comment gères-tu le stress au quotidien ?', 'Quel remède de grand-mère te réussit vraiment ?', 'Dors-tu assez, et comment améliores-tu ton sommeil ?', 'Quel sport ou activité te fait du bien ?', 'Comment prends-tu soin de ton moral ?', 'Quel plat sénégalais trouves-tu le plus équilibré ?', 'Quel conseil de bien-être donnerais-tu à un ami ?'],
+  business: ['Quelle activité lancerais-tu avec peu de moyens ?', 'Quel commerce marche bien dans ton quartier ?', 'Comment trouves-tu tes premiers clients ?', 'Mieux vaut-il vendre en ligne ou en boutique ?', 'Quel est ton meilleur conseil pour gérer son argent ?', 'Quel produit sénégalais mérite d’être exporté ?', 'Seul ou associé : que préfères-tu pour entreprendre ?', 'Quelle erreur de débutant faut-il éviter ?'],
+  elevage: ['Quels animaux élèves-tu ou aimerais-tu élever ?', 'Comment nourris-tu ton bétail en saison sèche ?', 'Quelle race te paraît la plus rentable ?', 'Mouton de Tabaski : comment bien le choisir ?', 'Poulets de chair ou pondeuses : ton choix ?', 'Quel est le plus grand défi de l’éleveur aujourd’hui ?', 'Comment protèges-tu tes animaux des maladies ?', 'Quel conseil donnerais-tu à un jeune éleveur ?'],
+  agriculture: ['Que cultives-tu ou aimerais-tu cultiver ?', 'Comment se passe ton hivernage cette année ?', 'Quelle culture est la plus rentable selon toi ?', 'Comment gères-tu l’eau et l’irrigation ?', 'Quel outil ou machine t’a changé la vie au champ ?', 'Quelle technique traditionnelle faut-il garder ?', 'Comment vends-tu ta récolte ?', 'Quel conseil donnerais-tu à un jeune qui veut se lancer ?'],
+  etranger: ['Dans quel pays vis-tu, et depuis quand ?', 'Qu’est-ce qui te manque le plus du Sénégal ?', 'Quel plat sénégalais cuisines-tu là-bas ?', 'Quelle a été ta plus grande surprise en arrivant ?', 'Comment gardes-tu le lien avec la famille ?', 'Quel conseil donnerais-tu à quelqu’un qui veut partir ?', 'Comptes-tu rentrer un jour au pays ?', 'Quelle différence de mentalité t’a le plus marqué ?']
 };
 
 /* ------------------------------------------------------------
@@ -216,18 +230,14 @@ function contientContact(texte, user) {
 
 /* Blocages et bannissements : en mémoire vive, remis à zéro au redémarrage. */
 const blockedPairs = new Map(); // paire d'empreintes -> fin du blocage
-const signaleurs = new Map();   // empreinte signalée -> { par: Set des empreintes signalantes, depuis }
-const bannis = new Map();       // empreinte -> fin du bannissement
+const recents = new Map();   // jeton -> { avec, theme, fin, propose } : dernière discussion terminée, retrouvable 3 min
+const reprises = new Map();  // jeton de la personne sollicitée -> { de, exp } : demande de reprise en attente
 const paire = (a, b) => [a, b].sort().join(':');
 function pairBloquee(cle) {
   const fin = blockedPairs.get(cle);
   if (!fin) return false;
   if (fin <= Date.now()) { blockedPairs.delete(cle); return false; }
   return true;
-}
-
-function estBanni() {
-  return false; // bannissements désactivés
 }
 
 /* ------------------------------------------------------------
@@ -290,6 +300,8 @@ const io = new Server(server, {
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   next();
 });
 
@@ -305,13 +317,16 @@ app.get('/health', (req, res) => {
  * ---------------------------------------------------------- */
 /**
  * users : Map<socketId, {
- *   id, socket, pays, salon, partner,
+ *   id, socket, salon, partner,
  *   horodatages: number[], dernierFind, dernierReport, signalements
  * }>
  */
 const users = new Map();
 /** File d'attente : tableau d'identifiants de sockets, par ordre d'arrivée. */
 let file = [];
+/** Salon « Écoute & Bienveillance » : deux files séparées, en mémoire vive uniquement (identifiants de sessions). */
+let queue_ecoute_speaker = [];
+let queue_ecoute_listener = [];
 
 /* ------------------------------------------------------------
  * 4. Utilitaires
@@ -335,6 +350,8 @@ function nettoyerTexte(brut) {
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }
+
+const banqueQuiz = require('./quiz'); // banques par domaine (data/quiz/<domaine>.json), chargées à la demande
 
 /* --- Quiz à deux : 50 questions ou plus par thème ---
  * Chaque question : [intitulé, bonne réponse, mauvaise 1, mauvaise 2].
@@ -955,13 +972,21 @@ const QUIZ_PAR_THEME = {
 const melanger = (liste) => liste.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((p) => p[1]);
 function envoyerQuiz(u) {
   if (u.quiz && !u.absent) {
-    u.socket.emit('quiz', { question: u.quiz.question, choix: u.quiz.choix, repondu: u.quiz.reponses.has(u.id) });
+    u.socket.emit('quiz', { question: u.quiz.question, choix: u.quiz.choix, niveau: u.quiz.niveau || '', repondu: u.quiz.reponses.has(u.id) });
   }
 }
 
 /** Diffuse le nombre d'utilisateurs connectés. */
+let enLigneMemo = { t: 0, n: 0 };
 function enLigne() {
-  return Array.from(users.values()).filter((u) => !u.absent).length;
+  // Mémorisé 2 s : évite de parcourir tous les utilisateurs à chaque connexion.
+  const maintenant = Date.now();
+  if (maintenant - enLigneMemo.t > 2000) {
+    let n = 0;
+    for (const u of users.values()) if (!u.absent) n += 1;
+    enLigneMemo = { t: maintenant, n };
+  }
+  return enLigneMemo.n;
 }
 // Le compteur est envoyé au plus toutes les 10 secondes, pas à chaque connexion.
 let compteurAChanger = false;
@@ -986,8 +1011,12 @@ const sansAccentsTheme = (t) => String(t == null ? '' : t).normalize('NFD').repl
 const LIBELLES_THEMES = {
   libre: 'Discussion libre', anime: 'Anime & Manga', debats: 'Débats & Société', culture: 'Culture générale',
   religion: 'Religion & Spiritualité', travail: 'Travail & Carrière', etudes: 'Études & Formation',
-  sport: 'Sport', gaming: 'Gaming', musique: 'Musique & Arts', tech: 'Tech & Entrepreneuriat'
+  sport: 'Sport', gaming: 'Gaming', musique: 'Musique & Arts', tech: 'Tech & Entrepreneuriat',
+  sante: 'Santé & Bien-être', business: 'Business & Commerce', elevage: 'Élevage', agriculture: 'Agriculture', etranger: 'Vie à l’étranger'
 };
+for (const cle of Object.keys(LIBELLES_THEMES)) {
+  if (!banqueQuiz.DOMAINES.includes(cle)) console.warn('[quiz] thème sans domaine de quiz : ' + cle);
+}
 const ALIAS_THEMES = {};
 for (const cle of Object.keys(LIBELLES_THEMES)) {
   ALIAS_THEMES[sansAccentsTheme(cle)] = cle;
@@ -996,6 +1025,39 @@ for (const cle of Object.keys(LIBELLES_THEMES)) {
 function normaliserTheme(valeur) {
   return ALIAS_THEMES[sansAccentsTheme(valeur)] || 'libre';
 }
+
+/* ------------------------------------------------------------
+ * 3 bis. Soirées à thème : créneaux programmés avec habillage visuel temporaire.
+ * Pour programmer une soirée : dupliquez l'exemple ci-dessous, renseignez les
+ * dates (ISO, avec fuseau horaire), puis déployez AVANT l'annonce sur X.
+ * Le site active et désactive l'habillage automatiquement aux heures indiquées
+ * (vérifié toutes les 15 s) : aucun redéploiement n'est nécessaire au moment pile.
+ * Aucune donnée persistée : tout vit en mémoire, comme le reste de l'app.
+ * ---------------------------------------------------------- */
+const SOIREES_THEME = [
+  // { id: 'confessions', nom: 'Mode confessions', accent: '#fb7185',
+  //   message: 'Lâche ce que tu n’as jamais dit à personne.',
+  //   debut: '2026-12-26T20:00:00+00:00', fin: '2026-12-26T23:00:00+00:00' }
+];
+function soireeActive() {
+  const maintenant = Date.now();
+  for (const s of SOIREES_THEME) {
+    const debut = Date.parse(s.debut);
+    const fin = Date.parse(s.fin);
+    if (Number.isFinite(debut) && Number.isFinite(fin) && maintenant >= debut && maintenant < fin) {
+      return { id: s.id, nom: s.nom || '', accent: /^#[0-9a-fA-F]{6}$/.test(s.accent || '') ? s.accent : null, message: s.message || '', fin };
+    }
+  }
+  return null;
+}
+let soireeSignature = null;
+setInterval(() => {
+  const s = soireeActive();
+  const signature = JSON.stringify(s);
+  if (signature === soireeSignature) return;
+  soireeSignature = signature;
+  io.emit('soiree', s);
+}, 15000);
 
 /** Deux salons sont compatibles si l'un des deux est "all", ou s'ils sont identiques. */
 function salonsCompatibles() {
@@ -1008,14 +1070,6 @@ function salonEffectif(a, b) {
   return a;
 }
 
-/* --- Détection du pays (affiché au partenaire : drapeau + nom, jamais l'adresse IP) --- */
-let geoip = null;
-try {
-  geoip = require('geoip-country'); // base de pays embarquée : aucun appel externe, l'IP n'est pas conservée
-} catch (err) {
-  console.warn('[waxtaan] geoip-country absent : le pays viendra uniquement de cf-ipcountry.');
-}
-
 /** Adresse IP du visiteur (derrière le proxy de Render / Cloudflare). */
 function ipDuClient(socket) {
   const h = socket.handshake.headers;
@@ -1023,41 +1077,33 @@ function ipDuClient(socket) {
   return String(brut).trim().replace(/^::ffff:/, '');
 }
 
-/** Code pays à 2 lettres (ex. "SN"), ou chaîne vide si inconnu. */
-function detecterPays(socket) {
-  const cf = String(socket.handshake.headers['cf-ipcountry'] || '').toUpperCase();
-  if (/^[A-Z]{2}$/.test(cf) && cf !== 'XX' && cf !== 'T1') return cf;
-  if (geoip) {
-    try {
-      const r = geoip.lookup(ipDuClient(socket));
-      if (r && /^[A-Z]{2}$/.test(r.country)) return r.country;
-    } catch (err) { /* IP illisible : pays inconnu */ }
-  }
-  return '';
-}
-
-/** Filtre géographique optionnel (activé par ENABLE_GEO_FILTER=true). */
-function geoAutorise(user, salon) {
-  if (!ENABLE_GEO_FILTER) return true;
-  const pays = user.pays;
-  if (!pays || pays === 'XX' || pays === 'T1') return true; // inconnu : on laisse passer
-  if (salon === 'senegal') return pays === 'SN';
-  if (salon === 'diaspora') return pays !== 'SN';
-  return true;
-}
-
 function retirerDeLaFile(id) {
   file = file.filter((x) => x !== id);
+  queue_ecoute_speaker = queue_ecoute_speaker.filter((x) => x !== id);
+  queue_ecoute_listener = queue_ecoute_listener.filter((x) => x !== id);
 }
 
 /** Casse la relation entre un utilisateur et son partenaire actuel. */
 function quitterPartenaire(user, prevenir) {
+  if (user.salle && user.salle.save) clearTimeout(user.salle.save.minuteur);
+  // On garde 3 minutes le souvenir de cette discussion : chacun pourra proposer de la reprendre.
+  if (user.partner && user.salle && user.salle.theme !== 'ecoute') { // pas de « retrouver cette personne » dans le salon Écoute
+    const fin = Date.now() + RECENT_MS;
+    recents.set(user.id, { avec: user.partner, theme: user.salle.theme, fin, propose: false });
+    recents.set(user.partner, { avec: user.id, theme: user.salle.theme, fin, propose: false });
+    const voisin = users.get(user.partner);
+    if (!user.absent && user.socket) user.socket.emit('reprise_dispo', { ms: RECENT_MS });
+    if (voisin && !voisin.absent) voisin.socket.emit('reprise_dispo', { ms: RECENT_MS });
+    // Une demande de reprise restée en attente pendant qu'ils étaient occupés leur est présentée maintenant.
+    setImmediate(() => { for (const u of [user, voisin]) if (u) livrerDemandeReprise(u); }); // après la mise à jour des états
+  }
   user.messages.clear();
   user.attente.clear();
   user.quiz = null;
   user.score = 0;
   user.salle = null;
   user.suite = '';
+  user.role = '';
   if (!user.partner) return;
   const autre = users.get(user.partner);
   user.partner = null;
@@ -1068,23 +1114,31 @@ function quitterPartenaire(user, prevenir) {
     autre.quiz = null;
     autre.score = 0;
     autre.salle = null;
+    autre.role = '';
     if (prevenir) autre.socket.emit('partner_left');
   }
 }
 
-function associer(a, b) {
+function associer(a, b, reprise) {
   a.dernier = b.id;
   b.dernier = a.id;
   a.partner = b.id;
   b.partner = a.id;
   const salonCommun = salonEffectif(a.salon, b.salon);
   const theme = a.theme === 'libre' ? b.theme : a.theme;
-  const sujet = THEMES[theme][Math.floor(Math.random() * THEMES[theme].length)];
-  const salle = { theme, usedQuestionIndices: new Set() }; // questions déjà posées dans cette discussion
+  const indexSujet = Math.floor(Math.random() * THEMES[theme].length);
+  const sujet = THEMES[theme][indexSujet];
+  // questions du quiz et sujets déjà proposés dans cette discussion (pas de répétition)
+  const salle = {
+    theme, usedQuestionIndices: new Set(), usedSujets: new Set([indexSujet]), dernierSujet: 0,
+    ids: [a.id, b.id], historique: [],
+    save: { etat: 'off', par: null, minuteur: null } // sauvegarde locale : off | demande | on
+  };
   a.salle = salle;
   b.salle = salle;
-  a.socket.emit('matched', { room: salonCommun, theme, icebreaker: sujet, partnerCountry: b.pays });
-  b.socket.emit('matched', { room: salonCommun, theme, icebreaker: sujet, partnerCountry: a.pays });
+  const charge = { room: salonCommun, theme, icebreaker: reprise ? null : sujet, reprise: Boolean(reprise) };
+  a.socket.emit('matched', charge);
+  b.socket.emit('matched', charge);
 }
 
 /** Thème strict : on ne s'associe qu'avec exactement le même choix. */
@@ -1100,6 +1154,7 @@ function peuventMatcher(a, b) {
 
 /** Ne compare que les personnes du même thème (theme === null : tous les thèmes). */
 function traiterFile(theme = null) {
+  if (file.length < 2) return; // rien à associer
   file = file.filter((id) => users.has(id));
   const ids = theme === null ? file.slice() : file.filter((id) => users.get(id).theme === theme);
   const pris = new Set();
@@ -1132,7 +1187,7 @@ function supprimer(user) {
  * 5. Gestion des connexions
  * ---------------------------------------------------------- */
 /** Rattache une socket à la session identifiée par son jeton : reprise de la salle ou nouvelle session. */
-function rattacher(socket, token, pays, empreinte) {
+function rattacher(socket, token, empreinte) {
   let user = users.get(token);
   if (user) {
     const ancien = user.socket;
@@ -1144,10 +1199,11 @@ function rattacher(socket, token, pays, empreinte) {
     if (ancien && ancien.id !== socket.id) ancien.disconnect(true);
   } else {
     user = {
-      id: token, socket, pays, empreinte,
+      id: token, socket, empreinte,
       salon: 'all', theme: 'libre', partner: null, dernier: null, absent: false, absentDepuis: 0, minuteur: null,
       messages: new Map(), attente: new Map(), suite: '',
-      blocages: 0, horodatages: [], dernierFind: 0, fileDepuis: 0, salle: null, quiz: null, score: 0
+      blocages: 0, horodatages: [], dernierFind: 0, fileDepuis: 0, salle: null, quiz: null, score: 0,
+      role: '', suivants: [], dernierWatch: 0
     };
     users.set(token, user);
   }
@@ -1161,13 +1217,18 @@ function synchroniser(user) {
   socket.emit('session', {
     state: partenaireActuel ? 'matched' : 'none',
     theme: user.theme,
+    role: partenaireActuel ? (user.role || '') : '',
     room: partenaireActuel ? salonEffectif(user.salon, partenaireActuel.salon) : user.salon,
-    away: Boolean(partenaireActuel && partenaireActuel.absent)
+    away: Boolean(partenaireActuel && partenaireActuel.absent),
+    reprise: (!partenaireActuel && recents.has(user.id) && recents.get(user.id).fin > Date.now()) ? recents.get(user.id).fin - Date.now() : 0
   });
+  if (!partenaireActuel) livrerDemandeReprise(user);
   if (partenaireActuel && !partenaireActuel.absent) partenaireActuel.socket.emit('partner_back');
   for (const message of user.attente.values()) livrer(user, message);
   envoyerQuiz(user);
+  if (partenaireActuel) envoyerEtatSauvegarde(user);
   socket.emit('online_count', enLigne());
+  socket.emit('soiree', soireeActive());
 }
 
 /** Connexion perdue : la salle reste ouverte GRACE_MS, l'interlocuteur voit « Reconnexion... ». */
@@ -1183,19 +1244,236 @@ function marquerAbsent(user) {
   diffuserCompteur();
 }
 
-io.on('connection', (socket) => {
-  const pays = detecterPays(socket);
-  const empreinte = crypto.createHash('sha256').update(SEL + ipDuClient(socket)).digest('hex');
-  if (estBanni(empreinte)) {
-    socket.emit('banned');
-    socket.disconnect(true);
+/* ------------------------------------------------------------
+ * 4 bis. Signalements, bannissements (2 h), sauvegarde par consentement
+ * ---------------------------------------------------------- */
+const bans = new Map();            // 'e:'+empreinte ou 't:'+jeton -> fin du ban
+const rapports = [];               // signalements, du plus récent au plus ancien
+let compteurRapports = 0;
+const signalesParCible = new Map(); // empreinte signalée -> Map(empreinte du signaleur -> date)
+const MOTIFS = ['harcelement', 'sexuel', 'arnaque', 'mineur', 'autre', 'moquerie', 'drague', 'infos'];
+const LIBELLES_MOTIFS = { harcelement: 'Harcèlement / insultes', sexuel: 'Contenu sexuel', arnaque: 'Arnaque / spam', mineur: 'Possible mineur', autre: 'Autre',
+  moquerie: 'Moquerie / jugement', drague: 'Drague / déplacé', infos: 'Demande d’infos perso' };
+const hashCourt = (empreinte) => String(empreinte).slice(0, 8);
+
+function finBan(user) {
+  const fin = Math.max(bans.get('e:' + user.empreinte) || 0, bans.get('t:' + user.id) || 0);
+  return fin > Date.now() ? fin : 0;
+}
+function signalerBan(user) {
+  const fin = finBan(user);
+  if (fin && user.socket) user.socket.emit('banned', { minutes: Math.max(1, Math.ceil((fin - Date.now()) / 60000)) });
+  return fin;
+}
+/** Ban 2 h par empreinte (IP) et par jeton de session ; coupe les discussions en cours. */
+function bannir(empreinte, jeton) {
+  const fin = Date.now() + BAN_MS;
+  bans.set('e:' + empreinte, fin);
+  if (jeton) bans.set('t:' + jeton, fin);
+  for (const u of users.values()) {
+    if (u.empreinte === empreinte || (jeton && u.id === jeton)) {
+      retirerDeLaFile(u.id);
+      quitterPartenaire(u, true);
+      if (!u.absent) signalerBan(u);
+    }
+  }
+}
+
+/* --- Salon « Écoute & Bienveillance » : tout en mémoire vive, aucun message conservé --- */
+const ecouteRestrictions = new Map(); // 'p:e:'+empreinte / 'p:t:'+jeton (pause) et 'b:e:' / 'b:t:' (rôle d'écoutant bloqué) -> fin
+
+function finRestrictionEcoute(type, user) {
+  const fin = Math.max(ecouteRestrictions.get(type + ':e:' + user.empreinte) || 0, ecouteRestrictions.get(type + ':t:' + user.id) || 0);
+  return fin > Date.now() ? fin : 0;
+}
+function poserRestrictionEcoute(type, user, dureeMs) {
+  const fin = Date.now() + dureeMs;
+  ecouteRestrictions.set(type + ':e:' + user.empreinte, fin);
+  ecouteRestrictions.set(type + ':t:' + user.id, fin);
+}
+const minutesRestantes = (fin) => Math.max(1, Math.ceil((fin - Date.now()) / 60000));
+
+/** Un écoutant qui quitte une discussion : 3 départs en moins de 30 s déclenchent une pause. */
+function compterSuivantEcoute(user) {
+  const maintenant = Date.now();
+  user.suivants = user.suivants.filter((t) => maintenant - t < ECOUTE_SUIVANT_FENETRE_MS);
+  user.suivants.push(maintenant);
+  if (user.suivants.length >= ECOUTE_SUIVANT_MAX) {
+    user.suivants = [];
+    poserRestrictionEcoute('p', user, ECOUTE_PAUSE_MS);
+  }
+}
+
+/** Associe un speaker et un listener : le salon Écoute n'a ni quiz, ni sujets, ni sauvegarde, ni reprise. */
+function associerEcoute(speaker, listener) {
+  speaker.dernier = listener.id;
+  listener.dernier = speaker.id;
+  speaker.partner = listener.id;
+  listener.partner = speaker.id;
+  speaker.role = 'speaker';
+  listener.role = 'listener';
+  const salle = {
+    theme: 'ecoute', usedQuestionIndices: new Set(), usedSujets: new Set(), dernierSujet: 0,
+    ids: [speaker.id, listener.id], historique: [],
+    save: { etat: 'off', par: null, minuteur: null }
+  };
+  speaker.salle = salle;
+  listener.salle = salle;
+  speaker.socket.emit('matched', { room: 'all', theme: 'ecoute', icebreaker: null, reprise: false, role: 'speaker' });
+  listener.socket.emit('matched', { room: 'all', theme: 'ecoute', icebreaker: null, reprise: false, role: 'listener' });
+}
+
+/** Appariement strict speaker <-> listener, dans l'ordre d'arrivée (FIFO) de chaque file. */
+function traiterEcoute() {
+  queue_ecoute_speaker = queue_ecoute_speaker.filter((id) => users.has(id) && !users.get(id).absent);
+  queue_ecoute_listener = queue_ecoute_listener.filter((id) => users.has(id) && !users.get(id).absent);
+  if (!queue_ecoute_speaker.length || !queue_ecoute_listener.length) return;
+  const pris = new Set();
+  for (const idS of queue_ecoute_speaker.slice()) {
+    const s = users.get(idS);
+    const idL = queue_ecoute_listener.find((id) => {
+      if (pris.has(id)) return false;
+      const l = users.get(id);
+      return !finRestrictionEcoute('b', l) && !finRestrictionEcoute('p', l) && peuventMatcher(s, l);
+    });
+    if (!idL) continue;
+    pris.add(idS);
+    pris.add(idL);
+    associerEcoute(s, users.get(idL));
+  }
+  if (pris.size) {
+    queue_ecoute_speaker = queue_ecoute_speaker.filter((id) => !pris.has(id));
+    queue_ecoute_listener = queue_ecoute_listener.filter((id) => !pris.has(id));
+  }
+}
+
+/** Compteurs diffusés aux écrans du salon Écoute : uniquement la taille des deux files, au plus toutes les 4 s. */
+let derniereCleCompteursEcoute = '';
+function compteursEcoute() {
+  return { speakers: queue_ecoute_speaker.length, listeners: queue_ecoute_listener.length };
+}
+setInterval(() => {
+  const ecran = io.sockets.adapter.rooms.get('ecoute_ecran');
+  if (!ecran || !ecran.size) return;
+  const c = compteursEcoute();
+  const cle = c.speakers + ':' + c.listeners;
+  if (cle === derniereCleCompteursEcoute) return;
+  derniereCleCompteursEcoute = cle;
+  io.to('ecoute_ecran').emit('ecoute_compteurs', c);
+}, ECOUTE_COMPTEURS_MS);
+
+/** Présente à une personne libre la demande de reprise qui l'attendait (si le demandeur est toujours libre). */
+function livrerDemandeReprise(u) {
+  const d = reprises.get(u.id);
+  if (!d || d.exp <= Date.now() || u.absent || u.partner) return;
+  const demandeur = users.get(d.de);
+  if (demandeur && !demandeur.absent && !demandeur.partner) u.socket.emit('reprise_demande');
+}
+
+/** Reprise : met en relation deux personnes qui venaient d'échanger, si tout est encore valide. */
+function conclureReprise(a, idB, quitterSiOccupe) {
+  const b = users.get(idB);
+  const ra = recents.get(a.id);
+  const rb = recents.get(idB);
+  const maintenant = Date.now();
+  // Le souvenir de l'un des deux suffit : celui qui était occupé avec un autre a déjà un souvenir plus récent.
+  const r = (ra && ra.avec === idB && ra.fin > maintenant) ? ra : (rb && rb.avec === a.id && rb.fin > maintenant) ? rb : null;
+  const valide = b && !b.absent && !a.absent && (quitterSiOccupe || !a.partner) && !b.partner && r
+    && !finBan(a) && !finBan(b) && !pairBloquee(paire(a.empreinte, b.empreinte));
+  if (!valide) {
+    a.socket.emit('reprise_etat', { etat: 'indispo' });
+    if (b && !b.absent) b.socket.emit('reprise_etat', { etat: 'indispo' });
     return;
   }
+  if (a.partner) quitterPartenaire(a, true); // la personne quitte sa discussion en cours pour retrouver l'autre
+  retirerDeLaFile(a.id);
+  retirerDeLaFile(b.id);
+  a.theme = r.theme;
+  b.theme = r.theme;
+  recents.delete(a.id);
+  recents.delete(b.id);
+  reprises.delete(a.id);
+  reprises.delete(b.id);
+  associer(a, b, true);
+}
+
+/** État de la sauvegarde envoyé à un des deux participants (par : 'moi' ou 'lui'). */
+function envoyerEtatSauvegarde(user) {
+  if (!user.salle || user.absent) return;
+  const s = user.salle.save;
+  user.socket.emit('save_etat', { etat: s.etat, par: s.par === null ? null : (s.par === user.id ? 'moi' : 'lui') });
+}
+function diffuserSauvegarde(salle, extra) {
+  for (const id of salle.ids) {
+    const u = users.get(id);
+    if (u && u.salle === salle && !u.absent) {
+      u.socket.emit('save_etat', Object.assign({ etat: salle.save.etat, par: salle.save.par === null ? null : (salle.save.par === u.id ? 'moi' : 'lui') }, extra || {}));
+    }
+  }
+}
+
+/* --- Page d'administration : /admin?key=... (désactivée sans ADMIN_KEY) --- */
+const hashCle = (v) => crypto.createHash('sha256').update(String(v)).digest();
+const adminEchecs = new Map(); // ip -> { n, jusqua }
+const ipRequete = (req) => String((req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || '');
+function adminAutorise(req, cle) {
+  if (ADMIN_KEY.length < 12) return false;
+  const ip = ipRequete(req);
+  const e = adminEchecs.get(ip);
+  if (e && e.jusqua > Date.now()) return false;
+  const ok = typeof cle === 'string' && crypto.timingSafeEqual(hashCle(cle), hashCle(ADMIN_KEY));
+  if (!ok) {
+    const n = (e && e.jusqua <= Date.now() ? 0 : (e ? e.n : 0)) + 1;
+    adminEchecs.set(ip, { n, jusqua: n >= 8 ? Date.now() + 15 * 60 * 1000 : 0 });
+    if (adminEchecs.size > 500) adminEchecs.clear();
+  } else adminEchecs.delete(ip);
+  return ok;
+}
+function enteteAdmin(res) {
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'");
+}
+function pageAdmin(cle) {
+  const k = echapperHtml(cle);
+  const lignes = rapports.map((r) => {
+    const msgs = r.messages.map((m) => `<div class="m ${m.de === 'signalé' ? 'x' : ''}"><b>${echapperHtml(m.de)}</b> ${echapperHtml(m.texte)}</div>`).join('') || '<i>Aucun message</i>';
+    const actions = r.statut === 'ouvert'
+      ? `<form method="post" action="/admin/ban"><input type="hidden" name="key" value="${k}"><input type="hidden" name="id" value="${r.id}"><button class="b">Bannir 2 h</button></form>
+         <form method="post" action="/admin/classer"><input type="hidden" name="key" value="${k}"><input type="hidden" name="id" value="${r.id}"><button>Classer</button></form>`
+      : '';
+    return `<section><h3>#${r.id} · ${echapperHtml(new Date(r.date).toISOString().replace('T', ' ').slice(0, 19))} UTC · ${echapperHtml(LIBELLES_MOTIFS[r.motif] || r.motif)} · thème ${echapperHtml(r.theme)}</h3>
+      <p>Signaleur <code>${echapperHtml(r.rapporteur)}</code> → signalé <code>${echapperHtml(r.cible)}</code> · statut : <b>${echapperHtml(r.statut)}</b></p>${msgs}<div class="a">${actions}</div></section>`;
+  }).join('') || '<p>Aucun signalement.</p>';
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Waxtaan admin</title>
+<style>body{font:15px system-ui;background:#0b0b0f;color:#e8e8ee;max-width:760px;margin:0 auto;padding:16px}section{background:#15151c;border:1px solid #2a2a35;border-radius:12px;padding:12px 14px;margin:12px 0}h3{font-size:14px;margin:0 0 6px}p{margin:4px 0;color:#aaa}.m{padding:4px 8px;margin:3px 0;border-radius:8px;background:#1d1d26}.m.x{background:#2a1a1f}.a{display:flex;gap:8px;margin-top:10px}button{padding:8px 14px;border-radius:8px;border:1px solid #3a3a48;background:#22222c;color:#eee;cursor:pointer}button.b{background:#7f1d1d;border-color:#b91c1c}code{color:#9cf}</style></head><body>
+<h1>Signalements</h1><p>${rapports.length} signalement(s) en mémoire (purge après 48 h) · ${bans.size} ban(s) actif(s) · contenu confidentiel, ne pas partager.</p>${lignes}</body></html>`;
+}
+app.use('/admin', express.urlencoded({ extended: false, limit: '2kb' }));
+app.get('/admin', (req, res) => {
+  enteteAdmin(res);
+  if (!adminAutorise(req, req.query.key)) return res.status(404).type('text').send('Not found');
+  res.type('html').send(pageAdmin(req.query.key));
+});
+function actionAdmin(req, res, fn) {
+  enteteAdmin(res);
+  const cle = req.body && req.body.key;
+  if (!adminAutorise(req, cle)) return res.status(404).type('text').send('Not found');
+  const r = rapports.find((x) => String(x.id) === String(req.body.id));
+  if (r && r.statut === 'ouvert') fn(r);
+  res.redirect(303, '/admin?key=' + encodeURIComponent(cle));
+}
+app.post('/admin/ban', (req, res) => actionAdmin(req, res, (r) => { bannir(r.cibleEmp, r.cibleToken); r.statut = 'banni 2 h'; }));
+app.post('/admin/classer', (req, res) => actionAdmin(req, res, (r) => { r.statut = 'classé'; }));
+
+io.on('connection', (socket) => {
+  const empreinte = crypto.createHash('sha256').update(SEL + ipDuClient(socket)).digest('hex');
   const recu = socket.handshake.auth && socket.handshake.auth.token;
   const token = typeof recu === 'string' && TOKEN_RE.test(recu) ? recu : crypto.randomUUID();
-  let user = rattacher(socket, token, pays, empreinte);
+  let user = rattacher(socket, token, empreinte);
   synchroniser(user);
   diffuserCompteur();
+  signalerBan(user);
 
   /* --- Reprise explicite de session : envoyée par le client dès qu'il se reconnecte en discussion --- */
   socket.on('resume_session', (donnees, repondre) => {
@@ -1209,7 +1487,7 @@ io.on('connection', (socket) => {
       clearTimeout(user.minuteur);
       retirerDeLaFile(user.id);
       users.delete(user.id);
-      user = rattacher(socket, jeton, pays, empreinte);
+      user = rattacher(socket, jeton, empreinte);
     }
     synchroniser(user);
     diffuserCompteur();
@@ -1217,25 +1495,51 @@ io.on('connection', (socket) => {
   });
 
   /* --- Quiz à deux --- */
-  socket.on('quiz_start', () => {
+  socket.on('quiz_start', async () => {
     const autre = user.partner && users.get(user.partner);
     if (!autre || user.quiz || !user.salle) return;
+    if (user.salle.theme === 'ecoute') return; // pas de quiz dans le salon Écoute
     const salle = user.salle;
-    const banque = QUIZ_PAR_THEME[salle.theme] || QUIZ_PAR_THEME.libre;
-    const disponibles = [];
-    for (let i = 0; i < banque.length; i++) if (!salle.usedQuestionIndices.has(i)) disponibles.push(i);
-    if (!disponibles.length) {
-      user.socket.emit('quiz_epuise');
-      autre.socket.emit('quiz_epuise');
-      return;
+    if (salle.quizChargement) return; // deux clics simultanés : un seul quiz
+    salle.quizChargement = true;
+    try {
+      const banque = await banqueQuiz.charger(salle.theme); // lecture du fichier du domaine, une seule fois
+      // la situation a pu changer pendant la lecture
+      if (user.salle !== salle || user.quiz || !user.partner || users.get(user.partner) !== autre) return;
+      let quiz;
+      if (banque) {
+        const choisie = banqueQuiz.tirer(banque, salle);
+        if (choisie < 0) {
+          user.socket.emit('quiz_epuise');
+          autre.socket.emit('quiz_epuise');
+          return;
+        }
+        salle.usedQuestionIndices.add(choisie);
+        const x = banque.questions[choisie];
+        quiz = { question: x.q, bonne: x.correct, choix: melanger([x.correct, ...x.wrong]), explain: x.explain, niveau: x.diff, reponses: new Map() };
+      } else {
+        // domaine sans fichier : banque historique (3 choix)
+        const ancienne = QUIZ_PAR_THEME[salle.theme] || QUIZ_PAR_THEME.libre;
+        const disponibles = [];
+        for (let i = 0; i < ancienne.length; i++) if (!salle.usedQuestionIndices.has(i)) disponibles.push(i);
+        if (!disponibles.length) {
+          user.socket.emit('quiz_epuise');
+          autre.socket.emit('quiz_epuise');
+          return;
+        }
+        const choisie = disponibles[Math.floor(Math.random() * disponibles.length)];
+        salle.usedQuestionIndices.add(choisie);
+        const [question, bonne, ...fausses] = ancienne[choisie];
+        quiz = { question, bonne, choix: melanger([bonne, ...fausses]), explain: '', niveau: '', reponses: new Map() };
+      }
+      user.quiz = autre.quiz = quiz;
+      envoyerQuiz(user);
+      envoyerQuiz(autre);
+    } catch (e) {
+      console.warn('[quiz] ' + (e && e.message));
+    } finally {
+      salle.quizChargement = false;
     }
-    const choisie = disponibles[Math.floor(Math.random() * disponibles.length)];
-    salle.usedQuestionIndices.add(choisie);
-    const [question, bonne, ...fausses] = banque[choisie];
-    const quiz = { question, bonne, choix: melanger([bonne, ...fausses]), reponses: new Map() };
-    user.quiz = autre.quiz = quiz;
-    envoyerQuiz(user);
-    envoyerQuiz(autre);
   });
   socket.on('quiz_answer', (choix) => {
     const autre = user.partner && users.get(user.partner);
@@ -1243,21 +1547,85 @@ io.on('connection', (socket) => {
     if (!autre || !quiz || !quiz.choix.includes(choix) || quiz.reponses.has(user.id)) return;
     quiz.reponses.set(user.id, choix);
     if (quiz.reponses.size < 2) return;
-    for (const u of [user, autre]) if (quiz.reponses.get(u.id) === quiz.bonne) u.score = (u.score || 0) + 1;
+    for (const u of [user, autre]) {
+      const juste = quiz.reponses.get(u.id) === quiz.bonne;
+      if (juste) u.score = (u.score || 0) + 1;
+      if (user.salle) banqueQuiz.noterReponse(user.salle, u.id, juste);
+    }
     for (const [u, v] of [[user, autre], [autre, user]]) {
       u.quiz = null;
       u.socket.emit('quiz_result', {
         bonne: quiz.bonne, toi: quiz.reponses.get(u.id), lui: quiz.reponses.get(v.id),
-        score: u.score || 0, scoreLui: v.score || 0
+        score: u.score || 0, scoreLui: v.score || 0, explain: quiz.explain || ''
       });
     }
   });
 
   /* --- Recherche d'un partenaire --- */
+  /* --- Autre sujet : un nouveau sujet d'ouverture pour les deux, sans répétition --- */
+  socket.on('new_topic', () => {
+    const autre = user.partner && users.get(user.partner);
+    const salle = user.salle;
+    if (!autre || !salle || salle.theme === 'ecoute') return;
+    const maintenant = Date.now();
+    if (maintenant - (salle.dernierSujet || 0) < 3000) return; // anti-spam du bouton
+    const liste = THEMES[salle.theme] || THEMES.libre;
+    if (!salle.usedSujets) salle.usedSujets = new Set();
+    let disponibles = [];
+    for (let i = 0; i < liste.length; i++) if (!salle.usedSujets.has(i)) disponibles.push(i);
+    if (!disponibles.length) { // tous les sujets sont passés : on recommence la liste
+      salle.usedSujets.clear();
+      for (let i = 0; i < liste.length; i++) disponibles.push(i);
+    }
+    const choisi = disponibles[Math.floor(Math.random() * disponibles.length)];
+    salle.usedSujets.add(choisi);
+    salle.dernierSujet = maintenant;
+    user.socket.emit('topic', { icebreaker: liste[choisi] });
+    autre.socket.emit('topic', { icebreaker: liste[choisi] });
+  });
+
+  /* --- Salon « Écoute & Bienveillance » --- */
+  socket.on('ecoute_watch', () => {
+    const maintenant = Date.now();
+    if (maintenant - user.dernierWatch < 1000) return;
+    user.dernierWatch = maintenant;
+    socket.join('ecoute_ecran');
+    socket.emit('ecoute_compteurs', compteursEcoute()); // état actuel, une seule fois à l'arrivée ; ensuite, diffusion limitée
+  });
+  socket.on('ecoute_unwatch', () => { socket.leave('ecoute_ecran'); });
+
+  socket.on('find_ecoute', (donnees) => {
+    const maintenant = Date.now();
+    if (maintenant - user.dernierFind < FIND_MATCH_MIN_MS) return;
+    user.dernierFind = maintenant;
+    if (signalerBan(user)) return;
+    const role = donnees && (donnees.role === 'speaker' || donnees.role === 'listener') ? donnees.role : null;
+    if (!role) return;
+    // Un écoutant qui passe au suivant en pleine discussion : compté pour le cooldown anti-chasse.
+    if (user.partner && user.salle && user.salle.theme === 'ecoute' && user.role === 'listener') compterSuivantEcoute(user);
+    quitterPartenaire(user, true);
+    retirerDeLaFile(user.id);
+    if (role === 'listener') {
+      if (!donnees || donnees.charte !== true) return socket.emit('ecoute_charte_requise');
+      const bloque = finRestrictionEcoute('b', user);
+      if (bloque) return socket.emit('ecoute_bloque', { minutes: minutesRestantes(bloque) });
+      const pause = finRestrictionEcoute('p', user);
+      if (pause) return socket.emit('ecoute_pause', { minutes: minutesRestantes(pause) });
+    }
+    user.salon = 'all';
+    user.theme = 'ecoute';
+    user.role = role;
+    user.fileDepuis = maintenant;
+    (role === 'speaker' ? queue_ecoute_speaker : queue_ecoute_listener).push(user.id);
+    socket.emit('searching', { ecoute: true, role });
+    traiterEcoute();
+  });
+
   socket.on('find_match', (donnees) => {
     const maintenant = Date.now();
     if (maintenant - user.dernierFind < FIND_MATCH_MIN_MS) return;
     user.dernierFind = maintenant;
+    if (signalerBan(user)) return; // banni : pas de nouvelle discussion
 
     const salon = 'all'; // zone supprimée : tout le monde est dans le même salon
 
@@ -1265,23 +1633,9 @@ io.on('connection', (socket) => {
     quitterPartenaire(user, true);
     retirerDeLaFile(user.id);
 
-    if (!geoAutorise(user, salon)) {
-      socket.emit('geo_denied', {
-        message: salon === 'senegal'
-          ? 'Le salon Sénégal est réservé aux connexions depuis le Sénégal.'
-          : 'Le salon Diaspora est réservé aux connexions depuis l\'étranger.'
-      });
-      return;
-    }
-
-    if (estBanni(user.empreinte)) {
-      socket.emit('banned');
-      supprimer(user);
-      socket.disconnect(true);
-      return;
-    }
     user.salon = salon;
     user.theme = normaliserTheme(donnees && donnees.theme);
+    user.role = '';
     user.fileDepuis = maintenant;
     file.push(user.id);
     socket.emit('searching');
@@ -1291,7 +1645,13 @@ io.on('connection', (socket) => {
   /* --- Annulation / retour à l'accueil --- */
   socket.on('leave_chat', () => {
     retirerDeLaFile(user.id);
+    const etaitEcoutant = user.partner && user.salle && user.salle.theme === 'ecoute' && user.role === 'listener';
+    if (etaitEcoutant) compterSuivantEcoute(user);
     quitterPartenaire(user, true);
+    if (etaitEcoutant) {
+      const pause = finRestrictionEcoute('p', user);
+      if (pause) socket.emit('ecoute_pause', { minutes: minutesRestantes(pause) });
+    }
   });
   socket.on('cancel_search', () => {
     retirerDeLaFile(user.id);
@@ -1322,6 +1682,10 @@ io.on('connection', (socket) => {
     const cite = user.messages.get(idCite);
     const id = crypto.randomUUID();
     const extrait = propre.slice(0, 120);
+    if (user.salle && user.salle.theme !== 'ecoute') { // salon Écoute : aucun message n'est gardé, même pour un signalement
+      user.salle.historique.push({ de: user.id, texte: propre, t: maintenant });
+      if (user.salle.historique.length > HIST_MAX * 2) user.salle.historique.shift();
+    }
     user.messages.set(id, { text: extrait, sender: 'me' });
     partenaire.messages.set(id, { text: extrait, sender: 'them' });
     for (const liste of [user.messages, partenaire.messages]) {
@@ -1341,20 +1705,115 @@ io.on('connection', (socket) => {
     if (partenaire) partenaire.socket.emit('typing', Boolean(estEnTrainDEcrire));
   });
 
-  /* --- Signalement : coupe, bloque la paire, bannit après 3 signaleurs --- */
-  socket.on('report', () => {
+  /* --- Signalement : joint les derniers messages (reconstruits côté serveur), coupe la discussion, bloque la paire 24 h --- */
+  socket.on('report', (donnees) => {
     const partenaire = user.partner && users.get(user.partner);
     if (!partenaire) return;
+    if (Date.now() - (user.dernierReport || 0) < 1500) return; // anti-double-clic
+    user.dernierReport = Date.now();
+    const salle = user.salle;
+    const ecoute = Boolean(salle && salle.theme === 'ecoute');
+    const motif = donnees && typeof donnees.motif === 'string' && MOTIFS.includes(donnees.motif) ? donnees.motif : 'autre';
     const cible = partenaire.empreinte;
+    rapports.unshift({
+      id: ++compteurRapports, date: Date.now(), motif, theme: salle ? salle.theme : 'libre',
+      rapporteur: hashCourt(user.empreinte), cible: hashCourt(cible),
+      cibleEmp: cible, cibleToken: partenaire.id, statut: 'ouvert',
+      messages: salle && !ecoute ? salle.historique.slice(-HIST_MAX).map((m) => ({ de: m.de === user.id ? 'signaleur' : 'signalé', texte: m.texte, t: m.t })) : []
+    });
+    if (rapports.length > RAPPORTS_MAX) rapports.length = RAPPORTS_MAX;
     blockedPairs.set(paire(user.empreinte, cible), Date.now() + BLOCAGE_MS);
-    let fiche = signaleurs.get(cible);
-    if (!fiche) { fiche = { par: new Set(), depuis: Date.now() }; signaleurs.set(cible, fiche); }
-    fiche.par.add(user.empreinte);
+
+    // Ban automatique : AUTO_BAN_SEUIL personnes différentes (adresses différentes) en 24 h
+    if (cible !== user.empreinte) {
+      let signaleurs = signalesParCible.get(cible);
+      if (!signaleurs) { signaleurs = new Map(); signalesParCible.set(cible, signaleurs); }
+      signaleurs.set(user.empreinte, Date.now());
+      for (const [emp, t] of signaleurs) if (Date.now() - t > BLOCAGE_MS) signaleurs.delete(emp);
+      if (signaleurs.size >= AUTO_BAN_SEUIL) {
+        rapports[0].statut = 'banni 2 h (auto)';
+        signalesParCible.delete(cible);
+        bannir(cible, partenaire.id);
+      }
+    }
+    // Salon Écoute : un signalement contre l'écoutant bloque son rôle d'écoutant quelques minutes (en mémoire, sans messages).
+    const ecoutantSignale = ecoute && partenaire.role === 'listener' ? partenaire : null;
+    if (ecoutantSignale) poserRestrictionEcoute('b', ecoutantSignale, ECOUTE_BLOCAGE_MS);
     quitterPartenaire(user, true);
+    if (ecoutantSignale && !ecoutantSignale.absent) ecoutantSignale.socket.emit('ecoute_bloque', { minutes: minutesRestantes(finRestrictionEcoute('b', ecoutantSignale)) });
+    recents.delete(user.id); recents.delete(partenaire.id);
+    reprises.delete(user.id); reprises.delete(partenaire.id);
     socket.emit('report_ack');
   });
 
-  /* --- Déconnexion : 60 secondes pour revenir --- */
+  /* --- Reprise de la dernière discussion : il faut l'accord des deux --- */
+  socket.on('reprise_propose', () => {
+    const r = recents.get(user.id);
+    if (!r || r.fin <= Date.now() || r.propose || user.partner) return socket.emit('reprise_etat', { etat: 'indispo' });
+    const cible = users.get(r.avec);
+    const rc = recents.get(r.avec);
+    if (!rc || rc.avec !== user.id || rc.fin <= Date.now() || finBan(user)
+        || (cible && (finBan(cible) || pairBloquee(paire(user.empreinte, cible.empreinte))))) {
+      return socket.emit('reprise_etat', { etat: 'indispo' });
+    }
+    r.propose = true;
+    const reciproque = reprises.get(user.id);
+    if (reciproque && reciproque.de === r.avec && reciproque.exp > Date.now()) return conclureReprise(user, r.avec); // les deux l'ont demandé
+    reprises.set(r.avec, { de: user.id, exp: r.fin });
+    const occupe = Boolean(cible && cible.partner);
+    socket.emit('reprise_etat', { etat: 'envoyee', occupe });
+    if (cible && !cible.absent) cible.socket.emit('reprise_demande', { occupe });
+  });
+  socket.on('reprise_reponse', (donnees) => {
+    const p = reprises.get(user.id);
+    if (!p || p.exp <= Date.now()) return;
+    reprises.delete(user.id);
+    if (donnees && donnees.accepte === true) return conclureReprise(user, p.de, true);
+    recents.delete(user.id);
+    recents.delete(p.de);
+    const demandeur = users.get(p.de);
+    if (demandeur && !demandeur.absent) demandeur.socket.emit('reprise_etat', { etat: 'refusee' });
+  });
+
+  /* --- Sauvegarde locale : mode éphémère par défaut, il faut l'accord des deux --- */
+  socket.on('save_propose', () => {
+    const salle = user.salle;
+    if (!salle || !user.partner || !users.get(user.partner)) return;
+    if (salle.theme === 'ecoute') return; // aucune sauvegarde de discussion dans le salon Écoute
+    if (salle.save.etat !== 'off') return;
+    salle.save.etat = 'demande';
+    salle.save.par = user.id;
+    clearTimeout(salle.save.minuteur);
+    salle.save.minuteur = setTimeout(() => {
+      if (salle.save.etat === 'demande') { salle.save.etat = 'off'; salle.save.par = null; diffuserSauvegarde(salle, { expire: true }); }
+    }, SAVE_DEMANDE_MS);
+    diffuserSauvegarde(salle);
+  });
+  socket.on('save_reponse', (donnees) => {
+    const salle = user.salle;
+    if (!salle || salle.save.etat !== 'demande' || salle.save.par === user.id) return;
+    clearTimeout(salle.save.minuteur);
+    if (donnees && donnees.accepte === true) {
+      salle.save.etat = 'on';
+      salle.save.par = null;
+      diffuserSauvegarde(salle);
+    } else {
+      salle.save.etat = 'off';
+      salle.save.par = null;
+      diffuserSauvegarde(salle, { refuse: true });
+    }
+  });
+  socket.on('save_stop', () => {
+    const salle = user.salle;
+    if (!salle || salle.save.etat === 'off') return;
+    if (salle.save.etat === 'demande' && salle.save.par !== user.id) return; // seul le demandeur annule sa demande
+    clearTimeout(salle.save.minuteur);
+    salle.save.etat = 'off';
+    salle.save.par = null;
+    diffuserSauvegarde(salle, { arrete: true });
+  });
+
+  /* --- Déconnexion : 5 minutes pour revenir --- */
   socket.on('disconnect', () => {
     if (user.socket !== socket || users.get(user.id) !== user) return;
     marquerAbsent(user);
@@ -1365,11 +1824,12 @@ io.on('connection', (socket) => {
  * 6. Tâche périodique : retente le matchmaking par sécurité.
  * ---------------------------------------------------------- */
 setInterval(traiterFile, 2000);
+setInterval(traiterEcoute, 2000);
 
 /* ------------------------------------------------------------
  * 6 bis. Nettoyage mémoire toutes les 60 secondes (anti-fuite à 1 000+ connectés)
  * Purge : cadence d'envoi (horodatages), dernier partenaire, références orphelines,
- * signalements et blocages expirés, bannissements expirés, sessions expirées.
+ * blocages de paires expirés, sessions expirées.
  * ---------------------------------------------------------- */
 let passesNettoyage = 0;
 function nettoyerMemoire() {
@@ -1400,13 +1860,26 @@ function nettoyerMemoire() {
       }
     }
 
-    // 3. Blocages de paires, signalements et bannissements expirés
+    // 3. Blocages de paires expirés
     for (const [cle, fin] of blockedPairs) if (fin <= maintenant) blockedPairs.delete(cle);
-    for (const [cle, fiche] of signaleurs) if (maintenant - fiche.depuis > BLOCAGE_MS) signaleurs.delete(cle);
-    for (const [cle, fin] of bannis) if (fin <= maintenant) bannis.delete(cle);
+
+    for (const [cle, r] of recents) if (r.fin <= maintenant) recents.delete(cle);
+    for (const [cle, r] of reprises) if (r.exp <= maintenant) reprises.delete(cle);
+
+    // 3 bis. Bans expirés, signalements de plus de 48 h, compteurs de signalements anciens
+    for (const [cle, fin] of bans) if (fin <= maintenant) bans.delete(cle);
+    while (rapports.length && maintenant - rapports[rapports.length - 1].date > RAPPORT_TTL_MS) rapports.pop();
+    for (const [cible, m] of signalesParCible) {
+      for (const [emp, t] of m) if (maintenant - t > BLOCAGE_MS) m.delete(emp);
+      if (!m.size) signalesParCible.delete(cible);
+    }
 
     // 4. File d'attente et journal des origines refusées
     file = file.filter((id) => users.has(id));
+    queue_ecoute_speaker = queue_ecoute_speaker.filter((id) => users.has(id));
+    queue_ecoute_listener = queue_ecoute_listener.filter((id) => users.has(id));
+    for (const [cle, fin] of ecouteRestrictions) if (fin <= maintenant) ecouteRestrictions.delete(cle);
+    for (const u of users.values()) if (u.suivants.length) u.suivants = u.suivants.filter((t) => maintenant - t < ECOUTE_SUIVANT_FENETRE_MS);
     if (originesRefuseesVues.size > 200) originesRefuseesVues.clear();
 
     // 5. Suivi mémoire dans les journaux Render (toutes les 5 minutes, ou dès que le tas dépasse 350 Mo)
@@ -1426,6 +1899,5 @@ setInterval(nettoyerMemoire, 60 * 1000);
  * ---------------------------------------------------------- */
 server.listen(PORT, () => {
   console.log(`Waxtaan est lancé sur http://localhost:${PORT}`);
-  console.log(`Filtre géographique : ${ENABLE_GEO_FILTER ? 'ACTIVÉ' : 'désactivé'}`);
   console.log(`Origines autorisées : ${ORIGINES_AUTORISEES.length ? ORIGINES_AUTORISEES.join(', ') : '(aucune, localhost uniquement)'}`);
 });
