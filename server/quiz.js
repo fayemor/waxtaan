@@ -14,7 +14,7 @@ const path = require('path');
 
 const DOSSIER = path.join(__dirname, 'data', 'quiz');
 const DOMAINES = [
-  'libre', 'anime', 'debats', 'culture', 'religion', 'travail', 'etudes', 'sport',
+  'libre', 'conseils', 'anime', 'debats', 'culture', 'religion', 'travail', 'etudes', 'sport',
   'gaming', 'musique', 'tech', 'sante', 'business', 'elevage', 'agriculture', 'etranger'
 ];
 const NIVEAUX = ['easy', 'medium', 'hard'];

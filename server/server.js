@@ -4,11 +4,12 @@
  * - Ce serveur est hébergé sur Render. La page (HTML) est
  *   hébergée à part sur Vercel et s'y connecte via Socket.io.
  * - Tout vit en mémoire vive (RAM) : aucune base de données,
- *   aucun historique, aucun journal de messages.
+ *   aucun journal de messages. Seuls les 50 derniers messages d'une
+ *   room ouverte restent en RAM (reprise après coupure), effacés à sa fermeture.
  * - Matchmaking par salon : "all" | "senegal" | "diaspora".
  * - Anti-flood, échappement HTML, limite de taille.
  * - WebSocket pur (pas de polling) : consommation mémoire divisée par ~3.
- * - Discussion conservée 5 min après une coupure (écran verrouillé, 4G).
+ * - Place et fil gardés après une coupure : 5 min en 1-à-1, 60 s en Causerie (écran verrouillé, 4G, actualisation).
  *
  * COMMANDE DE DÉMARRAGE RENDER (Settings > Start Command) :
  *     node --max-old-space-size=420 server.js
@@ -46,7 +47,8 @@ chargerEnv();
 
 process.on('uncaughtException', (err) => console.error('[waxtaan] Exception non gérée :', err));
 process.on('unhandledRejection', (err) => console.error('[waxtaan] Promesse rejetée :', err));
-const GRACE_MS = 300000;                // la salle reste ouverte 5 min après une coupure (app en arrière-plan, WhatsApp, 4G)
+const GRACE_MS = 5 * 60 * 1000;         // 1-à-1 : la discussion est gardée 5 min après une coupure (WhatsApp, écran verrouillé, 4G)
+const GRACE_GROUPE_MS = 60 * 1000;      // Causerie : la place et le pseudo sont gardés 60 s (5 places seulement)
 const TOKEN_RE = /^[a-zA-Z0-9-]{20,64}$/;
 
 /* ------------------------------------------------------------
@@ -76,8 +78,8 @@ const ORIGINES_AUTORISEES = String(process.env.CLIENT_ORIGIN || '')
   .filter(Boolean);
 
 // Interrupteurs de modération : false = aucun blocage, true = filtre actif.
-const MODERATION_MOTS = false;      // mots interdits, questions de genre, drague (listes A et B)
-const MODERATION_CONTACTS = false;  // numéros de téléphone, liens, réseaux sociaux
+const MODERATION_MOTS = true;       // expressions ciblées : masquées côté destinataire, sans aucune sanction
+const MODERATION_CONTACTS = true;   // numéros de téléphone, liens, réseaux sociaux
 const MAX_MESSAGE = 500;            // caractères par message
 const FLOOD_MAX = 5;                // messages max…
 const FLOOD_FENETRE_MS = 3000;      // …par fenêtre de 3 secondes
@@ -85,9 +87,19 @@ const FIND_MATCH_MIN_MS = 400;      // anti-spam du bouton "Suivant"
 const BLOCAGE_MS = 24 * 60 * 60 * 1000; // un signalement bloque la paire 24 h (puis purge mémoire)
 const BAN_MS = 2 * 60 * 60 * 1000;   // bannissement : 2 heures
 const HIST_MAX = 30;                // derniers messages joints à un signalement
+const REPRISE_MAX = 50;             // derniers messages gardés en RAM par room pour restaurer le fil
 const RAPPORTS_MAX = 200;           // signalements gardés en mémoire
 const RAPPORT_TTL_MS = 48 * 60 * 60 * 1000;
-const AUTO_BAN_SEUIL = 3;           // 3 personnes différentes qui signalent la même personne en 24 h : ban automatique
+const RAFALE_MS = 90 * 1000;        // garde-fou : au-delà de RAFALE_MAX signalements en 90 s par la même personne…
+const RAFALE_MAX = 3;
+const QUARANTAINE_MS = 30 * 60 * 1000; // …les suivants attendent une confirmation dans /admin pendant 30 min
+const SERIE_MAX = 3;                // 3 personnes différentes signalées d'affilée : priorité + bouton « Changer de salon »
+const BAN_IP = process.env.BAN_IP !== '0'; // ban aussi le hash salé de l'adresse IP (souvent partagée sur mobile) ; BAN_IP=0 pour couper
+const GROUPE_MAX = 5;               // Causerie : membres par room
+const GROUPE_LARGE_MS = 20 * 1000;  // toujours seul après 20 s : une room d'un autre thème convient aussi
+const GROUPE_SEUL_MS = 12 * 1000;   // seul depuis 12 s : déplacé vers une room active qui a de la place
+const GROUPE_FLOOD_MS = 5 * 1000;   // Causerie : FLOOD_MAX messages max par fenêtre de 5 s
+const TEMOINS_REQUIS = 2;           // Causerie : signalements indépendants (appareils et adresses différents) pour exclure
 const RECENT_MS = 3 * 60 * 1000;    // fenêtre pour retrouver la dernière personne (coupure, départ, sortie par erreur)
 const SAVE_DEMANDE_MS = 60 * 1000;  // une demande de sauvegarde expire après 60 s
 const ECOUTE_COMPTEURS_MS = 4000;   // salon Écoute : les compteurs des files sont diffusés au plus toutes les 4 s
@@ -95,10 +107,22 @@ const ECOUTE_SUIVANT_MAX = 3;       // salon Écoute : 3 « Suivant » d'un éco
 const ECOUTE_SUIVANT_FENETRE_MS = 30 * 1000; // …en moins de 30 s : pause
 const ECOUTE_PAUSE_MS = 5 * 60 * 1000;       // durée de la pause anti-chasse
 const ECOUTE_BLOCAGE_MS = 30 * 60 * 1000;    // rôle d'écoutant bloqué après un signalement
+const SUGG_MIN = 10;                // boîte à suggestions : longueur minimale…
+const SUGG_MAX = 600;               // …et maximale du texte
+const SUGG_DELAI_MS = 30 * 1000;    // une suggestion toutes les 30 s par connexion
+const SUGG_PAR_JOUR = 3;            // 3 suggestions par jour et par appareil (empreinte)
+const SUGG_MEMOIRE_MAX = 300;       // suggestions gardées en mémoire vive
+const SUGG_TTL_MS = 30 * 24 * 60 * 60 * 1000; // gardées au plus 30 jours (ou jusqu'au redémarrage du serveur)
+// Réception par e-mail (API HTTPS de Resend : le SMTP est bloqué sur l'offre gratuite de Render). Actif seulement si RESEND_API_KEY est défini.
+const RESEND_API_KEY = String(process.env.RESEND_API_KEY || '').trim();
+const SUGGESTION_EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(process.env.SUGGESTION_EMAIL || '') ? process.env.SUGGESTION_EMAIL : 'muridologue@gmail.com';
+const EMAIL_API_URL = process.env.EMAIL_API_URL || 'https://api.resend.com/emails'; // surchargeable pour les tests
+const SUGGESTION_WEBHOOK_URL = /^https:\/\//.test(process.env.SUGGESTION_WEBHOOK_URL || '') ? process.env.SUGGESTION_WEBHOOK_URL : ''; // facultatif : reçois chaque suggestion sur Discord / Slack
 const ADMIN_KEY = process.env.ADMIN_KEY || ''; // page /admin désactivée si absente ou trop courte (< 12 caractères)
 const SEL = process.env.SALT_SECRET || crypto.randomBytes(32).toString('hex');
 
 const THEMES = {
+  conseils: ['Sur quoi aimerais-tu un avis en ce moment ?', 'Quel est le meilleur conseil qu’on t’ait donné ?', 'Une décision te fait hésiter ? Raconte.', 'Qu’aurais-tu aimé savoir à 20 ans ?', 'Comment gères-tu un désaccord en famille ?', 'Quel conseil donnerais-tu à quelqu’un qui doute de lui ?', 'Qu’est-ce qui t’aide quand la semaine est lourde ?', 'Quel projet hésites-tu à lancer ?'],
   anime: ['Quel anime conseillerais-tu à un débutant ?', 'Quel personnage de manga te ressemble le plus ?', 'Quel arc t’a le plus marqué, sans divulgâcher la fin ?', 'Quel anime t’a fait pleurer ?', 'Opening ou ending : lequel écoutes-tu en boucle ?', 'Quel personnage aurais-tu voulu être ?', 'Sous-titré ou doublé : quel est ton camp ?', 'Quel anime mérite plus de succès ?'],
   libre: ['Quel est ton meilleur souvenir de cette année ?', 'Ataya : plutôt le premier ou le troisième verre ?', 'Quel coin du Sénégal recommandes-tu ?', 'Quel plat te rappelle ton enfance ?', 'Quelle est la dernière chose qui t’a fait rire aux éclats ?', 'Quelle habitude sénégalaise ne changerais-tu jamais ?', 'Quel conseil aimerais-tu avoir reçu plus tôt ?', 'Si tu pouvais dîner avec quelqu’un, qui serait-ce ?'],
   debats: ['Faut-il quitter son pays pour réussir ?', 'Les réseaux sociaux rapprochent-ils vraiment ?', 'Quelle mesure changerait le plus le quotidien ?', 'Réussir, est-ce gagner de l’argent ou être libre ?', 'Le téléphone nous isole-t-il ou nous connecte-t-il ?', 'Faut-il plus de place pour les jeunes en politique ?', 'Quelle tradition faut-il absolument garder ?', 'Le mariage est-il encore une priorité pour ta génération ?'],
@@ -122,46 +146,6 @@ const THEMES = {
  * ------------------------------------------------------------ */
 const SUBSTITUTIONS = { '@': 'a', '4': 'a', '3': 'e', '0': 'o', '1': 'i', '$': 's', '5': 's' };
 
-/* Liste A : mots bloqués seuls (mot entier, après normalisation). */
-const LISTE_A = [
-  'khour', 'khourr', 'xour', 'xourr', 'hour', 'hourr', 'kour', 'abo', 'abbo',
-  'katante', 'kattante', 'katou', 'katma', 'katla', 'thiaga', 'thiega', 'caga', 'tiaga',
-  'gordjiguene', 'goordjiguene', 'gordjiguen', 'goordjiguen', 'gdj', 'pd', 'pede', 'tapette', 'fiotte',
-  'plancul', 'planq', 'nude', 'nudes', 'porno', 'sodomie', 'fellation', 'branlette', 'masturbation',
-  'fdp', 'ntm', 'salope', 'connard', 'connasse'
-];
-
-/* Liste B : expressions et tournures (goor, djigeen, oustaz... ne sont jamais bloqués seuls). */
-const LISTE_B = [
-  'goor nga wala djigeen', 'goor wala djigeen', 'goor wala jigeen', 'jigeen wala goor', 'djigeen wala goor',
-  'gor wala jigen', 'goor nga wala jigeen', 'khana goor nga', 'khana djigeen nga', 'khana jigeen nga',
-  'goor nga walla', 'jigeen nga walla',
-  'h ou f', 'f ou h', 'khana h nga', 'khana f nga', 'h nga wala f', 'f nga wala h', 'tes h ou f',
-  'tu es h ou f', 'homme ou femme', 'femme ou homme',
-  'abo wala yaay fall', 'abo wala yay fall', 'yaay fall wala abo', 'yay fall wala abo',
-  'ya oustaz wala ya seyda', 'ya ouztaz wala ya seyda', 'oustaz wala seyda', 'ouztaz wala seyda',
-  'seyda wala oustaz', 'seyda wala ouztaz', 'oustaz wala sokhna', 'sokhna wala oustaz',
-  'mec ou meuf', 'meuf ou mec', 'gars ou fille', 'fille ou gars', 'fille ou garcon', 'garcon ou fille',
-  'xx ou xy', 'xy ou xx', 'm ou f', 'f ou m',
-  'goor ak goor', 'gor ak gor', 'djigeen ak djigeen', 'jigeen ak jigeen',
-  'actif ou passif', 'act ou pass', 'a ou p', 'entre mec', 'entre mecs', 'entre hommes',
-  'plan discret', 'rencontre discrete', 'rencontre discret', 'plan cul', 'plan q', 'plan sexe',
-  'appel video', 'video call',
-  'domou haram', 'domou kharam', 'domou xaram', 'sa ndeye', 'sa ndey', 'sa baye', 'sa mame', 'sa yaye',
-  'kat sa', 'kat la', 'sa data', 'sama data', 'sa koy', 'sama koy', 'mathie koy', 'macc koy',
-  'namp wene', 'sa tate', 'sama tate', 'sa leuf'
-];
-
-/* Emojis détournés : sexuels, et questions de genre faites avec des emojis. */
-const EMOJIS_BLOQUES = /[\u{1F346}\u{1F351}\u{1F4A6}\u{1F51E}\u{1F445}\u{1FAE6}]/u;
-const EMOJI_H = '[\\u{1F466}\\u{1F468}\\u{1F9D4}\\u{1F6B9}\\u2642][\\u{1F3FB}-\\u{1F3FF}\\uFE0F]*';
-const EMOJI_F = '[\\u{1F467}\\u{1F469}\\u{1F6BA}\\u2640][\\u{1F3FB}-\\u{1F3FF}\\uFE0F]*';
-const LIEN_EMOJI = '[\\s\\u200D]*(?:ou|wala|walla|vs|/|\\?|,|\\||-)[\\s\\u200D]*';
-const EMOJIS_GENRE = new RegExp(
-  `${EMOJI_H}${LIEN_EMOJI}${EMOJI_F}|${EMOJI_F}${LIEN_EMOJI}${EMOJI_H}|${EMOJI_H}\\s*${EMOJI_F}\\s*\\?|${EMOJI_F}\\s*${EMOJI_H}\\s*\\?`, 'u'
-);
-const EMOJIS_ASSEMBLES = /\p{Extended_Pictographic}[\uFE0F\u{1F3FB}-\u{1F3FF}]*(?:\u200D\p{Extended_Pictographic}[\uFE0F\u{1F3FB}-\u{1F3FF}]*)+/gu; // familles et couples : autorisés
-
 function normaliserModeration(texte) {
   return String(texte)
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -173,28 +157,22 @@ function normaliserModeration(texte) {
     .trim();
 }
 
-/* Variantes d'orthographe ramenées à une forme unique, sur le texte et sur les listes. */
-function canon(texte) {
-  return texte
-    .replace(/\bd?jig(?:u?e|i)?n(?:e)?\b/g, 'jigen')
-    .replace(/\b(?:oustaz|ouztaz|ustaz|uztaz)\b/g, 'ustaz')
-    .replace(/\b(?:seyda|sayda|sokhna|soxna)\b/g, 'seyda')
-    .replace(/\bwal+a?\b/g, 'wala');
-}
-
-function motif(entree) {
-  return new RegExp('\\b' + canon(normaliserModeration(entree)).split(' ').join('\\s*') + '\\b');
-}
-const FILTRES_A = LISTE_A.map(motif);
-const FILTRES_B = LISTE_B.map(motif);
-
+/* --- Seules expressions ciblées : non transmises au destinataire, sans alerte, sans compteur ni sanction.
+ *
+ * Le texte passe d'abord par normaliserModeration : minuscules, sans accents, ponctuation retirée,
+ * lettres espacées recollées, répétitions réduites (« Khooouur !! » -> « khour », « homme » -> « home »). --- */
+const EXPRESSIONS_MASQUEES = [
+  /\b(h (ou|wala) f|f (ou|wala) h)\b/,                        // « H ou F »
+  /^(h ?f|f ?h)$/,                                             // « h/f », « HF ? » envoyé seul
+  /^((tu es|t es|es tu) )?((un|une) )?(home ou (une )?feme|feme ou (un )?home)$/, // la question seule
+  /\blo ?yor\b/,                                              // « lo yor »
+  /\bplan ?(de )?(q|cul)\b/,                                   // « plan de Q »
+  /\b(kh|x)our\b/,                                            // « khour »
+  /\b(mec ou meuf|meuf ou mec)\b/
+];
 function contenuInterdit(texte) {
-  const brut = String(texte);
-  if (EMOJIS_BLOQUES.test(brut)) return true;
-  if (EMOJIS_GENRE.test(brut.replace(EMOJIS_ASSEMBLES, ' '))) return true;
-  // avec et sans apostrophes : "t'es h ou f" et "tes h ou f"
-  const versions = [brut, brut.replace(/['’]/g, '')].map((t) => canon(normaliserModeration(t)));
-  return versions.some((v) => FILTRES_A.some((f) => f.test(v)) || FILTRES_B.some((f) => f.test(v)));
+  const simple = normaliserModeration(texte);
+  return EXPRESSIONS_MASQUEES.some((r) => r.test(simple));
 }
 
 /* --- Numéros de téléphone, liens et réseaux sociaux --- */
@@ -1009,7 +987,7 @@ function livrer(dest, message) {
 /** Normalise un thème reçu : sans accents, sans espaces autour, en minuscules ; accepte aussi les libellés. */
 const sansAccentsTheme = (t) => String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
 const LIBELLES_THEMES = {
-  libre: 'Discussion libre', anime: 'Anime & Manga', debats: 'Débats & Société', culture: 'Culture générale',
+  libre: 'Discussion libre', conseils: 'Conseils & Vie', anime: 'Anime & Manga', debats: 'Débats & Société', culture: 'Culture générale',
   religion: 'Religion & Spiritualité', travail: 'Travail & Carrière', etudes: 'Études & Formation',
   sport: 'Sport', gaming: 'Gaming', musique: 'Musique & Arts', tech: 'Tech & Entrepreneuriat',
   sante: 'Santé & Bien-être', business: 'Business & Commerce', elevage: 'Élevage', agriculture: 'Agriculture', etranger: 'Vie à l’étranger'
@@ -1035,17 +1013,39 @@ function normaliserTheme(valeur) {
  * Aucune donnée persistée : tout vit en mémoire, comme le reste de l'app.
  * ---------------------------------------------------------- */
 const SOIREES_THEME = [
-  // { id: 'confessions', nom: 'Mode confessions', accent: '#fb7185',
-  //   message: 'Lâche ce que tu n’as jamais dit à personne.',
-  //   debut: '2026-12-26T20:00:00+00:00', fin: '2026-12-26T23:00:00+00:00' }
+  // Soirée ponctuelle : { id, nom, accent, message, debut: '2026-12-26T20:00:00+00:00', fin: '2026-12-26T23:00:00+00:00' }
+  // Soirée hebdomadaire : jour (0 = dimanche … 6 = samedi), heure de début (UTC = heure du Sénégal) et durée en heures
+  { id: 'confessions', nom: 'Soirée confessions', accent: '#fb7185',
+    message: 'Lâche ce que tu n’as jamais dit à personne.',
+    hebdo: { jour: 6, heure: 20, minute: 0, dureeHeures: 5 } } // chaque samedi de 20h à 01h (dimanche)
 ];
+/** Fenêtre [debut, fin] d'une soirée à la date donnée, ou null si elle n'est pas en cours. */
+function fenetreSoiree(s, maintenant) {
+  if (s.hebdo) {
+    const h = s.hebdo;
+    const duree = Math.max(1, Number(h.dureeHeures) || 1) * 3600 * 1000;
+    const d = new Date(maintenant);
+    // Début du jour courant (UTC) puis recul jusqu'au dernier jour voulu (au plus 7 jours)
+    const jourMs = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+    for (let recul = 0; recul <= 7; recul++) {
+      const base = jourMs - recul * 86400000;
+      if (new Date(base).getUTCDay() !== h.jour) continue;
+      const debut = base + (Number(h.heure) || 0) * 3600000 + (Number(h.minute) || 0) * 60000;
+      if (maintenant >= debut && maintenant < debut + duree) return { debut, fin: debut + duree };
+    }
+    return null;
+  }
+  const debut = Date.parse(s.debut);
+  const fin = Date.parse(s.fin);
+  if (Number.isFinite(debut) && Number.isFinite(fin) && maintenant >= debut && maintenant < fin) return { debut, fin };
+  return null;
+}
 function soireeActive() {
   const maintenant = Date.now();
   for (const s of SOIREES_THEME) {
-    const debut = Date.parse(s.debut);
-    const fin = Date.parse(s.fin);
-    if (Number.isFinite(debut) && Number.isFinite(fin) && maintenant >= debut && maintenant < fin) {
-      return { id: s.id, nom: s.nom || '', accent: /^#[0-9a-fA-F]{6}$/.test(s.accent || '') ? s.accent : null, message: s.message || '', fin };
+    const f = fenetreSoiree(s, maintenant);
+    if (f) {
+      return { id: s.id, nom: s.nom || '', accent: /^#[0-9a-fA-F]{6}$/.test(s.accent || '') ? s.accent : null, message: s.message || '', fin: f.fin };
     }
   }
   return null;
@@ -1085,9 +1085,15 @@ function retirerDeLaFile(id) {
 
 /** Casse la relation entre un utilisateur et son partenaire actuel. */
 function quitterPartenaire(user, prevenir) {
+  if (user.partner && user.salle) {
+    for (const u of [user, users.get(user.partner)]) {
+      const etat = u && signaleurs.get(cleDe(u));
+      if (etat && !(user.salle.signalePar && user.salle.signalePar.has(u.id))) etat.serie = 0;
+    }
+  }
   if (user.salle && user.salle.save) clearTimeout(user.salle.save.minuteur);
   // On garde 3 minutes le souvenir de cette discussion : chacun pourra proposer de la reprendre.
-  if (user.partner && user.salle && user.salle.theme !== 'ecoute') { // pas de « retrouver cette personne » dans le salon Écoute
+  if (user.partner && user.salle && user.salle.theme !== 'ecoute' && !(user.salle.signalePar && user.salle.signalePar.size)) { // ni après un signalement
     const fin = Date.now() + RECENT_MS;
     recents.set(user.id, { avec: user.partner, theme: user.salle.theme, fin, propose: false });
     recents.set(user.partner, { avec: user.id, theme: user.salle.theme, fin, propose: false });
@@ -1130,13 +1136,14 @@ function associer(a, b, reprise) {
   const sujet = THEMES[theme][indexSujet];
   // questions du quiz et sujets déjà proposés dans cette discussion (pas de répétition)
   const salle = {
+    id: crypto.randomUUID(), glace: reprise ? null : sujet,
     theme, usedQuestionIndices: new Set(), usedSujets: new Set([indexSujet]), dernierSujet: 0,
     ids: [a.id, b.id], historique: [],
     save: { etat: 'off', par: null, minuteur: null } // sauvegarde locale : off | demande | on
   };
   a.salle = salle;
   b.salle = salle;
-  const charge = { room: salonCommun, theme, icebreaker: reprise ? null : sujet, reprise: Boolean(reprise) };
+  const charge = { salle: salle.id, room: salonCommun, theme, icebreaker: reprise ? null : sujet, reprise: Boolean(reprise) };
   a.socket.emit('matched', charge);
   b.socket.emit('matched', charge);
 }
@@ -1149,7 +1156,7 @@ function peuventMatcher(a, b) {
   return !a.absent && !b.absent && a.theme === b.theme
     && (attenteLongue || (a.dernier !== b.id && b.dernier !== a.id))
     && salonsCompatibles(a.salon, b.salon)
-    && !pairBloquee(paire(a.empreinte, b.empreinte));
+    && !pairBloquee(paire(cleDe(a), cleDe(b)));
 }
 
 /** Ne compare que les personnes du même thème (theme === null : tous les thèmes). */
@@ -1177,6 +1184,7 @@ function traiterFile(theme = null) {
 
 function supprimer(user) {
   clearTimeout(user.minuteur);
+  sortirGroupe(user);
   retirerDeLaFile(user.id);
   quitterPartenaire(user, true);
   users.delete(user.id);
@@ -1196,7 +1204,10 @@ function rattacher(socket, token, empreinte) {
     user.socket = socket;
     user.absent = false;
     user.absentDepuis = 0;
-    if (ancien && ancien.id !== socket.id) ancien.disconnect(true);
+    if (ancien && ancien.id !== socket.id) {
+      if (ancien.connected) ancien.emit('session_ailleurs'); // même session ouverte dans un autre onglet
+      ancien.disconnect(true);
+    }
   } else {
     user = {
       id: token, socket, empreinte,
@@ -1210,18 +1221,62 @@ function rattacher(socket, token, empreinte) {
   return user;
 }
 
-/** Envoie au client l'état de sa session : salle en cours, messages en attente, quiz, compteur. */
-function synchroniser(user) {
+/** Messages d'une room visibles par cette personne, après le dernier qu'elle a reçu (tous s'il est inconnu). */
+const apresDernier = (liste, depuis) => liste.slice(liste.findIndex((m) => m.id === depuis) + 1);
+const garder = (liste, message) => { liste.push(message); if (liste.length > REPRISE_MAX) liste.shift(); };
+function filDuo(user, depuis) {
+  // `prive` : message masqué, que seul son auteur voit (il ne doit pas le voir disparaître après une actualisation).
+  return apresDernier(user.salle.historique.filter((m) => !m.prive || m.de === user.id), depuis).map((m) => ({
+    id: m.id, moi: m.de === user.id, text: echapperHtml(m.texte),
+    replyTo: m.cite ? { id: m.cite.id, text: echapperHtml(m.cite.texte), sender: m.cite.de === user.id ? 'me' : 'them' } : null
+  }));
+}
+/** Réactions d'un message à deux, vues par `pour`. */
+function reactionsDuo(message, pour) {
+  const comptes = {};
+  for (const emoji of message.reactions.values()) comptes[emoji] = (comptes[emoji] || 0) + 1;
+  return { id: message.id, comptes, moi: message.reactions.get(pour.id) || null };
+}
+function filGroupe(g, user, depuis) {
+  const visible = (cle) => cle === cleDe(user) || !pairBloquee(paire(cleDe(user), cle));
+  // Uniquement ce qui a été écrit depuis son arrivée, sans les personnes signalées.
+  const liste = g.historique.filter((m) => m.n > user.groupeN && (m.de === user.id || (!m.prive && visible(m.cle))));
+  const messages = apresDernier(liste, depuis).map((m) => ({
+    id: m.id, moi: m.de === user.id, mid: m.mid, pseudo: m.pseudo, text: echapperHtml(m.texte),
+    replyTo: m.cite && visible(m.cite.cle) ? { id: m.cite.id, mid: m.cite.mid, pseudo: m.cite.pseudo, text: echapperHtml(m.cite.texte) } : null
+  }));
+  const reactions = [];
+  for (const m of liste) {
+    const extrait = g.extraits.get(m.id);
+    if (extrait && extrait.reactions.size) reactions.push(etatReactions(m.id, extrait, user));
+  }
+  return { messages, reactions };
+}
+/** État complet d'une session : room en cours et messages manqués depuis `depuis`. */
+function etatSession(user, depuis) {
+  const autre = user.partner && user.salle && users.get(user.partner);
+  const g = user.groupe && groupes.get(user.groupe);
+  const recent = !autre && recents.get(user.id);
+  return {
+    state: autre ? 'matched' : 'none',
+    salle: autre ? user.salle.id : null,
+    theme: user.theme === 'libre' && autre ? user.salle.theme : user.theme,
+    role: autre ? (user.role || '') : '',
+    room: autre ? salonEffectif(user.salon, autre.salon) : user.salon,
+    away: Boolean(autre && autre.absent),
+    save: autre ? user.salle.save.etat : 'off',
+    icebreaker: autre ? (user.salle.glace || null) : null,
+    messages: autre ? filDuo(user, depuis) : [],
+    reactions: autre ? user.salle.historique.filter((m) => m.reactions && m.reactions.size && (!m.prive || m.de === user.id)).map((m) => reactionsDuo(m, user)) : [],
+    causerie: g ? Object.assign(etatGroupe(g, user), filGroupe(g, user, depuis)) : null,
+    reprise: recent && recent.fin > Date.now() ? recent.fin - Date.now() : 0
+  };
+}
+/** Envoie au client l'état de sa session : room en cours, messages manqués, quiz, compteur. */
+function synchroniser(user, depuis) {
   const socket = user.socket;
   const partenaireActuel = user.partner && users.get(user.partner);
-  socket.emit('session', {
-    state: partenaireActuel ? 'matched' : 'none',
-    theme: user.theme,
-    role: partenaireActuel ? (user.role || '') : '',
-    room: partenaireActuel ? salonEffectif(user.salon, partenaireActuel.salon) : user.salon,
-    away: Boolean(partenaireActuel && partenaireActuel.absent),
-    reprise: (!partenaireActuel && recents.has(user.id) && recents.get(user.id).fin > Date.now()) ? recents.get(user.id).fin - Date.now() : 0
-  });
+  socket.emit('session', etatSession(user, depuis));
   if (!partenaireActuel) livrerDemandeReprise(user);
   if (partenaireActuel && !partenaireActuel.absent) partenaireActuel.socket.emit('partner_back');
   for (const message of user.attente.values()) livrer(user, message);
@@ -1240,44 +1295,335 @@ function marquerAbsent(user) {
   const autre = user.partner && users.get(user.partner);
   if (autre && !autre.absent) autre.socket.emit('partner_away');
   clearTimeout(user.minuteur);
-  user.minuteur = setTimeout(() => supprimer(user), GRACE_MS);
+  user.minuteur = setTimeout(() => supprimer(user), user.groupe ? GRACE_GROUPE_MS : GRACE_MS);
   diffuserCompteur();
 }
 
 /* ------------------------------------------------------------
  * 4 bis. Signalements, bannissements (2 h), sauvegarde par consentement
  * ---------------------------------------------------------- */
-const bans = new Map();            // 'e:'+empreinte ou 't:'+jeton -> fin du ban
 const rapports = [];               // signalements, du plus récent au plus ancien
 let compteurRapports = 0;
-const signalesParCible = new Map(); // empreinte signalée -> Map(empreinte du signaleur -> date)
+const temoins = new Map();         // Causerie : clé signalée -> Map(clé du signaleur -> { emp, t, rapport })
 const MOTIFS = ['harcelement', 'sexuel', 'arnaque', 'mineur', 'autre', 'moquerie', 'drague', 'infos'];
 const LIBELLES_MOTIFS = { harcelement: 'Harcèlement / insultes', sexuel: 'Contenu sexuel', arnaque: 'Arnaque / spam', mineur: 'Possible mineur', autre: 'Autre',
   moquerie: 'Moquerie / jugement', drague: 'Drague / déplacé', infos: 'Demande d’infos perso' };
 const hashCourt = (empreinte) => String(empreinte).slice(0, 8);
 
-function finBan(user) {
-  const fin = Math.max(bans.get('e:' + user.empreinte) || 0, bans.get('t:' + user.id) || 0);
+/* --- Sanctions : uniquement des identifiants hachés et des dates, jamais de message --- */
+const FICHIER_SANCTIONS = process.env.SANCTIONS_FILE || path.join(__dirname, 'data', 'sanctions.json');
+// Render gratuit efface les fichiers à chaque redémarrage : Upstash Redis (gratuit) les conserve.
+const UPSTASH_URL = String(process.env.UPSTASH_REDIS_REST_URL || '').trim().replace(/\/+$/, '');
+const UPSTASH_TOKEN = String(process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
+const CLE_DISTANTE = 'waxtaan:sanctions';
+const sanctions = new Map(); // 'a:'/'s:'/'i:' + hash -> { type: 'signalement', fin }
+const signaleurs = new Map(); // clé -> { dates, quarantaineJusqua, serie, protegeJusqua }
+
+const hacher = (genre, valeur) => crypto.createHmac('sha256', SEL).update(genre + ':' + valeur).digest('hex').slice(0, 32);
+const cleSession = (u) => 's:' + hacher('session', u.id);
+const cleDe = (u) => (u.appareil ? 'a:' + hacher('appareil', u.appareil) : cleSession(u));
+
+function finSanction(cles) {
+  let fin = 0;
+  for (const cle of cles) {
+    const x = sanctions.get(cle);
+    if (x && x.fin > fin) fin = x.fin;
+  }
   return fin > Date.now() ? fin : 0;
+}
+function poserSanction(cle) {
+  sanctions.set(cle, { type: 'signalement', fin: Date.now() + BAN_MS });
+  sauverBientot();
+}
+
+function fusionner(donnees) {
+  for (const [cle, x] of Object.entries((donnees && donnees.sanctions) || {})) {
+    const actuel = sanctions.get(cle);
+    // Seuls les bans par signalement sont repris (les anciennes mises à l'écart sont abandonnées).
+    if (x && x.type !== 'discret' && x.fin > Date.now() && (!actuel || actuel.fin < x.fin)) sanctions.set(cle, { type: 'signalement', fin: x.fin });
+  }
+}
+async function upstash(commande) {
+  const r = await fetch(UPSTASH_URL, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + UPSTASH_TOKEN, 'Content-Type': 'application/json' },
+    body: JSON.stringify(commande),
+    signal: AbortSignal.timeout(5000)
+  });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return (await r.json()).result;
+}
+let distantLu = false; // on n'écrit jamais dans Upstash avant de l'avoir lu (sinon on effacerait les bans)
+async function lireDistant() {
+  if (!UPSTASH_URL || distantLu) return;
+  try {
+    const valeur = await upstash(['GET', CLE_DISTANTE]);
+    if (valeur) fusionner(JSON.parse(valeur));
+    distantLu = true;
+  } catch (err) { console.warn('[waxtaan] Sanctions : lecture Upstash impossible (' + err.message + ')'); }
+}
+async function chargerSanctions() {
+  try { fusionner(JSON.parse(await fs.promises.readFile(FICHIER_SANCTIONS, 'utf8'))); }
+  catch (err) { if (err.code !== 'ENOENT') console.warn('[waxtaan] Sanctions : fichier illisible (' + err.message + ')'); }
+  await lireDistant();
+  console.log(`[waxtaan] Sanctions rechargées : ${sanctions.size}${UPSTASH_URL ? ' (Upstash)' : ' (fichier local : perdu à chaque redémarrage sur Render gratuit)'}`);
+  if (!process.env.SALT_SECRET) console.warn('[waxtaan] SALT_SECRET absent : les bans ne seront PAS reconnus après un redémarrage.');
+}
+let minuterieSauvegarde = null;
+let ecritures = Promise.resolve();
+function sauver() {
+  clearTimeout(minuterieSauvegarde);
+  minuterieSauvegarde = null;
+  ecritures = ecritures.then(async () => {
+    await lireDistant();
+    const json = JSON.stringify({ sanctions: Object.fromEntries(sanctions) });
+    try {
+      await fs.promises.mkdir(path.dirname(FICHIER_SANCTIONS), { recursive: true });
+      await fs.promises.writeFile(FICHIER_SANCTIONS + '.tmp', json);
+      await fs.promises.rename(FICHIER_SANCTIONS + '.tmp', FICHIER_SANCTIONS);
+    } catch (err) { console.warn('[waxtaan] Sanctions : écriture du fichier impossible (' + err.message + ')'); }
+    if (UPSTASH_URL && distantLu) {
+      try { await upstash(['SET', CLE_DISTANTE, json]); }
+      catch (err) { console.warn('[waxtaan] Sanctions : écriture Upstash impossible (' + err.message + ')'); }
+    }
+  });
+  return ecritures;
+}
+function sauverBientot() {
+  if (!minuterieSauvegarde) minuterieSauvegarde = setTimeout(sauver, 500);
+}
+
+function finBan(user) {
+  const cles = [cleDe(user), cleSession(user)];
+  // Un signaleur en série n'est jamais touché par le ban de son adresse IP (souvent partagée).
+  const etat = signaleurs.get(cles[0]);
+  if (!(etat && etat.protegeJusqua > Date.now())) cles.push('i:' + user.empreinte);
+  return finSanction(cles);
 }
 function signalerBan(user) {
   const fin = finBan(user);
-  if (fin && user.socket) user.socket.emit('banned', { minutes: Math.max(1, Math.ceil((fin - Date.now()) / 60000)) });
+  if (fin && user.socket) {
+    const restantMs = fin - Date.now();
+    user.socket.emit('banned', { motif: 'signalement', restantMs, minutes: Math.max(1, Math.ceil(restantMs / 60000)) });
+  }
   return fin;
 }
-/** Ban 2 h par empreinte (IP) et par jeton de session ; coupe les discussions en cours. */
-function bannir(empreinte, jeton) {
-  const fin = Date.now() + BAN_MS;
-  bans.set('e:' + empreinte, fin);
-  if (jeton) bans.set('t:' + jeton, fin);
+/** Ban 2 h des identifiants donnés ; coupe les discussions en cours et affiche la suspension. */
+function bannir(cles) {
+  for (const cle of cles) poserSanction(cle);
   for (const u of users.values()) {
-    if (u.empreinte === empreinte || (jeton && u.id === jeton)) {
+    if (cles.includes(cleDe(u)) || cles.includes(cleSession(u)) || cles.includes('i:' + u.empreinte)) {
+      if (!finBan(u)) continue;
       retirerDeLaFile(u.id);
       quitterPartenaire(u, true);
+      sortirGroupe(u, 'Un membre a été retiré du groupe.');
       if (!u.absent) signalerBan(u);
     }
   }
 }
+
+/**
+ * Règles communes aux signalements (1-à-1 et Causerie) : un seul par paire, garde-fou anti-rafale, série.
+ * « cible » : { emp, cles }. Renvoie { rapport, quarantaine, serie } ; rapport = null si le signalement est ignoré.
+ */
+function enregistrerSignalement(user, cible, motif, theme, messages) {
+  const maintenant = Date.now();
+  const moi = cleDe(user);
+  const lui = cible.cles[0];
+  const couple = paire(moi, lui);
+  const dejaSignale = pairBloquee(couple);
+  blockedPairs.set(couple, maintenant + BLOCAGE_MS);
+  if (moi === lui || dejaSignale) return { rapport: null, quarantaine: false, serie: false };
+
+  let etat = signaleurs.get(moi);
+  if (!etat) { etat = { dates: [], quarantaineJusqua: 0, serie: 0, protegeJusqua: 0 }; signaleurs.set(moi, etat); }
+  etat.dates = etat.dates.filter((t) => maintenant - t < RAFALE_MS);
+  if (etat.dates.length >= RAFALE_MAX) etat.quarantaineJusqua = maintenant + QUARANTAINE_MS;
+  etat.dates.push(maintenant);
+  const quarantaine = etat.quarantaineJusqua > maintenant;
+  etat.serie += 1;
+  let serie = false;
+  if (etat.serie >= SERIE_MAX) {
+    serie = true;
+    etat.serie = 0;
+    etat.protegeJusqua = maintenant + BAN_MS;
+    // Aucune pénalité : compteur de « Suivant » remis à zéro, passage en tête de file.
+    user.suivants = [];
+    user.blocages = 0;
+    user.dernierFind = 0;
+    user.prioritaire = true;
+  }
+  // Gardé en mémoire vive 48 h au plus, jamais écrit sur disque.
+  const rapport = {
+    id: ++compteurRapports, date: maintenant, motif, theme,
+    rapporteur: hashCourt(user.empreinte), cible: hashCourt(cible.emp),
+    cles: [...cible.cles], statut: quarantaine ? 'quarantaine' : 'ouvert', messages
+  };
+  rapports.unshift(rapport);
+  if (rapports.length > RAPPORTS_MAX) rapports.length = RAPPORTS_MAX;
+  return { rapport, quarantaine, serie };
+}
+/** Identifiants à bannir : appareil, session, et hash de l'IP sauf si un signaleur partage cette adresse. */
+function clesDeBan(cible, adressesSignaleurs) {
+  const cles = [...cible.cles];
+  if (BAN_IP && !adressesSignaleurs.includes(cible.emp)) cles.push('i:' + cible.emp);
+  return cles;
+}
+
+/* ------------------------------------------------------------
+ * 4 ter. Causerie (max 5) : rooms éphémères, uniquement en mémoire vive
+ * ---------------------------------------------------------- */
+const groupes = new Map(); // id -> { id, membres: Set, fiches: Map(mid -> fiche), historique, extraits: Map(id -> citation), seulDepuis }
+
+// Thèmes de la Causerie et questions brise-glace (une par room, choisie à sa création)
+const CZ_THEMES = {
+  foot: { nom: 'Foot', glaces: ['Ton meilleur souvenir avec les Lions ?', 'Quel joueur sénégalais te fait lever de ta chaise ?', 'Navétanes ou grands championnats : tu suis quoi ?', 'Quel est ton club, et pourquoi lui ?'] },
+  musique: { nom: 'Musique', glaces: ['Le morceau que tu écoutes en boucle en ce moment ?', 'Mbalax, rap galsen ou afrobeat ?', 'Quel artiste sénégalais mérite d’être plus connu ?', 'La chanson qui te rappelle la maison ?'] },
+  diaspora: { nom: 'Diaspora', glaces: ['Qu’est-ce qui te manque le plus du pays ?', 'Tu cuisines quoi quand le mal du pays arrive ?', 'La plus grande surprise en arrivant ailleurs ?', 'Un conseil pour quelqu’un qui vient de partir ?'] },
+  tech: { nom: 'Tech & Études', glaces: ['Tu étudies ou tu bosses sur quoi en ce moment ?', 'Quelle appli tu aimerais voir naître au Sénégal ?', 'Ton astuce pour réviser sans décrocher ?', 'Quelle compétence veux-tu apprendre cette année ?'] },
+  conseils: { nom: 'Conseils & Vie', glaces: ['Le meilleur conseil qu’on t’ait donné ?', 'Qu’est-ce qui t’a fait du bien cette semaine ?', 'Une habitude qui a changé tes journées ?', 'Sur quoi aimerais-tu un avis honnête ?'] },
+  libre: { nom: 'Libre', glaces: ['Ataya : le premier, le deuxième ou le troisième verre ?', 'Raconte ta journée en trois mots.', 'Le plat que tu ne refuses jamais ?', 'Dakar, ta région ou l’étranger : tu écris d’où ?'] }
+};
+const themeCauserie = (t) => (typeof t === 'string' && Object.prototype.hasOwnProperty.call(CZ_THEMES, t) ? t : 'libre');
+const REACTIONS = ['👍', '❤️', '😂', '🔥'];
+
+const PSEUDOS = ['teranga', 'ndar', 'dakar', 'thies', 'baobab', 'ataya', 'jamm', 'gaynde', 'kaolack', 'casa', 'saly', 'sunugal'];
+const pseudoHasard = () => PSEUDOS[crypto.randomInt(PSEUDOS.length)] + crypto.randomInt(10, 999);
+function pseudoValide(brut, user) {
+  const p = String(brut || '').trim().replace(/^@+/, '');
+  if (!/^[A-Za-z0-9_]{3,16}$/.test(p) || /waxtaan|admin|modo(?!u)|moderat/i.test(p)) return pseudoHasard();
+  const lisible = p.replace(/_/g, ' ');
+  // Un pseudo ne doit contenir ni numéro, ni réseau social, ni expression filtrée.
+  if (contenuInterdit(lisible) || contientContact(lisible, { ...user, suite: '' }) || /\d{7,}/.test(p)) return pseudoHasard();
+  return p;
+}
+
+const fichesPresentes = (g) => [...g.fiches.values()].filter((f) => g.membres.has(f.userId) && f.present);
+function etatGroupe(g, user) {
+  return { max: GROUPE_MAX, theme: g.theme, themeNom: CZ_THEMES[g.theme].nom, briseGlace: g.briseGlace, moi: { mid: user.mid, pseudo: user.pseudo }, membres: fichesPresentes(g).map((f) => ({ mid: f.mid, pseudo: f.pseudo })) };
+}
+function diffuserGroupe(g, info, sauf) {
+  for (const id of g.membres) {
+    const u = users.get(id);
+    if (!u || u.absent || id === sauf) continue;
+    u.socket.emit('causerie_etat', etatGroupe(g, u));
+    if (info) u.socket.emit('causerie_info', { texte: info });
+  }
+}
+function compatibleGroupe(user, g) {
+  if (![...g.membres].some((id) => users.has(id) && !users.get(id).absent)) return false; // que des places réservées : personne à qui parler
+  for (const id of g.membres) {
+    const autre = users.get(id);
+    if (autre && pairBloquee(paire(cleDe(user), cleDe(autre)))) return false; // quelqu'un que j'ai signalé (ou l'inverse)
+  }
+  return true;
+}
+/**
+ * La room la plus remplie qui a encore une place, d'abord dans le thème choisi.
+ * `large` (ou thème « Libre », qui accepte tout) : à défaut, la plus remplie des autres thèmes, pour ne laisser personne seul.
+ */
+function meilleurGroupe(user, sauf, large) {
+  const theme = themeCauserie(user.themeGroupe);
+  let choix = null;
+  let secours = null;
+  for (const g of groupes.values()) {
+    if (g.id === sauf || !g.membres.size || g.membres.size >= GROUPE_MAX || !compatibleGroupe(user, g)) continue;
+    if (g.theme === theme) { if (!choix || g.membres.size > choix.membres.size) choix = g; }
+    else if (!secours || g.membres.size > secours.membres.size) secours = g;
+  }
+  return choix || (large || theme === 'libre' ? secours : null);
+}
+function entrerGroupe(user, sauf, info, large) {
+  let g = meilleurGroupe(user, sauf, large);
+  if (!g) {
+    const theme = themeCauserie(user.themeGroupe);
+    const glaces = CZ_THEMES[theme].glaces;
+    g = { id: crypto.randomUUID(), theme, briseGlace: glaces[crypto.randomInt(glaces.length)], membres: new Set(), fiches: new Map(), historique: [], n: 0, extraits: new Map(), seulDepuis: 0 };
+    groupes.set(g.id, g);
+  }
+  const pris = new Set(fichesPresentes(g).map((f) => f.pseudo.toLowerCase()));
+  let pseudo = user.pseudo || pseudoHasard();
+  while (pris.has(pseudo.toLowerCase())) pseudo = pseudo.slice(0, 14) + crypto.randomInt(10, 99);
+  user.pseudo = pseudo;
+  user.mid = crypto.randomUUID().slice(0, 8);
+  user.groupe = g.id;
+  user.groupeN = g.n; // il ne verra que les messages écrits après son arrivée
+  user.aSignaleDansGroupe = false;
+  g.membres.add(user.id);
+  g.fiches.set(user.mid, { mid: user.mid, userId: user.id, pseudo, emp: user.empreinte, cles: [cleDe(user), cleSession(user)], present: true });
+  if (g.fiches.size > 30) g.fiches.delete(g.fiches.keys().next().value);
+  g.seulDepuis = g.membres.size === 1 ? Date.now() : 0;
+  if (!user.absent) {
+    user.socket.emit('causerie_etat', etatGroupe(g, user));
+    if (info) user.socket.emit('causerie_info', { texte: info });
+  }
+  diffuserGroupe(g, '@' + pseudo + ' a rejoint la causerie.', user.id);
+  return g;
+}
+function sortirGroupe(user, annonce) {
+  const g = user.groupe && groupes.get(user.groupe);
+  user.groupe = null;
+  user.recentsGroupe = [];
+  if (!g) return null;
+  // La série de signalements s'arrête si l'on quitte une room sans avoir signalé personne.
+  const etat = signaleurs.get(cleDe(user));
+  if (etat && !user.aSignaleDansGroupe) etat.serie = 0;
+  if (user.ecritGroupe) signalerEcriture(g, user, false);
+  g.membres.delete(user.id);
+  const fiche = g.fiches.get(user.mid);
+  if (fiche) fiche.present = false; // gardée le temps de la room : on peut signaler quelqu'un qui vient de partir
+  if (!g.membres.size) groupes.delete(g.id); // 0/5 : supprimée immédiatement
+  else {
+    g.seulDepuis = g.membres.size === 1 ? Date.now() : 0;
+    diffuserGroupe(g, annonce === undefined ? '@' + user.pseudo + ' est parti.' : annonce);
+  }
+  return g.id;
+}
+/** Retire les mentions des membres présents avant de chercher un réseau social ou un numéro. */
+function sansMentions(g, texte) {
+  const presents = new Set(fichesPresentes(g).map((f) => f.pseudo.toLowerCase()));
+  return texte.replace(/@([A-Za-z0-9_]{3,16})(?![A-Za-z0-9_]|\.[A-Za-z0-9_])/g, (tout, p) => (presents.has(p.toLowerCase()) ? ' ' : tout));
+}
+/** Réactions d'un message telles que cette personne doit les voir (sans celles des personnes signalées). */
+function etatReactions(id, message, pour) {
+  const comptes = {};
+  for (const r of message.reactions.values()) {
+    if (pairBloquee(paire(cleDe(pour), r.cle))) continue;
+    comptes[r.emoji] = (comptes[r.emoji] || 0) + 1;
+  }
+  return { id, comptes, moi: message.reactions.get(pour.mid)?.emoji || null };
+}
+/** « @pseudo écrit… » : relayé aux autres membres, sauf entre deux personnes dont l'une a signalé l'autre. */
+function signalerEcriture(g, user, actif) {
+  user.ecritGroupe = actif;
+  for (const id of g.membres) {
+    const autre = users.get(id);
+    if (!autre || autre.absent || id === user.id || pairBloquee(paire(cleDe(autre), cleDe(user)))) continue;
+    autre.socket.emit('causerie_ecrit', { mid: user.mid, pseudo: user.pseudo, actif });
+  }
+}
+/** Anti-flood doux propre au groupe : le même message pour la 3e fois en 30 s est refusé, sans sanction. */
+function repeteTrop(user, texte) {
+  const maintenant = Date.now();
+  user.recentsGroupe = (user.recentsGroupe || []).filter((r) => maintenant - r.t < 30000);
+  if (user.recentsGroupe.filter((r) => r.texte === texte).length >= 2) return true;
+  user.recentsGroupe.push({ texte, t: maintenant });
+  return false;
+}
+/** Toutes les 2 s : une personne seule depuis un moment rejoint une room active qui a de la place. */
+function regrouperSeuls() {
+  for (const g of [...groupes.values()]) {
+    if (!groupes.has(g.id) || g.membres.size !== 1 || Date.now() - g.seulDepuis < GROUPE_SEUL_MS) continue;
+    const user = users.get([...g.membres][0]);
+    if (!user || user.absent) continue;
+    const large = Date.now() - g.seulDepuis >= GROUPE_LARGE_MS;
+    const cible = meilleurGroupe(user, g.id, large);
+    if (!cible) continue;
+    sortirGroupe(user, '');
+    entrerGroupe(user, g.id, cible.theme === g.theme ? 'Tu as rejoint un autre groupe.' : 'Personne d’autre dans ce thème pour l’instant : te voici dans la causerie ' + CZ_THEMES[cible.theme].nom + '.', large);
+  }
+}
+setInterval(regrouperSeuls, 2000);
 
 /* --- Salon « Écoute & Bienveillance » : tout en mémoire vive, aucun message conservé --- */
 const ecouteRestrictions = new Map(); // 'p:e:'+empreinte / 'p:t:'+jeton (pause) et 'b:e:' / 'b:t:' (rôle d'écoutant bloqué) -> fin
@@ -1365,7 +1711,7 @@ setInterval(() => {
 /** Présente à une personne libre la demande de reprise qui l'attendait (si le demandeur est toujours libre). */
 function livrerDemandeReprise(u) {
   const d = reprises.get(u.id);
-  if (!d || d.exp <= Date.now() || u.absent || u.partner) return;
+  if (!d || d.exp <= Date.now() || u.absent || u.partner || u.groupe) return;
   const demandeur = users.get(d.de);
   if (demandeur && !demandeur.absent && !demandeur.partner) u.socket.emit('reprise_demande');
 }
@@ -1379,12 +1725,13 @@ function conclureReprise(a, idB, quitterSiOccupe) {
   // Le souvenir de l'un des deux suffit : celui qui était occupé avec un autre a déjà un souvenir plus récent.
   const r = (ra && ra.avec === idB && ra.fin > maintenant) ? ra : (rb && rb.avec === a.id && rb.fin > maintenant) ? rb : null;
   const valide = b && !b.absent && !a.absent && (quitterSiOccupe || !a.partner) && !b.partner && r
-    && !finBan(a) && !finBan(b) && !pairBloquee(paire(a.empreinte, b.empreinte));
+    && !finBan(a) && !finBan(b) && !pairBloquee(paire(cleDe(a), cleDe(b)));
   if (!valide) {
     a.socket.emit('reprise_etat', { etat: 'indispo' });
     if (b && !b.absent) b.socket.emit('reprise_etat', { etat: 'indispo' });
     return;
   }
+  sortirGroupe(a); sortirGroupe(b);
   if (a.partner) quitterPartenaire(a, true); // la personne quitte sa discussion en cours pour retrouver l'autre
   retirerDeLaFile(a.id);
   retirerDeLaFile(b.id);
@@ -1410,6 +1757,72 @@ function diffuserSauvegarde(salle, extra) {
       u.socket.emit('save_etat', Object.assign({ etat: salle.save.etat, par: salle.save.par === null ? null : (salle.save.par === u.id ? 'moi' : 'lui') }, extra || {}));
     }
   }
+}
+
+/* --- Boîte à suggestions : en mémoire vive, sans identité (seulement une empreinte courte contre le spam) --- */
+const suggestions = [];                 // la plus récente en premier
+let compteurSuggestions = 0;
+const suggestionsParEmp = new Map();    // empreinte -> horodatages des dernières 24 h
+const CATEGORIES_SUGGESTION = { idee: 'Idée', probleme: 'Problème', autre: 'Autre' };
+function nettoyerTexteSuggestion(brut) {
+  return String(brut)
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g, '') // caractères de contrôle et de direction
+    .replace(/\r\n?/g, '\n')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+function enregistrerSuggestion(user, donnees) {
+  if (!donnees || typeof donnees.texte !== 'string') return { ok: false, raison: 'invalide' };
+  if (finBan(user)) return { ok: false, raison: 'ban' };
+  const texte = nettoyerTexteSuggestion(donnees.texte);
+  if (texte.length < SUGG_MIN) return { ok: false, raison: 'court' };
+  if (texte.length > SUGG_MAX) return { ok: false, raison: 'long' };
+  const maintenant = Date.now();
+  if (maintenant - (user.derniereSuggestion || 0) < SUGG_DELAI_MS) return { ok: false, raison: 'trop_vite' };
+  const recentes = (suggestionsParEmp.get(user.empreinte) || []).filter((t) => maintenant - t < 24 * 3600 * 1000);
+  if (recentes.length >= SUGG_PAR_JOUR) return { ok: false, raison: 'limite' };
+  user.derniereSuggestion = maintenant;
+  recentes.push(maintenant);
+  suggestionsParEmp.set(user.empreinte, recentes);
+  if (suggestionsParEmp.size > 5000) suggestionsParEmp.clear();
+  const categorie = typeof donnees.categorie === 'string' && CATEGORIES_SUGGESTION[donnees.categorie] ? donnees.categorie : 'autre';
+  // Même texte déjà reçu du même appareil : on dit merci sans l'ajouter une deuxième fois
+  const emp = hashCourt(user.empreinte);
+  if (suggestions.some((x) => x.emp === emp && x.texte === texte)) return { ok: true };
+  suggestions.unshift({ id: ++compteurSuggestions, date: maintenant, categorie, texte, emp });
+  if (suggestions.length > SUGG_MEMOIRE_MAX) suggestions.length = SUGG_MEMOIRE_MAX;
+  envoyerWebhookSuggestion(categorie, texte);
+  envoyerEmailSuggestion(categorie, texte);
+  return { ok: true };
+}
+function envoyerWebhookSuggestion(categorie, texte) {
+  if (!SUGGESTION_WEBHOOK_URL || typeof fetch !== 'function') return;
+  const message = ('Suggestion Waxtaan (' + CATEGORIES_SUGGESTION[categorie] + ')\n' + texte).slice(0, 1800);
+  fetch(SUGGESTION_WEBHOOK_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ content: message, text: message }), // « content » : Discord, « text » : Slack
+    signal: AbortSignal.timeout(5000)
+  }).then((r) => { if (!r.ok) console.warn('[waxtaan] Webhook suggestions : HTTP ' + r.status); })
+    .catch(() => console.warn('[waxtaan] Webhook suggestions injoignable'));
+}
+
+function envoyerEmailSuggestion(categorie, texte) {
+  if (!RESEND_API_KEY || typeof fetch !== 'function') return;
+  const type = CATEGORIES_SUGGESTION[categorie] || 'Autre';
+  fetch(EMAIL_API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + RESEND_API_KEY },
+    body: JSON.stringify({
+      from: 'Waxtaan <onboarding@resend.dev>',
+      to: [SUGGESTION_EMAIL],
+      subject: '[Waxtaan] Suggestion : ' + type,
+      text: texte + '\n\n—\nEnvoyée de façon anonyme depuis Waxtaan.'
+    }),
+    signal: AbortSignal.timeout(8000)
+  }).then((r) => { if (!r.ok) console.warn('[waxtaan] E-mail suggestions : HTTP ' + r.status); })
+    .catch(() => console.warn('[waxtaan] E-mail suggestions injoignable'));
 }
 
 /* --- Page d'administration : /admin?key=... (désactivée sans ADMIN_KEY) --- */
@@ -1438,16 +1851,20 @@ function pageAdmin(cle) {
   const k = echapperHtml(cle);
   const lignes = rapports.map((r) => {
     const msgs = r.messages.map((m) => `<div class="m ${m.de === 'signalé' ? 'x' : ''}"><b>${echapperHtml(m.de)}</b> ${echapperHtml(m.texte)}</div>`).join('') || '<i>Aucun message</i>';
-    const actions = r.statut === 'ouvert'
+    const lever = `<form method="post" action="/admin/lever"><input type="hidden" name="key" value="${k}"><input type="hidden" name="id" value="${r.id}"><button>Lever le ban</button></form>`;
+    const actions = r.statut === 'quarantaine' || r.statut.startsWith('en attente')
       ? `<form method="post" action="/admin/ban"><input type="hidden" name="key" value="${k}"><input type="hidden" name="id" value="${r.id}"><button class="b">Bannir 2 h</button></form>
          <form method="post" action="/admin/classer"><input type="hidden" name="key" value="${k}"><input type="hidden" name="id" value="${r.id}"><button>Classer</button></form>`
-      : '';
+      : r.statut.startsWith('banni') ? lever : '';
     return `<section><h3>#${r.id} · ${echapperHtml(new Date(r.date).toISOString().replace('T', ' ').slice(0, 19))} UTC · ${echapperHtml(LIBELLES_MOTIFS[r.motif] || r.motif)} · thème ${echapperHtml(r.theme)}</h3>
       <p>Signaleur <code>${echapperHtml(r.rapporteur)}</code> → signalé <code>${echapperHtml(r.cible)}</code> · statut : <b>${echapperHtml(r.statut)}</b></p>${msgs}<div class="a">${actions}</div></section>`;
   }).join('') || '<p>Aucun signalement.</p>';
+  const lignesSugg = suggestions.map((x) => `<section><h3>#${x.id} · ${echapperHtml(new Date(x.date).toISOString().replace('T', ' ').slice(0, 19))} UTC · ${echapperHtml(CATEGORIES_SUGGESTION[x.categorie] || x.categorie)} · <code>${echapperHtml(x.emp)}</code></h3>
+      <div class="m" style="white-space:pre-wrap">${echapperHtml(x.texte)}</div>
+      <div class="a"><form method="post" action="/admin/suggestion-supprimer"><input type="hidden" name="key" value="${k}"><input type="hidden" name="id" value="${x.id}"><button>Supprimer</button></form></div></section>`).join('') || '<p>Aucune suggestion.</p>';
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Waxtaan admin</title>
 <style>body{font:15px system-ui;background:#0b0b0f;color:#e8e8ee;max-width:760px;margin:0 auto;padding:16px}section{background:#15151c;border:1px solid #2a2a35;border-radius:12px;padding:12px 14px;margin:12px 0}h3{font-size:14px;margin:0 0 6px}p{margin:4px 0;color:#aaa}.m{padding:4px 8px;margin:3px 0;border-radius:8px;background:#1d1d26}.m.x{background:#2a1a1f}.a{display:flex;gap:8px;margin-top:10px}button{padding:8px 14px;border-radius:8px;border:1px solid #3a3a48;background:#22222c;color:#eee;cursor:pointer}button.b{background:#7f1d1d;border-color:#b91c1c}code{color:#9cf}</style></head><body>
-<h1>Signalements</h1><p>${rapports.length} signalement(s) en mémoire (purge après 48 h) · ${bans.size} ban(s) actif(s) · contenu confidentiel, ne pas partager.</p>${lignes}</body></html>`;
+<h1>Signalements</h1><p>${rapports.length} signalement(s) en mémoire (purge après 48 h) · ${[...sanctions.values()].filter((x) => x.type === 'signalement' && x.fin > Date.now()).length} identifiant(s) banni(s) · contenu confidentiel, ne pas partager.</p>${lignes}<h1 style="margin-top:32px">Suggestions</h1><p>${suggestions.length} suggestion(s) en mémoire (gardées au plus 30 jours, perdues au redémarrage du serveur).</p>${lignesSugg}</body></html>`;
 }
 app.use('/admin', express.urlencoded({ extended: false, limit: '2kb' }));
 app.get('/admin', (req, res) => {
@@ -1460,18 +1877,45 @@ function actionAdmin(req, res, fn) {
   const cle = req.body && req.body.key;
   if (!adminAutorise(req, cle)) return res.status(404).type('text').send('Not found');
   const r = rapports.find((x) => String(x.id) === String(req.body.id));
-  if (r && r.statut === 'ouvert') fn(r);
+  if (r) fn(r);
   res.redirect(303, '/admin?key=' + encodeURIComponent(cle));
 }
-app.post('/admin/ban', (req, res) => actionAdmin(req, res, (r) => { bannir(r.cibleEmp, r.cibleToken); r.statut = 'banni 2 h'; }));
-app.post('/admin/classer', (req, res) => actionAdmin(req, res, (r) => { r.statut = 'classé'; }));
+app.post('/admin/ban', (req, res) => actionAdmin(req, res, (r) => {
+  if (r.statut !== 'quarantaine' && !r.statut.startsWith('en attente')) return;
+  r.statut = 'banni 2 h';
+  if (BAN_IP && !r.cles.some((c) => c.startsWith('i:'))) {
+    const u = [...users.values()].find((x) => cleDe(x) === r.cles[0]);
+    if (u) r.cles.push('i:' + u.empreinte);
+  }
+  bannir(r.cles);
+}));
+app.post('/admin/classer', (req, res) => actionAdmin(req, res, (r) => { if (r.statut === 'quarantaine' || r.statut.startsWith('en attente')) r.statut = 'classé'; }));
+app.post('/admin/lever', (req, res) => actionAdmin(req, res, (r) => {
+  if (!r.statut.startsWith('banni')) return;
+  for (const cle of r.cles) sanctions.delete(cle);
+  r.statut = 'ban levé';
+  sauverBientot();
+  for (const u of users.values()) if (!u.absent && r.cles.some((c) => c === cleDe(u) || c === cleSession(u) || c === 'i:' + u.empreinte) && !finBan(u)) u.socket.emit('ban_leve');
+}));
+app.post('/admin/suggestion-supprimer', (req, res) => {
+  enteteAdmin(res);
+  const cle = req.body && req.body.key;
+  if (!adminAutorise(req, cle)) return res.status(404).type('text').send('Not found');
+  const i = suggestions.findIndex((x) => String(x.id) === String(req.body.id));
+  if (i >= 0) suggestions.splice(i, 1);
+  res.redirect(303, '/admin?key=' + encodeURIComponent(cle));
+});
 
+const idMessage = (id) => (typeof id === 'string' && TOKEN_RE.test(id) ? id : '');
 io.on('connection', (socket) => {
   const empreinte = crypto.createHash('sha256').update(SEL + ipDuClient(socket)).digest('hex');
   const recu = socket.handshake.auth && socket.handshake.auth.token;
   const token = typeof recu === 'string' && TOKEN_RE.test(recu) ? recu : crypto.randomUUID();
+  const idAppareil = socket.handshake.auth && socket.handshake.auth.appareil;
+  const appareil = typeof idAppareil === 'string' && TOKEN_RE.test(idAppareil) ? idAppareil : '';
   let user = rattacher(socket, token, empreinte);
-  synchroniser(user);
+  user.appareil = appareil;
+  synchroniser(user, idMessage(socket.handshake.auth && socket.handshake.auth.depuis));
   diffuserCompteur();
   signalerBan(user);
 
@@ -1488,10 +1932,19 @@ io.on('connection', (socket) => {
       retirerDeLaFile(user.id);
       users.delete(user.id);
       user = rattacher(socket, jeton, empreinte);
+      user.appareil = appareil;
     }
-    synchroniser(user);
+    synchroniser(user, idMessage(donnees.depuis));
     diffuserCompteur();
     ack({ ok: true, salle: Boolean(user.partner && users.get(user.partner)) });
+  });
+
+  /* --- Retour sur l'app sans coupure : seulement les messages manqués --- */
+  socket.on('synchro', (donnees, repondre) => {
+    if (typeof repondre !== 'function') return;
+    if (Date.now() - (user.derniereSynchro || 0) < 1000) return repondre(null);
+    user.derniereSynchro = Date.now();
+    repondre(etatSession(user, idMessage(donnees && donnees.depuis)));
   });
 
   /* --- Quiz à deux --- */
@@ -1580,6 +2033,7 @@ io.on('connection', (socket) => {
     const choisi = disponibles[Math.floor(Math.random() * disponibles.length)];
     salle.usedSujets.add(choisi);
     salle.dernierSujet = maintenant;
+    salle.glace = liste[choisi];
     user.socket.emit('topic', { icebreaker: liste[choisi] });
     autre.socket.emit('topic', { icebreaker: liste[choisi] });
   });
@@ -1632,18 +2086,20 @@ io.on('connection', (socket) => {
     // Si on était en discussion, on la coupe proprement
     quitterPartenaire(user, true);
     retirerDeLaFile(user.id);
+    sortirGroupe(user);
 
     user.salon = salon;
     user.theme = normaliserTheme(donnees && donnees.theme);
     user.role = '';
     user.fileDepuis = maintenant;
-    file.push(user.id);
+    if (user.prioritaire) { file.unshift(user.id); user.prioritaire = false; } else file.push(user.id);
     socket.emit('searching');
     traiterFile(user.theme);
   });
 
   /* --- Annulation / retour à l'accueil --- */
   socket.on('leave_chat', () => {
+    sortirGroupe(user);
     retirerDeLaFile(user.id);
     const etaitEcoutant = user.partner && user.salle && user.salle.theme === 'ecoute' && user.role === 'listener';
     if (etaitEcoutant) compterSuivantEcoute(user);
@@ -1674,17 +2130,24 @@ io.on('connection', (socket) => {
     if (!propre) return ack({ ok: false });
     user.horodatages.push(maintenant);
 
-    if (MODERATION_MOTS && contenuInterdit(propre)) return ack({ ok: false, bloque: true, motif: 'interdit' });
+    const id = crypto.randomUUID();
+    const gardable = user.salle && user.salle.theme !== 'ecoute';
+    // Expression ciblée : « ok » pour l'auteur, rien pour le destinataire. Jamais citée, ni jointe à un signalement.
+    if (MODERATION_MOTS && contenuInterdit(propre)) {
+      if (gardable) garder(user.salle.historique, { id, de: user.id, texte: propre, t: maintenant, prive: true });
+      return ack({ ok: true, id });
+    }
     if (MODERATION_CONTACTS && contientContact(propre, user)) return ack({ ok: false, bloque: true, motif: 'contact' });
 
     // La citation est reconstruite ici : le client ne peut pas inventer un texte cité.
     const idCite = donnees.replyTo && typeof donnees.replyTo.id === 'string' ? donnees.replyTo.id : '';
     const cite = user.messages.get(idCite);
-    const id = crypto.randomUUID();
     const extrait = propre.slice(0, 120);
-    if (user.salle && user.salle.theme !== 'ecoute') { // salon Écoute : aucun message n'est gardé, même pour un signalement
-      user.salle.historique.push({ de: user.id, texte: propre, t: maintenant });
-      if (user.salle.historique.length > HIST_MAX * 2) user.salle.historique.shift();
+    if (gardable) {
+      garder(user.salle.historique, {
+        id, de: user.id, texte: propre, t: maintenant,
+        cite: cite ? { id: idCite, texte: cite.text, de: cite.sender === 'me' ? user.id : partenaire.id } : null
+      });
     }
     user.messages.set(id, { text: extrait, sender: 'me' });
     partenaire.messages.set(id, { text: extrait, sender: 'them' });
@@ -1698,6 +2161,22 @@ io.on('connection', (socket) => {
     ack({ ok: true, id });
   });
 
+  /* --- Réaction à un message (1-à-1) : une par personne, la même la retire. En RAM avec le fil, jamais écrite. --- */
+  socket.on('reagir', (donnees) => {
+    const partenaire = user.partner && users.get(user.partner);
+    if (!partenaire || !user.salle || !donnees || !REACTIONS.includes(donnees.emoji)) return;
+    const message = user.salle.historique.find((m) => m.id === donnees.id);
+    if (!message || (message.prive && message.de !== user.id)) return;
+    if (Date.now() - (user.derniereReaction || 0) < 250) return;
+    user.derniereReaction = Date.now();
+    if (!message.reactions) message.reactions = new Map();
+    if (message.reactions.get(user.id) === donnees.emoji) message.reactions.delete(user.id);
+    else message.reactions.set(user.id, donnees.emoji);
+    socket.emit('reactions', reactionsDuo(message, user));
+    // Message masqué : l'autre ne l'a pas reçu, on ne lui signale rien.
+    if (!message.prive && !partenaire.absent) partenaire.socket.emit('reactions', reactionsDuo(message, partenaire));
+  });
+
   /* --- Indicateur de frappe --- */
   socket.on('typing', (estEnTrainDEcrire) => {
     if (!user.partner) return;
@@ -1708,42 +2187,162 @@ io.on('connection', (socket) => {
   /* --- Signalement : joint les derniers messages (reconstruits côté serveur), coupe la discussion, bloque la paire 24 h --- */
   socket.on('report', (donnees) => {
     const partenaire = user.partner && users.get(user.partner);
-    if (!partenaire) return;
-    if (Date.now() - (user.dernierReport || 0) < 1500) return; // anti-double-clic
-    user.dernierReport = Date.now();
     const salle = user.salle;
-    const ecoute = Boolean(salle && salle.theme === 'ecoute');
-    const motif = donnees && typeof donnees.motif === 'string' && MOTIFS.includes(donnees.motif) ? donnees.motif : 'autre';
-    const cible = partenaire.empreinte;
-    rapports.unshift({
-      id: ++compteurRapports, date: Date.now(), motif, theme: salle ? salle.theme : 'libre',
-      rapporteur: hashCourt(user.empreinte), cible: hashCourt(cible),
-      cibleEmp: cible, cibleToken: partenaire.id, statut: 'ouvert',
-      messages: salle && !ecoute ? salle.historique.slice(-HIST_MAX).map((m) => ({ de: m.de === user.id ? 'signaleur' : 'signalé', texte: m.texte, t: m.t })) : []
-    });
-    if (rapports.length > RAPPORTS_MAX) rapports.length = RAPPORTS_MAX;
-    blockedPairs.set(paire(user.empreinte, cible), Date.now() + BLOCAGE_MS);
+    if (!partenaire || !salle) return;
+    // Un seul signalement par discussion…
+    salle.signalePar = salle.signalePar || new Set();
+    if (salle.signalePar.has(user.id)) return;
+    salle.signalePar.add(user.id);
 
-    // Ban automatique : AUTO_BAN_SEUIL personnes différentes (adresses différentes) en 24 h
-    if (cible !== user.empreinte) {
-      let signaleurs = signalesParCible.get(cible);
-      if (!signaleurs) { signaleurs = new Map(); signalesParCible.set(cible, signaleurs); }
-      signaleurs.set(user.empreinte, Date.now());
-      for (const [emp, t] of signaleurs) if (Date.now() - t > BLOCAGE_MS) signaleurs.delete(emp);
-      if (signaleurs.size >= AUTO_BAN_SEUIL) {
-        rapports[0].statut = 'banni 2 h (auto)';
-        signalesParCible.delete(cible);
-        bannir(cible, partenaire.id);
-      }
-    }
-    // Salon Écoute : un signalement contre l'écoutant bloque son rôle d'écoutant quelques minutes (en mémoire, sans messages).
-    const ecoutantSignale = ecoute && partenaire.role === 'listener' ? partenaire : null;
-    if (ecoutantSignale) poserRestrictionEcoute('b', ecoutantSignale, ECOUTE_BLOCAGE_MS);
+    const motif = donnees && typeof donnees.motif === 'string' && MOTIFS.includes(donnees.motif) ? donnees.motif : 'autre';
+    const theme = salle.theme;
+    const cible = { emp: partenaire.empreinte, cles: [cleDe(partenaire), cleSession(partenaire)] };
+    const messages = theme !== 'ecoute' ? salle.historique.filter((m) => !m.prive).slice(-HIST_MAX).map((m) => ({ de: m.de === user.id ? 'signaleur' : 'signalé', texte: m.texte, t: m.t })) : [];
+    const { rapport, quarantaine, serie } = enregistrerSignalement(user, cible, motif, theme, messages);
+
     quitterPartenaire(user, true);
-    if (ecoutantSignale && !ecoutantSignale.absent) ecoutantSignale.socket.emit('ecoute_bloque', { minutes: minutesRestantes(finRestrictionEcoute('b', ecoutantSignale)) });
     recents.delete(user.id); recents.delete(partenaire.id);
     reprises.delete(user.id); reprises.delete(partenaire.id);
     socket.emit('report_ack');
+    if (serie) socket.emit('serie_signalements');
+
+    if (!rapport || quarantaine) return;
+    // 1-à-1 : un signalement valide = ban immédiat, sans validation.
+    rapport.statut = 'banni 2 h (auto)';
+    rapport.cles = clesDeBan(cible, [user.empreinte]);
+    bannir(rapport.cles);
+  });
+
+  /* --- Causerie (max 5) --- */
+  socket.on('causerie_rejoindre', (donnees) => {
+    if (signalerBan(user)) return;
+    const g = user.groupe && groupes.get(user.groupe);
+    if (g && g.membres.has(user.id)) return socket.emit('causerie_etat', etatGroupe(g, user)); // reconnexion
+    quitterPartenaire(user, true);
+    retirerDeLaFile(user.id);
+    user.pseudo = pseudoValide(donnees && donnees.pseudo, user);
+    user.themeGroupe = themeCauserie(donnees && donnees.theme);
+    entrerGroupe(user);
+  });
+  socket.on('causerie_changer', () => {
+    if (signalerBan(user) || !user.groupe) return;
+    if (Date.now() - user.dernierFind < 1500) return;
+    user.dernierFind = Date.now();
+    const ancien = sortirGroupe(user);
+    const g = entrerGroupe(user, ancien);
+    if (g.membres.size === 1) socket.emit('causerie_info', { texte: 'Pas d’autre groupe libre pour l’instant : tu es le premier de celui-ci.' });
+  });
+  socket.on('causerie_quitter', () => sortirGroupe(user));
+
+  socket.on('causerie_message', (donnees, repondre) => {
+    const ack = typeof repondre === 'function' ? repondre : () => {};
+    const g = user.groupe && groupes.get(user.groupe);
+    if (!g) return ack({ ok: false });
+    const maintenant = Date.now();
+    user.horodatages = user.horodatages.filter((t) => maintenant - t < GROUPE_FLOOD_MS);
+    if (user.horodatages.length >= FLOOD_MAX) {
+      socket.emit('flood_warning', { message: 'Doucement, tu écris trop vite.' });
+      return ack({ ok: false });
+    }
+    if (!donnees || typeof donnees.text !== 'string') return ack({ ok: false });
+    const propre = nettoyerTexte(donnees.text).slice(0, MAX_MESSAGE);
+    if (!propre) return ack({ ok: false });
+    if (repeteTrop(user, propre.toLowerCase())) {
+      socket.emit('flood_warning', { message: 'Évite de répéter le même message.' });
+      return ack({ ok: false });
+    }
+    user.horodatages.push(maintenant);
+    user.ecritGroupe = false;
+    const id = crypto.randomUUID();
+    const trace = { id, n: g.n + 1, de: user.id, cle: cleDe(user), mid: user.mid, pseudo: user.pseudo, texte: propre, t: maintenant };
+    if (MODERATION_MOTS && contenuInterdit(propre)) { // masquée pour les autres, sans sanction
+      g.n += 1;
+      garder(g.historique, Object.assign(trace, { prive: true }));
+      return ack({ ok: true, id });
+    }
+    if (MODERATION_CONTACTS && contientContact(sansMentions(g, propre), user)) return ack({ ok: false, bloque: true, motif: 'contact' });
+    // La citation est reconstruite ici : le client ne peut pas inventer un texte cité.
+    const idCite = typeof donnees.replyTo === 'string' ? donnees.replyTo : '';
+    const cite = g.extraits.get(idCite);
+    g.extraits.set(id, { mid: user.mid, userId: user.id, cle: cleDe(user), pseudo: user.pseudo, texte: propre.slice(0, 120), reactions: new Map() });
+    if (g.extraits.size > 120) g.extraits.delete(g.extraits.keys().next().value);
+    g.n += 1;
+    garder(g.historique, Object.assign(trace, { cite: cite ? { id: idCite, mid: cite.mid, cle: cite.cle, pseudo: cite.pseudo, texte: cite.texte } : null }));
+    for (const autreId of g.membres) {
+      const autre = users.get(autreId);
+      if (!autre || autre.absent || autreId === user.id) continue;
+      if (pairBloquee(paire(cleDe(autre), cleDe(user)))) continue; // signalé : on ne voit plus ses messages
+      // Jamais de citation de quelqu'un que le destinataire a signalé.
+      const citable = cite && !pairBloquee(paire(cleDe(autre), cite.cle));
+      autre.socket.emit('causerie_message', {
+        id, mid: user.mid, pseudo: user.pseudo, text: echapperHtml(propre),
+        replyTo: citable ? { id: idCite, mid: cite.mid, pseudo: cite.pseudo, text: echapperHtml(cite.texte) } : null
+      });
+    }
+    ack({ ok: true, id });
+  });
+
+  // Une réaction par personne et par message ; en toucher une autre la remplace, la même la retire.
+  socket.on('causerie_reagir', (donnees) => {
+    const g = user.groupe && groupes.get(user.groupe);
+    const message = g && donnees && g.extraits.get(String(donnees.id));
+    if (!message || !REACTIONS.includes(donnees.emoji)) return;
+    if (Date.now() - (user.derniereReaction || 0) < 250) return;
+    user.derniereReaction = Date.now();
+    const moi = cleDe(user);
+    if (message.reactions.get(user.mid)?.emoji === donnees.emoji) message.reactions.delete(user.mid);
+    else message.reactions.set(user.mid, { emoji: donnees.emoji, cle: moi });
+    for (const id of g.membres) {
+      const autre = users.get(id);
+      if (!autre || autre.absent) continue;
+      autre.socket.emit('causerie_reactions', etatReactions(String(donnees.id), message, autre));
+    }
+  });
+
+  socket.on('causerie_ecrit', (actif) => {
+    const g = user.groupe && groupes.get(user.groupe);
+    if (!g) return;
+    const maintenant = Date.now();
+    if (actif && user.ecritGroupe && maintenant - (user.ecritDepuis || 0) < 1500) return; // pas de rafale d'événements
+    if (!actif && !user.ecritGroupe) return;
+    user.ecritDepuis = maintenant;
+    signalerEcriture(g, user, Boolean(actif));
+  });
+
+  socket.on('causerie_signaler', (donnees) => {
+    const g = user.groupe && groupes.get(user.groupe);
+    const fiche = g && donnees && g.fiches.get(String(donnees.membre));
+    if (!fiche || fiche.userId === user.id) return;
+    if (Date.now() - (user.dernierReport || 0) < 1500) return;
+    user.dernierReport = Date.now();
+    const motif = typeof donnees.motif === 'string' && MOTIFS.includes(donnees.motif) ? donnees.motif : 'autre';
+    const messages = g.historique.filter((m) => !m.prive).slice(-HIST_MAX).map((m) => ({ de: m.de === user.id ? 'signaleur' : m.de === fiche.userId ? 'signalé' : '@' + m.pseudo, texte: m.texte, t: m.t }));
+    const { rapport, quarantaine, serie } = enregistrerSignalement(user, fiche, motif, 'causerie', messages);
+    user.aSignaleDansGroupe = true;
+    socket.emit('causerie_signale', { membre: fiche.mid });
+    if (serie) socket.emit('serie_signalements');
+    if (!rapport || quarantaine) return;
+
+    // Causerie : il faut 2 signalements indépendants (appareils et adresses différents) en 24 h.
+    const maintenant = Date.now();
+    const lui = fiche.cles[0];
+    let avis = temoins.get(lui);
+    if (!avis) { avis = new Map(); temoins.set(lui, avis); }
+    for (const [cle, a] of avis) if (maintenant - a.t > BLOCAGE_MS) avis.delete(cle);
+    avis.set(cleDe(user), { emp: user.empreinte, t: maintenant, rapport });
+    const adresses = [...new Set([...avis.values()].map((a) => a.emp))];
+    if (adresses.length < TEMOINS_REQUIS) { rapport.statut = 'en attente d’un 2e signalement'; return; }
+    const cles = clesDeBan(fiche, adresses);
+    for (const a of avis.values()) { a.rapport.statut = 'banni 2 h (auto)'; a.rapport.cles = cles; }
+    temoins.delete(lui);
+    bannir(cles);
+  });
+
+  /* --- Boîte à suggestions : texte libre, limité en cadence, jamais lié à une discussion --- */
+  socket.on('suggestion', (donnees, ack) => {
+    let resultat;
+    try { resultat = enregistrerSuggestion(user, donnees); } catch (err) { console.error('[waxtaan] Suggestion :', err); resultat = { ok: false, raison: 'erreur' }; }
+    if (typeof ack === 'function') ack(resultat);
   });
 
   /* --- Reprise de la dernière discussion : il faut l'accord des deux --- */
@@ -1753,7 +2352,7 @@ io.on('connection', (socket) => {
     const cible = users.get(r.avec);
     const rc = recents.get(r.avec);
     if (!rc || rc.avec !== user.id || rc.fin <= Date.now() || finBan(user)
-        || (cible && (finBan(cible) || pairBloquee(paire(user.empreinte, cible.empreinte))))) {
+        || (cible && (finBan(cible) || pairBloquee(paire(cleDe(user), cleDe(cible)))))) {
       return socket.emit('reprise_etat', { etat: 'indispo' });
     }
     r.propose = true;
@@ -1844,7 +2443,7 @@ function nettoyerMemoire() {
 
     // 2. Données par utilisateur : cadence d'envoi, dernier partenaire, références orphelines
     for (const u of users.values()) {
-      u.horodatages = u.horodatages.filter((t) => maintenant - t < FLOOD_FENETRE_MS);
+      u.horodatages = u.horodatages.filter((t) => maintenant - t < GROUPE_FLOOD_MS);
       if (u.dernier && !users.has(u.dernier)) u.dernier = null;
       if (u.partner && !users.has(u.partner)) {
         u.partner = null;
@@ -1867,11 +2466,25 @@ function nettoyerMemoire() {
     for (const [cle, r] of reprises) if (r.exp <= maintenant) reprises.delete(cle);
 
     // 3 bis. Bans expirés, signalements de plus de 48 h, compteurs de signalements anciens
-    for (const [cle, fin] of bans) if (fin <= maintenant) bans.delete(cle);
+    let purge = false;
+    for (const [cle, x] of sanctions) if (x.fin <= maintenant) { sanctions.delete(cle); purge = true; }
+    for (const [cle, e] of signaleurs) {
+      if (e.protegeJusqua <= maintenant && e.quarantaineJusqua <= maintenant && e.dates.every((t) => maintenant - t > BLOCAGE_MS)) signaleurs.delete(cle);
+    }
+    if (purge) sauverBientot();
+    while (suggestions.length && maintenant - suggestions[suggestions.length - 1].date > SUGG_TTL_MS) suggestions.pop();
+    for (const [cle, l] of suggestionsParEmp) {
+      const gardes = l.filter((t) => maintenant - t < 24 * 3600 * 1000);
+      if (gardes.length) suggestionsParEmp.set(cle, gardes); else suggestionsParEmp.delete(cle);
+    }
     while (rapports.length && maintenant - rapports[rapports.length - 1].date > RAPPORT_TTL_MS) rapports.pop();
-    for (const [cible, m] of signalesParCible) {
-      for (const [emp, t] of m) if (maintenant - t > BLOCAGE_MS) m.delete(emp);
-      if (!m.size) signalesParCible.delete(cible);
+    for (const [cle, avis] of temoins) {
+      for (const [k, a] of avis) if (maintenant - a.t > BLOCAGE_MS) avis.delete(k);
+      if (!avis.size) temoins.delete(cle);
+    }
+    for (const g of groupes.values()) {
+      for (const id of g.membres) if (!users.has(id)) g.membres.delete(id);
+      if (!g.membres.size) groupes.delete(g.id);
     }
 
     // 4. File d'attente et journal des origines refusées
@@ -1897,7 +2510,11 @@ setInterval(nettoyerMemoire, 60 * 1000);
 /* ------------------------------------------------------------
  * 7. Démarrage
  * ---------------------------------------------------------- */
-server.listen(PORT, () => {
+// Render envoie SIGTERM avant de redéployer : on enregistre les sanctions avant de s'arrêter.
+for (const signal of ['SIGTERM', 'SIGINT']) {
+  process.once(signal, () => { sauver().finally(() => process.exit(0)); setTimeout(() => process.exit(0), 8000).unref(); });
+}
+chargerSanctions().finally(() => server.listen(PORT, () => {
   console.log(`Waxtaan est lancé sur http://localhost:${PORT}`);
   console.log(`Origines autorisées : ${ORIGINES_AUTORISEES.length ? ORIGINES_AUTORISEES.join(', ') : '(aucune, localhost uniquement)'}`);
-});
+}));

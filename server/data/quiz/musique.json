@@ -1,0 +1,1306 @@
+{
+ "domain": "musique",
+ "version": 1,
+ "questions": [
+  {
+   "id": "musique-001",
+   "difficulty": "medium",
+   "q": "Dans quelle langue chante surtout Baaba Maal ?",
+   "correct": "Le pulaar",
+   "wrong": [
+    "Le wolof",
+    "Le sérère",
+    "Le diola"
+   ],
+   "explain": "Il vient de la vallée du fleuve Sénégal.",
+   "anchor": "sn"
+  },
+  {
+   "id": "musique-002",
+   "difficulty": "medium",
+   "q": "Quel joueur de kora malien est célèbre dans le monde entier ?",
+   "correct": "Toumani Diabaté",
+   "wrong": [
+    "Salif Keïta",
+    "Ali Farka Touré",
+    "Amadou Bagayoko"
+   ],
+   "explain": "Il appartient à une longue lignée de griots.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-003",
+   "difficulty": "easy",
+   "q": "Quel chanteur est surnommé « le roi de la pop » ?",
+   "correct": "Michael Jackson",
+   "wrong": [
+    "Prince",
+    "Elvis Presley",
+    "Justin Timberlake"
+   ],
+   "explain": "Il est l’auteur de l’album Thriller.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-004",
+   "difficulty": "medium",
+   "q": "Quelle chanteuse sud-africaine est surnommée « Mama Africa » ?",
+   "correct": "Miriam Makeba",
+   "wrong": [
+    "Brenda Fassie",
+    "Yvonne Chaka Chaka",
+    "Letta Mbulu"
+   ],
+   "explain": "Elle a été l’une des voix de la lutte contre l’apartheid.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-005",
+   "difficulty": "easy",
+   "q": "Combien de cordes a une guitare classique ?",
+   "correct": "6",
+   "wrong": [
+    "4",
+    "5",
+    "7"
+   ],
+   "explain": "Elles sont accordées en mi, la, ré, sol, si, mi.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-006",
+   "difficulty": "medium",
+   "q": "Quelle ville américaine est considérée comme le berceau du jazz ?",
+   "correct": "La Nouvelle-Orléans",
+   "wrong": [
+    "New York",
+    "Chicago",
+    "Memphis"
+   ],
+   "explain": "Louis Armstrong y est né.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-007",
+   "difficulty": "medium",
+   "q": "Quel compositeur a écrit « La Flûte enchantée » ?",
+   "correct": "Wolfgang Amadeus Mozart",
+   "wrong": [
+    "Ludwig van Beethoven",
+    "Joseph Haydn",
+    "Giuseppe Verdi"
+   ],
+   "explain": "L’opéra date de 1791.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-008",
+   "difficulty": "medium",
+   "q": "Qui a chanté « Shape of You » ?",
+   "correct": "Ed Sheeran",
+   "wrong": [
+    "Harry Styles",
+    "Justin Bieber",
+    "Sam Smith"
+   ],
+   "explain": "Le titre est sorti en 2017.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-009",
+   "difficulty": "hard",
+   "q": "Quel album de Burna Boy a remporté un Grammy en 2021 ?",
+   "correct": "Twice as Tall",
+   "wrong": [
+    "African Giant",
+    "Love, Damini",
+    "Outside"
+   ],
+   "explain": "Il a gagné dans la catégorie meilleur album de musique du monde.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-010",
+   "difficulty": "medium",
+   "q": "Quel rappeur a remporté le prix Pulitzer de musique en 2018 ?",
+   "correct": "Kendrick Lamar",
+   "wrong": [
+    "Jay-Z",
+    "Kanye West",
+    "Drake"
+   ],
+   "explain": "Il l’a obtenu pour l’album DAMN.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-011",
+   "difficulty": "medium",
+   "q": "Quel couple de musiciens aveugles maliens a enregistré « Dimanche à Bamako » ?",
+   "correct": "Amadou et Mariam",
+   "wrong": [
+    "Les Ambassadeurs",
+    "Le Rail Band",
+    "Les Têtes Brûlées"
+   ],
+   "explain": "L’album a été produit par Manu Chao.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-012",
+   "difficulty": "medium",
+   "q": "Quelle artiste chante en duo avec Youssou N’Dour sur « 7 Seconds » ?",
+   "correct": "Neneh Cherry",
+   "wrong": [
+    "Sinéad O’Connor",
+    "Annie Lennox",
+    "Tracy Chapman"
+   ],
+   "explain": "Le tube est sorti en 1994.",
+   "anchor": "sn"
+  },
+  {
+   "id": "musique-013",
+   "difficulty": "hard",
+   "q": "En quelle année est mort Bob Marley ?",
+   "correct": "1981",
+   "wrong": [
+    "1979",
+    "1983",
+    "1985"
+   ],
+   "explain": "Il est mort d’un cancer à 36 ans.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-014",
+   "difficulty": "medium",
+   "q": "Quelle chanteuse cubaine est surnommée « la reine de la salsa » ?",
+   "correct": "Celia Cruz",
+   "wrong": [
+    "Gloria Estefan",
+    "Shakira",
+    "La Lupe"
+   ],
+   "explain": "Sa phrase fétiche était « ¡Azúcar! ».",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-015",
+   "difficulty": "medium",
+   "q": "Quelle chanteuse est originaire de Colombie ?",
+   "correct": "Shakira",
+   "wrong": [
+    "Jennifer Lopez",
+    "Selena Gomez",
+    "Rihanna"
+   ],
+   "explain": "Elle est née à Barranquilla.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-016",
+   "difficulty": "medium",
+   "q": "Quel chanteur nigérian est surnommé « Black President » ?",
+   "correct": "Fela Kuti",
+   "wrong": [
+    "King Sunny Adé",
+    "Femi Kuti",
+    "2Baba"
+   ],
+   "explain": "Il a été un opposant célèbre à la dictature.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-017",
+   "difficulty": "medium",
+   "q": "Quel tambour d’aisselle est surnommé « tambour parlant » ?",
+   "correct": "Le tama",
+   "wrong": [
+    "Le djembé",
+    "Le sabar",
+    "Le bougarabou"
+   ],
+   "explain": "On peut en tirer des sons qui imitent la voix.",
+   "anchor": "sn"
+  },
+  {
+   "id": "musique-018",
+   "difficulty": "medium",
+   "q": "Quel chanteur a sorti l’album « Né la thiass » en 1996 ?",
+   "correct": "Cheikh Lô",
+   "wrong": [
+    "Ismaël Lô",
+    "Baaba Maal",
+    "Omar Pène"
+   ],
+   "explain": "Cet album a fait connaître Cheikh Lô à l’étranger.",
+   "anchor": "sn"
+  },
+  {
+   "id": "musique-019",
+   "difficulty": "hard",
+   "q": "Quelle chanteuse est surnommée « la Diva aux pieds nus » ?",
+   "correct": "Cesária Évora",
+   "wrong": [
+    "Miriam Makeba",
+    "Angélique Kidjo",
+    "Oumou Sangaré"
+   ],
+   "explain": "Elle chantait la morna capverdienne.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-020",
+   "difficulty": "medium",
+   "q": "Qui a chanté « What a Wonderful World » ?",
+   "correct": "Louis Armstrong",
+   "wrong": [
+    "Ray Charles",
+    "Nat King Cole",
+    "Frank Sinatra"
+   ],
+   "explain": "La chanson date de 1967.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-021",
+   "difficulty": "medium",
+   "q": "Quelle ville accueille le festival de jazz le plus connu du Sénégal ?",
+   "correct": "Saint-Louis",
+   "wrong": [
+    "Dakar",
+    "Thiès",
+    "Ziguinchor"
+   ],
+   "explain": "Il se tient à Saint-Louis depuis 1993.",
+   "anchor": "sn"
+  },
+  {
+   "id": "musique-022",
+   "difficulty": "medium",
+   "q": "De quelle région du sud du Sénégal sont originaires les frères Touré Kunda ?",
+   "correct": "La Casamance",
+   "wrong": [
+    "Le Saloum",
+    "Le Fouta",
+    "Le Sénégal oriental"
+   ],
+   "explain": "Ils sont nés à Ziguinchor.",
+   "anchor": "sn"
+  },
+  {
+   "id": "musique-023",
+   "difficulty": "medium",
+   "q": "Dans quel pays est né le coupé-décalé ?",
+   "correct": "En Côte d’Ivoire",
+   "wrong": [
+    "Au Cameroun",
+    "En RD Congo",
+    "Au Gabon"
+   ],
+   "explain": "Il est apparu au début des années 2000 dans la diaspora ivoirienne à Paris.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-024",
+   "difficulty": "medium",
+   "q": "Quel album des Beatles montre les musiciens sur un passage piéton ?",
+   "correct": "Abbey Road",
+   "wrong": [
+    "Revolver",
+    "Help!",
+    "Let It Be"
+   ],
+   "explain": "Il est sorti en 1969.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-025",
+   "difficulty": "hard",
+   "q": "Quel pays est à l’origine du rai ?",
+   "correct": "L’Algérie",
+   "wrong": [
+    "Le Maroc",
+    "La Tunisie",
+    "L’Égypte"
+   ],
+   "explain": "Cheb Khaled en est l’une des figures.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-026",
+   "difficulty": "medium",
+   "q": "Quel DJ français a signé « Titanium » avec Sia ?",
+   "correct": "David Guetta",
+   "wrong": [
+    "Martin Solveig",
+    "Bob Sinclar",
+    "Cédric Gervais"
+   ],
+   "explain": "Le titre est sorti en 2011.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-027",
+   "difficulty": "medium",
+   "q": "Quelle chanteuse a chanté « Essence » avec Wizkid ?",
+   "correct": "Tems",
+   "wrong": [
+    "Ayra Starr",
+    "Yemi Alade",
+    "Simi"
+   ],
+   "explain": "Le titre est sorti en 2020.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-028",
+   "difficulty": "medium",
+   "q": "De quel pays est originaire Luis Fonsi, auteur de « Despacito » ?",
+   "correct": "De Porto Rico",
+   "wrong": [
+    "De Colombie",
+    "De Cuba",
+    "Du Mexique"
+   ],
+   "explain": "Le titre est sorti en 2017.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-029",
+   "difficulty": "medium",
+   "q": "De quel pays est originaire le père de Stromae ?",
+   "correct": "Du Rwanda",
+   "wrong": [
+    "Du Congo",
+    "Du Burundi",
+    "Du Sénégal"
+   ],
+   "explain": "Stromae est né à Bruxelles d’un père rwandais.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-030",
+   "difficulty": "medium",
+   "q": "Quel chanteur ivoirien a sorti l’album « Françafrique » en 2002 ?",
+   "correct": "Tiken Jah Fakoly",
+   "wrong": [
+    "Alpha Blondy",
+    "DJ Arafat",
+    "Magic System"
+   ],
+   "explain": "Cet album de reggae critique les relations entre la France et l’Afrique.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-031",
+   "difficulty": "medium",
+   "q": "Quel groupe français de musique électronique a chanté « Get Lucky » ?",
+   "correct": "Daft Punk",
+   "wrong": [
+    "Justice",
+    "Air",
+    "Cassius"
+   ],
+   "explain": "Le tube est sorti en 2013 avec Pharrell Williams.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-032",
+   "difficulty": "medium",
+   "q": "Quelle chanteuse sud-africaine a gagné le Grammy de la meilleure performance musicale africaine avec « Water » ?",
+   "correct": "Tyla",
+   "wrong": [
+    "Tems",
+    "Ayra Starr",
+    "Yemi Alade"
+   ],
+   "explain": "C’était la première édition de cette catégorie, en 2024.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-033",
+   "difficulty": "medium",
+   "q": "Quelle chanteuse française d’origine malienne a signé « Djadja » ?",
+   "correct": "Aya Nakamura",
+   "wrong": [
+    "Yseult",
+    "Shay",
+    "Angèle"
+   ],
+   "explain": "Le titre est sorti en 2018.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-034",
+   "difficulty": "medium",
+   "q": "Dans quel pays est né l’amapiano ?",
+   "correct": "En Afrique du Sud",
+   "wrong": [
+    "Au Nigeria",
+    "Au Ghana",
+    "Au Kenya"
+   ],
+   "explain": "Il est apparu dans les années 2010.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-035",
+   "difficulty": "medium",
+   "q": "Quel rappeur a gagné l’Oscar de la meilleure chanson avec « Lose Yourself » ?",
+   "correct": "Eminem",
+   "wrong": [
+    "Jay-Z",
+    "Snoop Dogg",
+    "50 Cent"
+   ],
+   "explain": "La chanson vient du film « 8 Mile ».",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-036",
+   "difficulty": "medium",
+   "q": "De quelle ville sénégalaise est originaire l’Orchestra Baobab ?",
+   "correct": "Dakar",
+   "wrong": [
+    "Saint-Louis",
+    "Thiès",
+    "Kaolack"
+   ],
+   "explain": "Le groupe a été fondé à Dakar dans les années 1970.",
+   "anchor": "sn"
+  },
+  {
+   "id": "musique-037",
+   "difficulty": "medium",
+   "q": "Quel compositeur a écrit la « Neuvième symphonie » avec l’« Ode à la joie » ?",
+   "correct": "Ludwig van Beethoven",
+   "wrong": [
+    "Wolfgang Amadeus Mozart",
+    "Johann Sebastian Bach",
+    "Joseph Haydn"
+   ],
+   "explain": "Beethoven était presque sourd quand il l’a composée.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-038",
+   "difficulty": "medium",
+   "q": "Quelle chanteuse a chanté « Rolling in the Deep » ?",
+   "correct": "Adele",
+   "wrong": [
+    "Duffy",
+    "Amy Winehouse",
+    "Florence Welch"
+   ],
+   "explain": "Le titre est sorti en 2010.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-039",
+   "difficulty": "medium",
+   "q": "Quelle chanteuse a sorti l’album « 25 » avec « Hello » ?",
+   "correct": "Adele",
+   "wrong": [
+    "Amy Winehouse",
+    "Dua Lipa",
+    "Lana Del Rey"
+   ],
+   "explain": "L’album est sorti en 2015.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-040",
+   "difficulty": "medium",
+   "q": "Quel instrument est un xylophone à calebasses ?",
+   "correct": "Le balafon",
+   "wrong": [
+    "La kora",
+    "Le tama",
+    "Le djembé"
+   ],
+   "explain": "Il est joué dans toute l’Afrique de l’Ouest.",
+   "anchor": "sn"
+  },
+  {
+   "id": "musique-041",
+   "difficulty": "medium",
+   "q": "De quel pays vient le groupe ABBA ?",
+   "correct": "De la Suède",
+   "wrong": [
+    "De la Norvège",
+    "Du Danemark",
+    "De la Finlande"
+   ],
+   "explain": "Le groupe s’est formé à Stockholm en 1972.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-042",
+   "difficulty": "medium",
+   "q": "Quel musicien malien est surnommé « la voix d’or de l’Afrique » ?",
+   "correct": "Salif Keïta",
+   "wrong": [
+    "Toumani Diabaté",
+    "Ali Farka Touré",
+    "Oumou Sangaré"
+   ],
+   "explain": "Il est connu pour son album « Soro ».",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-043",
+   "difficulty": "hard",
+   "q": "Quel album de Youssou N’Dour a remporté un Grammy Award en 2005 ?",
+   "correct": "Egypt",
+   "wrong": [
+    "Set",
+    "Joko",
+    "Rokku Mi Rokka"
+   ],
+   "explain": "Il a obtenu le Grammy du meilleur album de musique du monde contemporaine.",
+   "anchor": "sn"
+  },
+  {
+   "id": "musique-044",
+   "difficulty": "hard",
+   "q": "Quel chanteur algérien est connu pour « Aïcha » ?",
+   "correct": "Khaled",
+   "wrong": [
+    "Cheb Mami",
+    "Rachid Taha",
+    "Faudel"
+   ],
+   "explain": "La chanson est de Jean-Jacques Goldman.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-045",
+   "difficulty": "easy",
+   "q": "Quelle chanteuse a chanté « Halo » ?",
+   "correct": "Beyoncé",
+   "wrong": [
+    "Rihanna",
+    "Adele",
+    "Shakira"
+   ],
+   "explain": "La chanson est sortie en 2008.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-046",
+   "difficulty": "medium",
+   "q": "Quel chanteur est connu comme « le roi du rock and roll » ?",
+   "correct": "Elvis Presley",
+   "wrong": [
+    "Chuck Berry",
+    "Little Richard",
+    "Jerry Lee Lewis"
+   ],
+   "explain": "Il habitait à Graceland, à Memphis.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-047",
+   "difficulty": "medium",
+   "q": "Quelle chanteuse a sorti l’album « Lemonade » en 2016 ?",
+   "correct": "Beyoncé",
+   "wrong": [
+    "Rihanna",
+    "Adele",
+    "Solange"
+   ],
+   "explain": "Il est sorti avec un film musical.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-048",
+   "difficulty": "medium",
+   "q": "Quel instrument à cordes pincées est l’ancêtre du banjo chez les Wolofs ?",
+   "correct": "Le xalam",
+   "wrong": [
+    "La kora",
+    "Le tama",
+    "Le bolon"
+   ],
+   "explain": "Le xalam est un luth à cinq cordes.",
+   "anchor": "sn"
+  },
+  {
+   "id": "musique-049",
+   "difficulty": "medium",
+   "q": "Quel Camerounais est l’auteur de « Soul Makossa » ?",
+   "correct": "Manu Dibango",
+   "wrong": [
+    "Salif Keïta",
+    "Fela Kuti",
+    "Hugh Masekela"
+   ],
+   "explain": "La chanson est sortie en 1972.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-050",
+   "difficulty": "hard",
+   "q": "De quel pays vient la chanteuse Cesária Évora ?",
+   "correct": "Du Cap-Vert",
+   "wrong": [
+    "De Guinée-Bissau",
+    "De São Tomé",
+    "D’Angola"
+   ],
+   "explain": "Elle est née à Mindelo.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-051",
+   "difficulty": "medium",
+   "q": "Quel chanteur coréen a sorti « Gangnam Style » en 2012 ?",
+   "correct": "PSY",
+   "wrong": [
+    "Rain",
+    "G-Dragon",
+    "Taeyang"
+   ],
+   "explain": "Le clip a été la première vidéo à dépasser le milliard de vues sur YouTube.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-052",
+   "difficulty": "hard",
+   "q": "Quel album de 1991 contient « Smells Like Teen Spirit » ?",
+   "correct": "Nevermind",
+   "wrong": [
+    "In Utero",
+    "Ten",
+    "Badmotorfinger"
+   ],
+   "explain": "C’est l’album de Nirvana qui a lancé le grunge.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-053",
+   "difficulty": "easy",
+   "q": "Quel chanteur belge est l’auteur de « Papaoutai » ?",
+   "correct": "Stromae",
+   "wrong": [
+    "Angèle",
+    "Damso",
+    "Gims"
+   ],
+   "explain": "La chanson est sortie en 2013.",
+   "anchor": "fr"
+  },
+  {
+   "id": "musique-054",
+   "difficulty": "hard",
+   "q": "Quel compositeur a écrit « Le Sacre du printemps » ?",
+   "correct": "Igor Stravinsky",
+   "wrong": [
+    "Maurice Ravel",
+    "Claude Debussy",
+    "Sergueï Prokofiev"
+   ],
+   "explain": "La création en 1913 à Paris a provoqué un scandale.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-055",
+   "difficulty": "hard",
+   "q": "Quel pays a donné naissance au genre musical du highlife ?",
+   "correct": "Le Ghana",
+   "wrong": [
+    "Le Nigeria",
+    "Le Kenya",
+    "La Côte d’Ivoire"
+   ],
+   "explain": "Il est apparu sur la côte ouest-africaine au XXe siècle.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-056",
+   "difficulty": "easy",
+   "q": "Dans quel quartier de New York est né le hip-hop dans les années 1970 ?",
+   "correct": "Le Bronx",
+   "wrong": [
+    "Harlem",
+    "Brooklyn",
+    "Queens"
+   ],
+   "explain": "Il est né dans les fêtes de quartier du sud du Bronx.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-057",
+   "difficulty": "hard",
+   "q": "Quelle vidéo YouTube a été la première à dépasser le milliard de vues ?",
+   "correct": "Gangnam Style",
+   "wrong": [
+    "Baby",
+    "Despacito",
+    "See You Again"
+   ],
+   "explain": "Elle a franchi ce seuil en décembre 2012.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-058",
+   "difficulty": "hard",
+   "q": "Dans quelle ville est né Michael Jackson ?",
+   "correct": "Gary, dans l’Indiana",
+   "wrong": [
+    "Detroit",
+    "Chicago",
+    "Los Angeles"
+   ],
+   "explain": "Il a grandi avec ses frères dans les Jackson 5.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-059",
+   "difficulty": "medium",
+   "q": "Quel chanteur est le leader du groupe Queen ?",
+   "correct": "Freddie Mercury",
+   "wrong": [
+    "Roger Taylor",
+    "Brian May",
+    "John Deacon"
+   ],
+   "explain": "Il est né à Zanzibar.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-060",
+   "difficulty": "hard",
+   "q": "En quelle année est sorti « The Dark Side of the Moon » de Pink Floyd ?",
+   "correct": "1973",
+   "wrong": [
+    "1971",
+    "1975",
+    "1977"
+   ],
+   "explain": "La pochette au prisme est devenue célèbre.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-061",
+   "difficulty": "easy",
+   "q": "Quel artiste américano-sénégalais a chanté « Smack That » ?",
+   "correct": "Akon",
+   "wrong": [
+    "Wyclef Jean",
+    "Rick Ross",
+    "Pitbull"
+   ],
+   "explain": "Akon a grandi en partie au Sénégal.",
+   "anchor": "sn"
+  },
+  {
+   "id": "musique-062",
+   "difficulty": "medium",
+   "q": "Quel trompettiste a enregistré « Kind of Blue » en 1959 ?",
+   "correct": "Miles Davis",
+   "wrong": [
+    "Louis Armstrong",
+    "Dizzy Gillespie",
+    "Chet Baker"
+   ],
+   "explain": "L’album est l’un des plus vendus de l’histoire du jazz.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-063",
+   "difficulty": "easy",
+   "q": "Quel groupe britannique a chanté « Yesterday » ?",
+   "correct": "Les Beatles",
+   "wrong": [
+    "Les Rolling Stones",
+    "Queen",
+    "Pink Floyd"
+   ],
+   "explain": "La chanson est de Paul McCartney.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-064",
+   "difficulty": "medium",
+   "q": "Quel pays est le berceau de la rumba congolaise avec Kinshasa et Brazzaville ?",
+   "correct": "Les deux Congo",
+   "wrong": [
+    "Le Gabon",
+    "Le Cameroun",
+    "L’Angola"
+   ],
+   "explain": "La rumba congolaise est inscrite au patrimoine immatériel de l’UNESCO depuis 2021.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-065",
+   "difficulty": "medium",
+   "q": "Quel groupe a chanté « Smells Like Teen Spirit » ?",
+   "correct": "Nirvana",
+   "wrong": [
+    "Pearl Jam",
+    "Soundgarden",
+    "Foo Fighters"
+   ],
+   "explain": "Le titre est sorti en 1991.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-066",
+   "difficulty": "easy",
+   "q": "Quel chanteur est l’icône du reggae jamaïcain ?",
+   "correct": "Bob Marley",
+   "wrong": [
+    "Peter Tosh",
+    "Jimmy Cliff",
+    "Burning Spear"
+   ],
+   "explain": "Il est connu pour « No Woman, No Cry » et « One Love ».",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-067",
+   "difficulty": "medium",
+   "q": "Quel groupe de mbalax a été dirigé par Omar Pène ?",
+   "correct": "Le Super Diamono",
+   "wrong": [
+    "Le Raam Daan",
+    "Le Xalam",
+    "Les Frères Guissé"
+   ],
+   "explain": "Omar Pène en est la voix principale.",
+   "anchor": "sn"
+  },
+  {
+   "id": "musique-068",
+   "difficulty": "medium",
+   "q": "Quel instrument Jimi Hendrix a-t-il rendu légendaire ?",
+   "correct": "La guitare électrique",
+   "wrong": [
+    "La basse",
+    "Le saxophone",
+    "Le violon"
+   ],
+   "explain": "Il jouait de la guitare en gaucher, retournée.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-069",
+   "difficulty": "medium",
+   "q": "De quel pays était Frédéric Chopin ?",
+   "correct": "De la Pologne",
+   "wrong": [
+    "De la France",
+    "De l’Autriche",
+    "De la Hongrie"
+   ],
+   "explain": "Il a vécu à Paris à partir de 1831.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-070",
+   "difficulty": "medium",
+   "q": "Quel groupe pionnier du hip-hop sénégalais réunit Didier Awadi et Duggy-Tee ?",
+   "correct": "Positive Black Soul",
+   "wrong": [
+    "Daara J",
+    "Pee Froiss",
+    "Bideew Bu Bess"
+   ],
+   "explain": "Il est né à Dakar à la fin des années 1980.",
+   "anchor": "sn"
+  },
+  {
+   "id": "musique-071",
+   "difficulty": "easy",
+   "q": "Quel tambour est au cœur des rythmes du mbalax ?",
+   "correct": "Le sabar",
+   "wrong": [
+    "Le djembé",
+    "Le bougarabou",
+    "Le balafon"
+   ],
+   "explain": "Le sabar se joue avec une main et une baguette.",
+   "anchor": "sn"
+  },
+  {
+   "id": "musique-072",
+   "difficulty": "hard",
+   "q": "Qui a produit « Dimanche à Bamako » d’Amadou et Mariam ?",
+   "correct": "Manu Chao",
+   "wrong": [
+    "Damon Albarn",
+    "Sting",
+    "Peter Gabriel"
+   ],
+   "explain": "L’album est sorti en 2004.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-073",
+   "difficulty": "medium",
+   "q": "Quel album de Youssou N’Dour est sorti en 1990, avec un titre wolof signifiant « propre » ?",
+   "correct": "Set",
+   "wrong": [
+    "Immigrés",
+    "Eyes Open",
+    "Rokku Mi Rokka"
+   ],
+   "explain": "Le titre « Set » évoque la propreté et la clarté.",
+   "anchor": "sn"
+  },
+  {
+   "id": "musique-074",
+   "difficulty": "medium",
+   "q": "Quel genre musical est le plus associé à la scène populaire sénégalaise ?",
+   "correct": "Le mbalax",
+   "wrong": [
+    "Le zouk",
+    "Le highlife",
+    "Le rai"
+   ],
+   "explain": "Le mbalax mêle sabar, guitares, cuivres et claviers.",
+   "anchor": "sn"
+  },
+  {
+   "id": "musique-075",
+   "difficulty": "hard",
+   "q": "Quel pays est le berceau de la bossa nova ?",
+   "correct": "Le Brésil",
+   "wrong": [
+    "Cuba",
+    "L’Argentine",
+    "Le Portugal"
+   ],
+   "explain": "Elle est née à la fin des années 1950 à Rio de Janeiro.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-076",
+   "difficulty": "medium",
+   "q": "Quel chanteur dirigeait le groupe Raam Daan ?",
+   "correct": "Thione Seck",
+   "wrong": [
+    "Omar Pène",
+    "Pape Diouf",
+    "Assane Ndiaye"
+   ],
+   "explain": "Il a introduit des sonorités orientales dans le mbalax.",
+   "anchor": "sn"
+  },
+  {
+   "id": "musique-077",
+   "difficulty": "hard",
+   "q": "En quelle année est sorti l’album « Thriller » de Michael Jackson ?",
+   "correct": "1982",
+   "wrong": [
+    "1979",
+    "1984",
+    "1987"
+   ],
+   "explain": "L’album est sorti en novembre 1982.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-078",
+   "difficulty": "medium",
+   "q": "Quel genre musical Fela Kuti a-t-il inventé ?",
+   "correct": "L’afrobeat",
+   "wrong": [
+    "Le highlife",
+    "Le juju",
+    "Le makossa"
+   ],
+   "explain": "Il a mêlé jazz, funk et rythmes yoruba.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-079",
+   "difficulty": "easy",
+   "q": "Quel genre musical est popularisé par Burna Boy et Wizkid ?",
+   "correct": "L’afrobeats",
+   "wrong": [
+    "Le mbalax",
+    "Le coupé-décalé",
+    "Le highlife"
+   ],
+   "explain": "Ne pas confondre avec l’afrobeat de Fela Kuti.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-080",
+   "difficulty": "easy",
+   "q": "Quel instrument des griots mandingues possède 21 cordes ?",
+   "correct": "La kora",
+   "wrong": [
+    "Le balafon",
+    "Le djembé",
+    "Le tama"
+   ],
+   "explain": "La kora est une harpe-luth à calebasse.",
+   "anchor": "sn"
+  },
+  {
+   "id": "musique-081",
+   "difficulty": "medium",
+   "q": "Quelle chanteuse française est connue pour « La Vie en rose » ?",
+   "correct": "Édith Piaf",
+   "wrong": [
+    "Dalida",
+    "Barbara",
+    "Juliette Gréco"
+   ],
+   "explain": "La chanson date de 1947.",
+   "anchor": "fr"
+  },
+  {
+   "id": "musique-082",
+   "difficulty": "hard",
+   "q": "Quel rappeur américain a sorti l’album « Illmatic » en 1994 ?",
+   "correct": "Nas",
+   "wrong": [
+    "Jay-Z",
+    "The Notorious B.I.G.",
+    "Tupac"
+   ],
+   "explain": "Il est considéré comme un classique du hip-hop.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-083",
+   "difficulty": "medium",
+   "q": "Quel groupe accompagnait Bob Marley ?",
+   "correct": "The Wailers",
+   "wrong": [
+    "The Skatalites",
+    "Black Uhuru",
+    "Third World"
+   ],
+   "explain": "Le groupe s’est formé dans les années 1960.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-084",
+   "difficulty": "medium",
+   "q": "Quel album de Michael Jackson est l’un des plus vendus de l’histoire ?",
+   "correct": "Thriller",
+   "wrong": [
+    "Bad",
+    "Dangerous",
+    "Off the Wall"
+   ],
+   "explain": "Il est sorti en 1982.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-085",
+   "difficulty": "easy",
+   "q": "Quelle star sénégalaise est le plus souvent présentée comme le visage du mbalax dans le monde ?",
+   "correct": "Youssou N’Dour",
+   "wrong": [
+    "Ismaël Lô",
+    "Baaba Maal",
+    "Thione Seck"
+   ],
+   "explain": "Il est la figure la plus connue de la musique sénégalaise dans le monde.",
+   "anchor": "sn"
+  },
+  {
+   "id": "musique-086",
+   "difficulty": "medium",
+   "q": "Quelle chaîne de télévision sénégalaise appartient au groupe de Youssou N’Dour ?",
+   "correct": "TFM",
+   "wrong": [
+    "2STV",
+    "RTS1",
+    "Walf TV"
+   ],
+   "explain": "Elle appartient au groupe Futurs Médias.",
+   "anchor": "sn"
+  },
+  {
+   "id": "musique-087",
+   "difficulty": "easy",
+   "q": "Quel instrument à clavier possède 88 touches ?",
+   "correct": "Le piano",
+   "wrong": [
+    "L’orgue",
+    "L’accordéon",
+    "Le clavecin"
+   ],
+   "explain": "Il compte 52 touches blanches et 36 noires.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-088",
+   "difficulty": "medium",
+   "q": "Quel tambour, en forme de calice, se joue à mains nues ?",
+   "correct": "Le djembé",
+   "wrong": [
+    "Le sabar",
+    "Le tama",
+    "Le bougarabou"
+   ],
+   "explain": "Il vient de la tradition mandingue.",
+   "anchor": "sn"
+  },
+  {
+   "id": "musique-089",
+   "difficulty": "medium",
+   "q": "Quel chanteur est le fils de Thione Seck ?",
+   "correct": "Wally Seck",
+   "wrong": [
+    "Pape Diouf",
+    "Mbaye Dièye Faye",
+    "Baaba Maal"
+   ],
+   "explain": "Wally Seck est l’une des stars du mbalax actuel.",
+   "anchor": "sn"
+  },
+  {
+   "id": "musique-090",
+   "difficulty": "medium",
+   "q": "Quelle chanteuse est originaire de la Barbade ?",
+   "correct": "Rihanna",
+   "wrong": [
+    "Beyoncé",
+    "Shakira",
+    "Alicia Keys"
+   ],
+   "explain": "Elle est née à Saint Michael.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-091",
+   "difficulty": "easy",
+   "q": "Comment s’appelle le groupe de Youssou N’Dour ?",
+   "correct": "Le Super Étoile de Dakar",
+   "wrong": [
+    "L’Orchestra Baobab",
+    "Le Xalam",
+    "Touré Kunda"
+   ],
+   "explain": "Le groupe existe depuis le début des années 1980.",
+   "anchor": "sn"
+  },
+  {
+   "id": "musique-092",
+   "difficulty": "medium",
+   "q": "Quelle chanteuse est surnommée « la reine de la pop » ?",
+   "correct": "Madonna",
+   "wrong": [
+    "Lady Gaga",
+    "Britney Spears",
+    "Whitney Houston"
+   ],
+   "explain": "Elle a débuté dans les années 1980.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-093",
+   "difficulty": "medium",
+   "q": "De quelle ville anglaise viennent les Beatles ?",
+   "correct": "Liverpool",
+   "wrong": [
+    "Manchester",
+    "Londres",
+    "Birmingham"
+   ],
+   "explain": "Ils se sont formés dans les années 1960.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-094",
+   "difficulty": "hard",
+   "q": "Quel album de Queen contient « Bohemian Rhapsody » ?",
+   "correct": "A Night at the Opera",
+   "wrong": [
+    "Sheer Heart Attack",
+    "News of the World",
+    "Jazz"
+   ],
+   "explain": "Il est sorti en 1975.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-095",
+   "difficulty": "medium",
+   "q": "Quel pays d’Amérique latine a fortement influencé le son de l’Orchestra Baobab ?",
+   "correct": "Cuba",
+   "wrong": [
+    "Le Brésil",
+    "La Colombie",
+    "Le Mexique"
+   ],
+   "explain": "Le groupe mêle rythmes afro-cubains et traditions casamançaises.",
+   "anchor": "sn"
+  },
+  {
+   "id": "musique-096",
+   "difficulty": "medium",
+   "q": "Quelle chanteuse béninoise est ambassadrice de bonne volonté de l’UNICEF ?",
+   "correct": "Angélique Kidjo",
+   "wrong": [
+    "Rokia Traoré",
+    "Oumou Sangaré",
+    "Aya Nakamura"
+   ],
+   "explain": "Elle chante en fon, en yoruba, en français et en anglais.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-097",
+   "difficulty": "medium",
+   "q": "Quel pianiste de jazz joue sur « Take Five » avec son quartet ?",
+   "correct": "Dave Brubeck",
+   "wrong": [
+    "Thelonious Monk",
+    "Duke Ellington",
+    "Bill Evans"
+   ],
+   "explain": "Le morceau est de Paul Desmond et date de 1959.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-098",
+   "difficulty": "hard",
+   "q": "Quel compositeur italien a écrit « La Traviata » ?",
+   "correct": "Giuseppe Verdi",
+   "wrong": [
+    "Giacomo Puccini",
+    "Gioachino Rossini",
+    "Vincenzo Bellini"
+   ],
+   "explain": "L’opéra date de 1853.",
+   "anchor": "intl"
+  },
+  {
+   "id": "musique-099",
+   "difficulty": "easy",
+   "q": "Quel chanteur sénégalais joue de l’harmonica ?",
+   "correct": "Ismaël Lô",
+   "wrong": [
+    "Youssou N’Dour",
+    "Baaba Maal",
+    "Thione Seck"
+   ],
+   "explain": "Il est aussi guitariste.",
+   "anchor": "sn"
+  },
+  {
+   "id": "musique-100",
+   "difficulty": "hard",
+   "q": "Comment Fela Kuti appelait-il sa communauté de Lagos, proclamée république indépendante ?",
+   "correct": "La Kalakuta Republic",
+   "wrong": [
+    "Zombie Land",
+    "Africa 70",
+    "Afrika Shrine"
+   ],
+   "explain": "La communauté a été détruite par l’armée en 1977.",
+   "anchor": "intl"
+  }
+ ]
+}

@@ -1,0 +1,1306 @@
+{
+ "domain": "sport",
+ "version": 1,
+ "questions": [
+  {
+   "id": "sport-001",
+   "difficulty": "medium",
+   "q": "Qui a marqué le but décisif de la finale du Mondial 2010 ?",
+   "correct": "Andrés Iniesta",
+   "wrong": [
+    "Xavi",
+    "David Villa",
+    "Fernando Torres"
+   ],
+   "explain": "L’Espagne a battu les Pays-Bas 1-0 en prolongation.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-002",
+   "difficulty": "medium",
+   "q": "Quel club détient le record de victoires en Ligue des champions ?",
+   "correct": "Le Real Madrid",
+   "wrong": [
+    "L’AC Milan",
+    "Le Bayern Munich",
+    "Liverpool"
+   ],
+   "explain": "Le Real Madrid l’a gagnée 15 fois jusqu’en 2024.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-003",
+   "difficulty": "medium",
+   "q": "Contre quelle équipe le Sénégal a-t-il battu 1-0 lors du match d’ouverture du Mondial 2002 ?",
+   "correct": "La France",
+   "wrong": [
+    "Le Danemark",
+    "L’Uruguay",
+    "La Turquie"
+   ],
+   "explain": "Papa Bouba Diop a marqué l’unique but.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-004",
+   "difficulty": "medium",
+   "q": "Quel club français a gagné la Ligue des champions en 1993 ?",
+   "correct": "L’Olympique de Marseille",
+   "wrong": [
+    "Le PSG",
+    "L’AS Monaco",
+    "L’Olympique lyonnais"
+   ],
+   "explain": "L’OM a battu le Milan AC 1-0 à Munich.",
+   "anchor": "fr"
+  },
+  {
+   "id": "sport-005",
+   "difficulty": "hard",
+   "q": "Quelle équipe a gagné la première Coupe du monde de rugby, en 1987 ?",
+   "correct": "La Nouvelle-Zélande",
+   "wrong": [
+    "L’Australie",
+    "La France",
+    "L’Afrique du Sud"
+   ],
+   "explain": "Elle a battu la France 29-9 en finale.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-006",
+   "difficulty": "medium",
+   "q": "Qui a remporté l’Euro 2020, disputé en 2021 ?",
+   "correct": "L’Italie",
+   "wrong": [
+    "L’Angleterre",
+    "L’Espagne",
+    "Le Danemark"
+   ],
+   "explain": "Les Italiens ont battu l’Angleterre aux tirs au but.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-007",
+   "difficulty": "easy",
+   "q": "Quel pays a remporté la Coupe du monde de football 2022 ?",
+   "correct": "L’Argentine",
+   "wrong": [
+    "La France",
+    "La Croatie",
+    "Le Maroc"
+   ],
+   "explain": "Elle a battu la France aux tirs au but à Lusail.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-008",
+   "difficulty": "easy",
+   "q": "Combien d’anneaux compte le logo olympique ?",
+   "correct": "5",
+   "wrong": [
+    "4",
+    "6",
+    "7"
+   ],
+   "explain": "Ils symbolisent les cinq continents.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-009",
+   "difficulty": "medium",
+   "q": "Quels pilotes détiennent ensemble le record de 7 titres mondiaux de F1 ?",
+   "correct": "Michael Schumacher et Lewis Hamilton",
+   "wrong": [
+    "Ayrton Senna et Alain Prost",
+    "Sebastian Vettel et Max Verstappen",
+    "Juan Manuel Fangio et Jack Brabham"
+   ],
+   "explain": "Schumacher et Hamilton sont à 7 titres chacun.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-010",
+   "difficulty": "easy",
+   "q": "Quelle distance mesure un marathon ?",
+   "correct": "42,195 km",
+   "wrong": [
+    "40 km",
+    "50 km",
+    "21,097 km"
+   ],
+   "explain": "Cette longueur est fixée depuis 1921.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-011",
+   "difficulty": "medium",
+   "q": "Dans quel club français Sadio Mané a-t-il joué avant de rejoindre Salzbourg ?",
+   "correct": "Le FC Metz",
+   "wrong": [
+    "Le LOSC Lille",
+    "Le FC Nantes",
+    "Le RC Lens"
+   ],
+   "explain": "Il a quitté le Sénégal à 19 ans pour la Lorraine.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-012",
+   "difficulty": "medium",
+   "q": "Qui a battu le Nigeria en finale de la CAN 2023 ?",
+   "correct": "La Côte d’Ivoire",
+   "wrong": [
+    "Le Sénégal",
+    "L’Égypte",
+    "L’Afrique du Sud"
+   ],
+   "explain": "Les Éléphants se sont imposés 2-1.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-013",
+   "difficulty": "medium",
+   "q": "Quel joueur détient le record de buts en CAN avec 18 réalisations ?",
+   "correct": "Samuel Eto’o",
+   "wrong": [
+    "Didier Drogba",
+    "Laurent Pokou",
+    "Rashidi Yekini"
+   ],
+   "explain": "L’attaquant camerounais a aussi gagné la CAN 2000 et 2002.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-014",
+   "difficulty": "medium",
+   "q": "Qui a gagné la CAN 2019 en Égypte ?",
+   "correct": "L’Algérie",
+   "wrong": [
+    "Le Sénégal",
+    "Le Nigeria",
+    "Madagascar"
+   ],
+   "explain": "Le Sénégal a perdu la finale 1-0.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-015",
+   "difficulty": "easy",
+   "q": "Dans quelle ville se trouve le stade Léopold Sédar Senghor ?",
+   "correct": "Dakar",
+   "wrong": [
+    "Thiès",
+    "Saint-Louis",
+    "Kaolack"
+   ],
+   "explain": "Il est situé dans le quartier de Yoff, à Dakar.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-016",
+   "difficulty": "hard",
+   "q": "Quelle équipe a participé à toutes les éditions de la Coupe du monde masculine ?",
+   "correct": "Le Brésil",
+   "wrong": [
+    "L’Allemagne",
+    "L’Italie",
+    "L’Argentine"
+   ],
+   "explain": "Aucune autre sélection n’a participé à toutes les éditions.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-017",
+   "difficulty": "medium",
+   "q": "Combien de fois Roger Federer a-t-il gagné Wimbledon ?",
+   "correct": "8",
+   "wrong": [
+    "6",
+    "7",
+    "9"
+   ],
+   "explain": "Il a remporté le tournoi de 2003 à 2017.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-018",
+   "difficulty": "medium",
+   "q": "Qui entraînait le Sénégal lors du Mondial 2002 ?",
+   "correct": "Bruno Metsu",
+   "wrong": [
+    "Claude Le Roy",
+    "Henri Michel",
+    "Guy Stéphan"
+   ],
+   "explain": "Le technicien français a conduit les Lions jusqu’en quart de finale.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-019",
+   "difficulty": "medium",
+   "q": "Qui est le meilleur buteur de l’histoire de la Coupe du monde avec 16 buts ?",
+   "correct": "Miroslav Klose",
+   "wrong": [
+    "Ronaldo",
+    "Gerd Müller",
+    "Just Fontaine"
+   ],
+   "explain": "L’Allemand a marqué ses buts entre 2002 et 2014.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-020",
+   "difficulty": "hard",
+   "q": "Qui a marqué le but en or de la Turquie contre le Sénégal en quart de finale du Mondial 2002 ?",
+   "correct": "İlhan Mansız",
+   "wrong": [
+    "Hakan Şükür",
+    "Emre Belözoğlu",
+    "Hasan Şaş"
+   ],
+   "explain": "Il a marqué à la 94e minute, en prolongation.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-021",
+   "difficulty": "medium",
+   "q": "Quel club français a gagné sa première Ligue des champions en 2025 ?",
+   "correct": "Le Paris Saint-Germain",
+   "wrong": [
+    "L’Olympique lyonnais",
+    "L’AS Monaco",
+    "Le LOSC Lille"
+   ],
+   "explain": "Il a battu l’Inter Milan en finale.",
+   "anchor": "fr"
+  },
+  {
+   "id": "sport-022",
+   "difficulty": "hard",
+   "q": "Quel club a gagné la première Coupe d’Europe des clubs champions, en 1956 ?",
+   "correct": "Le Real Madrid",
+   "wrong": [
+    "Le Stade de Reims",
+    "L’AC Milan",
+    "Benfica"
+   ],
+   "explain": "Il a battu Reims 4-3 à Paris.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-023",
+   "difficulty": "hard",
+   "q": "Quel pays a organisé la première CAN, en 1957 ?",
+   "correct": "Le Soudan",
+   "wrong": [
+    "L’Égypte",
+    "L’Éthiopie",
+    "Le Ghana"
+   ],
+   "explain": "Elle réunissait seulement trois équipes.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-024",
+   "difficulty": "medium",
+   "q": "Qui a gagné la CAN 2017 au Gabon ?",
+   "correct": "Le Cameroun",
+   "wrong": [
+    "L’Égypte",
+    "Le Burkina Faso",
+    "Le Ghana"
+   ],
+   "explain": "Les Lions indomptables ont battu l’Égypte 2-1.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-025",
+   "difficulty": "easy",
+   "q": "Quel surnom porte l’équipe nationale de football du Sénégal ?",
+   "correct": "Les Lions de la Teranga",
+   "wrong": [
+    "Les Lions indomptables",
+    "Les Éléphants",
+    "Les Aigles de Carthage"
+   ],
+   "explain": "« Teranga » signifie hospitalité en wolof.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-026",
+   "difficulty": "medium",
+   "q": "Sur quelle avenue le Tour de France se termine-t-il traditionnellement ?",
+   "correct": "Les Champs-Élysées",
+   "wrong": [
+    "L’avenue Foch",
+    "La rue de Rivoli",
+    "L’avenue Montaigne"
+   ],
+   "explain": "L’arrivée finale est à Paris.",
+   "anchor": "fr"
+  },
+  {
+   "id": "sport-027",
+   "difficulty": "easy",
+   "q": "Quel pays a accueilli la Coupe du monde 2018 ?",
+   "correct": "La Russie",
+   "wrong": [
+    "Le Qatar",
+    "Le Brésil",
+    "L’Allemagne"
+   ],
+   "explain": "La France l’a gagnée en battant la Croatie 4-2.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-028",
+   "difficulty": "medium",
+   "q": "Contre quelle équipe le Sénégal a-t-il gagné 2-1 au Mondial 2022 grâce à un but de Kalidou Koulibaly ?",
+   "correct": "L’Équateur",
+   "wrong": [
+    "Le Qatar",
+    "Les Pays-Bas",
+    "L’Angleterre"
+   ],
+   "explain": "Cette victoire a qualifié les Lions pour les huitièmes de finale.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-029",
+   "difficulty": "medium",
+   "q": "Quel est le record du monde du 100 m détenu par Usain Bolt ?",
+   "correct": "9 s 58",
+   "wrong": [
+    "9 s 69",
+    "9 s 72",
+    "9 s 79"
+   ],
+   "explain": "Il l’a établi à Berlin en 2009.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-030",
+   "difficulty": "medium",
+   "q": "Près de quel site l’arrivée du Paris-Dakar était-elle jugée ?",
+   "correct": "Le lac Rose",
+   "wrong": [
+    "La Corniche",
+    "Gorée",
+    "Thiès"
+   ],
+   "explain": "Le lac Rose, ou lac Retba, est à une trentaine de kilomètres de Dakar.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-031",
+   "difficulty": "medium",
+   "q": "Quel joueur a été élu meilleur joueur de la CAN 2021 ?",
+   "correct": "Sadio Mané",
+   "wrong": [
+    "Mohamed Salah",
+    "Édouard Mendy",
+    "Riyad Mahrez"
+   ],
+   "explain": "Il avait aussi marqué le dernier tir au but en finale.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-032",
+   "difficulty": "easy",
+   "q": "Quel gardien sénégalais a remporté la Ligue des champions 2021 avec Chelsea ?",
+   "correct": "Édouard Mendy",
+   "wrong": [
+    "Alfred Gomis",
+    "Abdoulaye Diallo",
+    "Khadim Ndiaye"
+   ],
+   "explain": "Il a gardé les buts de Chelsea en finale contre Manchester City.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-033",
+   "difficulty": "medium",
+   "q": "Quelle équipe africaine a atteint les demi-finales du Mondial 2022 ?",
+   "correct": "Le Maroc",
+   "wrong": [
+    "Le Sénégal",
+    "Le Ghana",
+    "Le Cameroun"
+   ],
+   "explain": "C’était la première fois pour une équipe africaine.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-034",
+   "difficulty": "medium",
+   "q": "Quel joueur a marqué le but de « la main de Dieu » en 1986 ?",
+   "correct": "Diego Maradona",
+   "wrong": [
+    "Pelé",
+    "Michel Platini",
+    "Romário"
+   ],
+   "explain": "Ce but a été marqué contre l’Angleterre.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-035",
+   "difficulty": "medium",
+   "q": "Quel numéro Michael Jordan portait-il avec les Bulls ?",
+   "correct": "23",
+   "wrong": [
+    "33",
+    "45",
+    "6"
+   ],
+   "explain": "Il a aussi porté le 45 pendant son retour en 1995.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-036",
+   "difficulty": "hard",
+   "q": "En quelle année Diego Maradona a-t-il marqué le but de « la main de Dieu » ?",
+   "correct": "1986",
+   "wrong": [
+    "1982",
+    "1990",
+    "1994"
+   ],
+   "explain": "Ce match de quart de finale opposait l’Argentine à l’Angleterre.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-037",
+   "difficulty": "hard",
+   "q": "Qui a battu la Serbie en finale du Mondial de basket de 2023 ?",
+   "correct": "L’Allemagne",
+   "wrong": [
+    "Le Canada",
+    "Les États-Unis",
+    "L’Espagne"
+   ],
+   "explain": "Les Allemands ont battu la Serbie en finale.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-038",
+   "difficulty": "hard",
+   "q": "Quelle équipe a remporté le premier Euro, en 1960 ?",
+   "correct": "L’URSS",
+   "wrong": [
+    "La Yougoslavie",
+    "L’Espagne",
+    "La France"
+   ],
+   "explain": "Elle a battu la Yougoslavie 2-1 en prolongation.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-039",
+   "difficulty": "medium",
+   "q": "Quelle nation a gagné le Mondial de rugby disputé en France en 2023 ?",
+   "correct": "L’Afrique du Sud",
+   "wrong": [
+    "La Nouvelle-Zélande",
+    "La France",
+    "L’Angleterre"
+   ],
+   "explain": "Les Springboks ont gagné 12-11 contre les All Blacks.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-040",
+   "difficulty": "easy",
+   "q": "Quelle ville a accueilli les Jeux olympiques d’été de 2024 ?",
+   "correct": "Paris",
+   "wrong": [
+    "Los Angeles",
+    "Tokyo",
+    "Londres"
+   ],
+   "explain": "Paris a organisé les Jeux pour la troisième fois.",
+   "anchor": "fr"
+  },
+  {
+   "id": "sport-041",
+   "difficulty": "medium",
+   "q": "Qui a remporté l’Euro 2016 ?",
+   "correct": "Le Portugal",
+   "wrong": [
+    "La France",
+    "L’Allemagne",
+    "L’Italie"
+   ],
+   "explain": "Les Portugais ont battu la France en finale.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-042",
+   "difficulty": "medium",
+   "q": "Quel joueur a marqué le but de la victoire du Sénégal contre la France en 2002 ?",
+   "correct": "Papa Bouba Diop",
+   "wrong": [
+    "El Hadji Diouf",
+    "Henri Camara",
+    "Khalilou Fadiga"
+   ],
+   "explain": "Le défenseur-milieu a marqué à la 30e minute.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-043",
+   "difficulty": "medium",
+   "q": "Qui entraînait Liverpool pendant le titre de champion d’Angleterre 2020 ?",
+   "correct": "Jürgen Klopp",
+   "wrong": [
+    "Pep Guardiola",
+    "Mauricio Pochettino",
+    "Brendan Rodgers"
+   ],
+   "explain": "C’était le premier titre des Reds depuis 1990.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-044",
+   "difficulty": "medium",
+   "q": "Qui entraînait le Sénégal pendant sa victoire à la CAN 2021 ?",
+   "correct": "Aliou Cissé",
+   "wrong": [
+    "Amara Traoré",
+    "Bruno Metsu",
+    "Joseph Koto"
+   ],
+   "explain": "Il avait été capitaine des Lions en 2002.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-045",
+   "difficulty": "medium",
+   "q": "Quelle ville a accueilli les JO d’hiver 2022 ?",
+   "correct": "Pékin",
+   "wrong": [
+    "Sotchi",
+    "PyeongChang",
+    "Vancouver"
+   ],
+   "explain": "C’était la première ville à avoir organisé les JO d’été et d’hiver.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-046",
+   "difficulty": "hard",
+   "q": "Quel pays a remporté la Coupe du monde 1966 ?",
+   "correct": "L’Angleterre",
+   "wrong": [
+    "L’Allemagne de l’Ouest",
+    "Le Brésil",
+    "L’Italie"
+   ],
+   "explain": "La finale s’est jouée à Wembley.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-047",
+   "difficulty": "medium",
+   "q": "Dans quel pays se sont tenus les JO d’été de 2020, disputés en 2021 ?",
+   "correct": "Au Japon",
+   "wrong": [
+    "En Chine",
+    "En Corée du Sud",
+    "Au Brésil"
+   ],
+   "explain": "Ils se sont déroulés à Tokyo sans public à cause de la pandémie.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-048",
+   "difficulty": "medium",
+   "q": "Quel nageur a gagné huit médailles d’or aux JO de Pékin 2008 ?",
+   "correct": "Michael Phelps",
+   "wrong": [
+    "Ian Thorpe",
+    "Mark Spitz",
+    "Ryan Lochte"
+   ],
+   "explain": "Il a battu le record de Mark Spitz, qui en avait sept.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-049",
+   "difficulty": "medium",
+   "q": "Dans quelle ville s’est jouée la finale de la Coupe du monde 2010 ?",
+   "correct": "Johannesburg",
+   "wrong": [
+    "Le Cap",
+    "Durban",
+    "Pretoria"
+   ],
+   "explain": "Elle s’est jouée au Soccer City.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-050",
+   "difficulty": "medium",
+   "q": "Quelle académie sénégalaise a formé Sadio Mané avant son départ pour la France ?",
+   "correct": "Génération Foot",
+   "wrong": [
+    "Diambars",
+    "Le Jaraaf",
+    "L’AS Pikine"
+   ],
+   "explain": "L’académie de Deni Biram Ndao est partenaire du FC Metz.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-051",
+   "difficulty": "medium",
+   "q": "Quel joueur sénégalais a été élu joueur africain de l’année en 2001 et en 2002 ?",
+   "correct": "El Hadji Diouf",
+   "wrong": [
+    "Khalilou Fadiga",
+    "Papa Bouba Diop",
+    "Salif Diao"
+   ],
+   "explain": "Il est devenu une star de la sélection et de Liverpool.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-052",
+   "difficulty": "medium",
+   "q": "Quel lutteur est surnommé « le Tigre de Fass » ?",
+   "correct": "Yékini",
+   "wrong": [
+    "Balla Gaye 2",
+    "Modou Lô",
+    "Eumeu Sène"
+   ],
+   "explain": "Yékini a longtemps dominé les arènes sénégalaises.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-053",
+   "difficulty": "medium",
+   "q": "Quelle est la durée réglementaire d’un match de NBA ?",
+   "correct": "48 minutes",
+   "wrong": [
+    "40 minutes",
+    "60 minutes",
+    "36 minutes"
+   ],
+   "explain": "Il se joue en quatre quarts-temps de 12 minutes.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-054",
+   "difficulty": "hard",
+   "q": "Quel score le Sénégal a-t-il obtenu face à l’Uruguay en phase de groupes du Mondial 2002 ?",
+   "correct": "3-3",
+   "wrong": [
+    "2-2",
+    "2-1",
+    "1-1"
+   ],
+   "explain": "Le Sénégal menait 3-0 avant que l’Uruguay revienne.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-055",
+   "difficulty": "hard",
+   "q": "Quel joueur a marqué 5 buts en 9 minutes avec le Bayern en 2015 ?",
+   "correct": "Robert Lewandowski",
+   "wrong": [
+    "Thomas Müller",
+    "Arjen Robben",
+    "Franck Ribéry"
+   ],
+   "explain": "Il est entré en seconde période contre Wolfsburg.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-056",
+   "difficulty": "easy",
+   "q": "Quel joueur sénégalais a évolué à Liverpool puis au Bayern Munich ?",
+   "correct": "Sadio Mané",
+   "wrong": [
+    "Kalidou Koulibaly",
+    "Ismaïla Sarr",
+    "Édouard Mendy"
+   ],
+   "explain": "Il a gagné la Ligue des champions 2019 avec Liverpool.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-057",
+   "difficulty": "easy",
+   "q": "Dans quel pays le Sénégal a-t-il remporté sa première CAN, en 2022 ?",
+   "correct": "Au Cameroun",
+   "wrong": [
+    "En Égypte",
+    "Au Gabon",
+    "Au Maroc"
+   ],
+   "explain": "Le tournoi, appelé CAN 2021, s’est joué de janvier à février 2022.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-058",
+   "difficulty": "easy",
+   "q": "Dans quel sport le Sénégal est-il très connu pour ses combats d’arène ?",
+   "correct": "La lutte",
+   "wrong": [
+    "Le judo",
+    "La boxe",
+    "Le karaté"
+   ],
+   "explain": "La lutte avec frappe, ou laamb, passionne le pays.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-059",
+   "difficulty": "medium",
+   "q": "Quelle équipe a éliminé le Sénégal en quart de finale du Mondial 2002 ?",
+   "correct": "La Turquie",
+   "wrong": [
+    "Le Brésil",
+    "L’Allemagne",
+    "La Corée du Sud"
+   ],
+   "explain": "Elle l’a emporté 1-0 sur un but en or.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-060",
+   "difficulty": "medium",
+   "q": "En quelle année s’est tenue la première Coupe du monde féminine de football ?",
+   "correct": "1991",
+   "wrong": [
+    "1987",
+    "1995",
+    "1999"
+   ],
+   "explain": "Elle s’est déroulée en Chine.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-061",
+   "difficulty": "medium",
+   "q": "Quel pays a battu le Brésil 7-1 en demi-finale de la Coupe du monde 2014 ?",
+   "correct": "L’Allemagne",
+   "wrong": [
+    "L’Argentine",
+    "Les Pays-Bas",
+    "L’Espagne"
+   ],
+   "explain": "Le match s’est joué à Belo Horizonte.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-062",
+   "difficulty": "medium",
+   "q": "Quel gardien a été l’un des héros du Maroc au Mondial 2022 ?",
+   "correct": "Yassine Bounou",
+   "wrong": [
+    "Munir El Kajoui",
+    "Achraf Hakimi",
+    "Hakim Ziyech"
+   ],
+   "explain": "Il joue pour le FC Séville puis Al Hilal.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-063",
+   "difficulty": "medium",
+   "q": "Quel sportif sénégalais a remporté l’argent au 400 m haies aux JO de Séoul en 1988 ?",
+   "correct": "Amadou Dia Bâ",
+   "wrong": [
+    "Moussa Fall",
+    "Hamidou Diop",
+    "Ousmane Sène"
+   ],
+   "explain": "C’est l’une des plus belles performances du sport sénégalais.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-064",
+   "difficulty": "medium",
+   "q": "Combien de joueurs composent une équipe de rugby à XV sur le terrain ?",
+   "correct": "15",
+   "wrong": [
+    "13",
+    "11",
+    "18"
+   ],
+   "explain": "Huit avants et sept trois-quarts.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-065",
+   "difficulty": "hard",
+   "q": "Quel pays a remporté la CAN 1992 après une séance de tirs au but à 11-10 ?",
+   "correct": "La Côte d’Ivoire",
+   "wrong": [
+    "Le Cameroun",
+    "Le Nigeria",
+    "Le Zaïre"
+   ],
+   "explain": "Elle a battu le Ghana en finale.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-066",
+   "difficulty": "medium",
+   "q": "Quel joueur a marqué 13 buts en une seule Coupe du monde, en 1958 ?",
+   "correct": "Just Fontaine",
+   "wrong": [
+    "Pelé",
+    "Gerd Müller",
+    "Eusébio"
+   ],
+   "explain": "Ce record de buts sur un seul tournoi tient toujours.",
+   "anchor": "fr"
+  },
+  {
+   "id": "sport-067",
+   "difficulty": "hard",
+   "q": "Quel pays a remporté la première CAN, en 1957 ?",
+   "correct": "L’Égypte",
+   "wrong": [
+    "Le Soudan",
+    "L’Éthiopie",
+    "Le Ghana"
+   ],
+   "explain": "Elle a battu l’Éthiopie en finale.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-068",
+   "difficulty": "medium",
+   "q": "Quelle ville a accueilli les JO d’été 2016 ?",
+   "correct": "Rio de Janeiro",
+   "wrong": [
+    "Londres",
+    "Pékin",
+    "Tokyo"
+   ],
+   "explain": "C’étaient les premiers Jeux en Amérique du Sud.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-069",
+   "difficulty": "medium",
+   "q": "Quel club le Sénégalais Sadio Mané a-t-il rejoint en 2022, en quittant Liverpool ?",
+   "correct": "Le Bayern Munich",
+   "wrong": [
+    "Le Real Madrid",
+    "Le PSG",
+    "Manchester City"
+   ],
+   "explain": "Il a été transféré à l’été 2022.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-070",
+   "difficulty": "medium",
+   "q": "Quelle ville a accueilli les JO d’été 2012 ?",
+   "correct": "Londres",
+   "wrong": [
+    "Pékin",
+    "Athènes",
+    "Rio de Janeiro"
+   ],
+   "explain": "La capitale britannique l’avait aussi fait en 1908 et 1948.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-071",
+   "difficulty": "hard",
+   "q": "Combien de buts Pelé a-t-il marqué en Coupe du monde ?",
+   "correct": "12",
+   "wrong": [
+    "10",
+    "14",
+    "15"
+   ],
+   "explain": "Il a marqué à quatre éditions.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-072",
+   "difficulty": "medium",
+   "q": "Quel pays a battu le Sénégal en finale de la CAN 2019 ?",
+   "correct": "L’Algérie",
+   "wrong": [
+    "L’Égypte",
+    "Le Nigeria",
+    "Le Cameroun"
+   ],
+   "explain": "Les Fennecs l’ont emporté 1-0.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-073",
+   "difficulty": "hard",
+   "q": "Combien de matches de championnat Arsenal est-il resté invaincu entre 2003 et 2004 ?",
+   "correct": "49",
+   "wrong": [
+    "38",
+    "42",
+    "52"
+   ],
+   "explain": "Les « Invincibles » ont aussi gagné le titre sans défaite.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-074",
+   "difficulty": "medium",
+   "q": "Quel pays détient le record de victoires à la CAN ?",
+   "correct": "L’Égypte",
+   "wrong": [
+    "Le Cameroun",
+    "Le Ghana",
+    "Le Nigeria"
+   ],
+   "explain": "Les Pharaons l’ont gagnée sept fois.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-075",
+   "difficulty": "medium",
+   "q": "Quel pivot sénégalais a longtemps joué aux Timberwolves du Minnesota ?",
+   "correct": "Gorgui Dieng",
+   "wrong": [
+    "DeSagana Diop",
+    "Mamadou N’Diaye",
+    "Boniface Ndong"
+   ],
+   "explain": "Il a débuté en NBA en 2013.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-076",
+   "difficulty": "medium",
+   "q": "Quelle star française a cofondé l’académie Diambars à Saly ?",
+   "correct": "Patrick Vieira",
+   "wrong": [
+    "Thierry Henry",
+    "Zinédine Zidane",
+    "Claude Makélélé"
+   ],
+   "explain": "L’académie forme des jeunes au football et aux études.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-077",
+   "difficulty": "hard",
+   "q": "Qui est le seul Africain à avoir remporté le Ballon d’or ?",
+   "correct": "George Weah",
+   "wrong": [
+    "Samuel Eto’o",
+    "Didier Drogba",
+    "Roger Milla"
+   ],
+   "explain": "Le Libérien l’a remporté en 1995 avec le Milan AC.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-078",
+   "difficulty": "easy",
+   "q": "Combien de Ballons d’or Lionel Messi a-t-il remportés ?",
+   "correct": "8",
+   "wrong": [
+    "6",
+    "7",
+    "9"
+   ],
+   "explain": "Il en a gagné 8 entre 2009 et 2023.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-079",
+   "difficulty": "medium",
+   "q": "Quel score l’Angleterre a-t-elle infligé au Sénégal en huitièmes de finale du Mondial 2022 ?",
+   "correct": "3-0",
+   "wrong": [
+    "2-0",
+    "3-1",
+    "1-0"
+   ],
+   "explain": "Jordan Henderson, Harry Kane et Bukayo Saka ont marqué.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-080",
+   "difficulty": "easy",
+   "q": "Qui a marqué le tir au but décisif en finale de la CAN 2021 ?",
+   "correct": "Sadio Mané",
+   "wrong": [
+    "Idrissa Gueye",
+    "Kalidou Koulibaly",
+    "Ismaïla Sarr"
+   ],
+   "explain": "Le Sénégal a battu l’Égypte aux tirs au but.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-081",
+   "difficulty": "medium",
+   "q": "Combien de titres NBA Michael Jordan a-t-il remportés avec les Bulls ?",
+   "correct": "6",
+   "wrong": [
+    "5",
+    "7",
+    "8"
+   ],
+   "explain": "Les Bulls ont gagné deux « three-peat » (1991-93, 1996-98).",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-082",
+   "difficulty": "medium",
+   "q": "Dans quelle ville a eu lieu le combat « Rumble in the Jungle » en 1974 ?",
+   "correct": "Kinshasa",
+   "wrong": [
+    "Lagos",
+    "Dakar",
+    "Accra"
+   ],
+   "explain": "Mohamed Ali y a battu George Foreman.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-083",
+   "difficulty": "medium",
+   "q": "Quelle équipe le Sénégal a-t-il battue en demi-finale de la CAN 2021 ?",
+   "correct": "Le Burkina Faso",
+   "wrong": [
+    "Le Cameroun",
+    "L’Égypte",
+    "La Guinée équatoriale"
+   ],
+   "explain": "Le Sénégal s’est imposé 3-1.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-084",
+   "difficulty": "medium",
+   "q": "Comment s’appelle l’équipe nationale féminine de basket du Sénégal ?",
+   "correct": "Les Lionnes",
+   "wrong": [
+    "Les Panthères",
+    "Les Amazones",
+    "Les Éléphantes"
+   ],
+   "explain": "Elles sont l’une des équipes les plus titrées d’Afrique.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-085",
+   "difficulty": "hard",
+   "q": "En quelle année Zinédine Zidane a-t-il marqué deux buts de la tête en finale de Coupe du monde ?",
+   "correct": "1998",
+   "wrong": [
+    "1994",
+    "2002",
+    "2006"
+   ],
+   "explain": "La France a battu le Brésil 3-0.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-086",
+   "difficulty": "easy",
+   "q": "Combien de fois le Brésil a-t-il remporté la Coupe du monde de football ?",
+   "correct": "5 fois",
+   "wrong": [
+    "4 fois",
+    "6 fois",
+    "3 fois"
+   ],
+   "explain": "Les victoires brésiliennes datent de 1958, 1962, 1970, 1994 et 2002.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-087",
+   "difficulty": "medium",
+   "q": "Qui a marqué un triplé en finale de la Coupe du monde 2022 ?",
+   "correct": "Kylian Mbappé",
+   "wrong": [
+    "Antoine Griezmann",
+    "Olivier Giroud",
+    "Karim Benzema"
+   ],
+   "explain": "Il a marqué trois buts contre l’Argentine malgré la défaite.",
+   "anchor": "fr"
+  },
+  {
+   "id": "sport-088",
+   "difficulty": "medium",
+   "q": "Quel pays a battu le Sénégal aux tirs au but en finale de la CAN 2002 ?",
+   "correct": "Le Cameroun",
+   "wrong": [
+    "L’Égypte",
+    "Le Nigeria",
+    "Le Mali"
+   ],
+   "explain": "Le match s’est terminé 0-0 après prolongation.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-089",
+   "difficulty": "easy",
+   "q": "Quelle équipe nationale est surnommée « la Seleção » ?",
+   "correct": "Le Brésil",
+   "wrong": [
+    "L’Argentine",
+    "Le Portugal",
+    "L’Espagne"
+   ],
+   "explain": "« Seleção » veut dire « sélection » en portugais.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-090",
+   "difficulty": "medium",
+   "q": "Quel pays a gagné la Coupe du monde féminine 2023 ?",
+   "correct": "L’Espagne",
+   "wrong": [
+    "L’Angleterre",
+    "La Suède",
+    "L’Australie"
+   ],
+   "explain": "Elle a battu l’Angleterre 1-0 en finale.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-091",
+   "difficulty": "hard",
+   "q": "Quel pays a organisé la Coupe du monde 1998, gagnée par les Bleus ?",
+   "correct": "La France",
+   "wrong": [
+    "L’Italie",
+    "L’Espagne",
+    "Le Brésil"
+   ],
+   "explain": "Les Bleus ont gagné leur premier titre mondial.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-092",
+   "difficulty": "hard",
+   "q": "Quel club a gagné la Ligue des champions 2021 en battant Manchester City ?",
+   "correct": "Chelsea",
+   "wrong": [
+    "Real Madrid",
+    "Liverpool",
+    "Bayern Munich"
+   ],
+   "explain": "Kai Havertz a marqué le but de la finale.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-093",
+   "difficulty": "medium",
+   "q": "Quel pays a gagné le plus de médailles d’or de l’histoire aux JO d’été ?",
+   "correct": "Les États-Unis",
+   "wrong": [
+    "L’URSS",
+    "La Chine",
+    "Le Royaume-Uni"
+   ],
+   "explain": "Les États-Unis dominent le classement historique.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-094",
+   "difficulty": "medium",
+   "q": "Qui a marqué le but de la victoire du Portugal en finale de l’Euro 2016 ?",
+   "correct": "Éder",
+   "wrong": [
+    "Cristiano Ronaldo",
+    "Nani",
+    "Renato Sanches"
+   ],
+   "explain": "Il a marqué en prolongation.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-095",
+   "difficulty": "medium",
+   "q": "Quelle équipe a gagné la Ligue des champions 2022 ?",
+   "correct": "Le Real Madrid",
+   "wrong": [
+    "Liverpool",
+    "Chelsea",
+    "Manchester City"
+   ],
+   "explain": "Il a battu Liverpool 1-0 à Paris.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-096",
+   "difficulty": "medium",
+   "q": "Quel pays a organisé la CAN 2023, jouée début 2024 ?",
+   "correct": "La Côte d’Ivoire",
+   "wrong": [
+    "Le Gabon",
+    "Le Cameroun",
+    "La Guinée"
+   ],
+   "explain": "Le pays hôte a aussi remporté le titre.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-097",
+   "difficulty": "hard",
+   "q": "Combien de buts Lionel Messi a-t-il marqué sur une année civile en 2012 ?",
+   "correct": "91",
+   "wrong": [
+    "85",
+    "79",
+    "100"
+   ],
+   "explain": "Il a dépassé le record de Gerd Müller (85).",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-098",
+   "difficulty": "medium",
+   "q": "Quel rallye est parti de Paris pour arriver à Dakar à partir de 1979 ?",
+   "correct": "Le Paris-Dakar",
+   "wrong": [
+    "Le Dakar Challenge",
+    "Le rallye de Casamance",
+    "Le Tour du Sahel"
+   ],
+   "explain": "Il a été créé par Thierry Sabine.",
+   "anchor": "sn"
+  },
+  {
+   "id": "sport-099",
+   "difficulty": "medium",
+   "q": "Quel pays a remporté la première Coupe du monde, en 1930 ?",
+   "correct": "L’Uruguay",
+   "wrong": [
+    "L’Argentine",
+    "Le Brésil",
+    "L’Italie"
+   ],
+   "explain": "L’Uruguay l’a gagnée à domicile, à Montevideo.",
+   "anchor": "intl"
+  },
+  {
+   "id": "sport-100",
+   "difficulty": "medium",
+   "q": "Quel pays a gagné la CAN 2012 en battant la Côte d’Ivoire en finale ?",
+   "correct": "La Zambie",
+   "wrong": [
+    "Le Ghana",
+    "Le Mali",
+    "Le Gabon"
+   ],
+   "explain": "La Zambie l’a emporté aux tirs au but.",
+   "anchor": "intl"
+  }
+ ]
+}

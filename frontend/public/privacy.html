@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" class="h-full">
-
+<html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -8,314 +7,302 @@
   <meta name="description" content="Waxtaan : politique de confidentialité et règles d'utilisation." />
   <link rel="icon" type="image/png" href="/icons/icon-192.png" />
   <title>Confidentialité &amp; Règles d'utilisation · Waxtaan</title>
+  <script>
+    /* Mode léger : appareils modestes -> pas de flou ni d'animations décoratives. Classe « js » : les animations d'apparition ne s'activent que si le script tourne. */
+    document.documentElement.classList.add('js');
+    try {
+      var mem = navigator.deviceMemory, cpu = navigator.hardwareConcurrency;
+      if ((mem && mem <= 2) || (cpu && cpu <= 2)) document.documentElement.classList.add('lite');
+    } catch (e) { /* ignoré */ }
+  </script>
 
-  <!-- Polices -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@600&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
-    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <style>
-    html {
-      background: #09090B;
-      scroll-behavior: smooth;
+    :root { --ease: cubic-bezier(.22, 1, .36, 1); --vert: #10B981; --jaune: #FBBF24; --rouge: #E8303A; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { background: #09090B; scroll-behavior: smooth; scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; min-height: 100vh; font-family: 'Inter', system-ui, sans-serif; color: #f4f4f5; background: #09090B; -webkit-font-smoothing: antialiased; line-height: 1.6; }
+    ::selection { background: rgba(16,185,129,.3); }
+    a { color: inherit; }
+    .ligne { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 60; pointer-events: none; background: linear-gradient(90deg, var(--vert) 33%, var(--jaune) 33% 66%, var(--rouge) 66%); }
+    .ambiance { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background: radial-gradient(560px 400px at 8% 6%, rgba(16,185,129,.14), transparent 70%),
+                  radial-gradient(520px 420px at 96% 40%, rgba(251,191,36,.07), transparent 70%),
+                  radial-gradient(460px 340px at 4% 98%, rgba(232,48,58,.09), transparent 70%); }
+    .page { position: relative; z-index: 1; max-width: 70rem; margin: 0 auto; padding: 0 1.1rem 3rem; }
+
+    /* En-tête en verre */
+    .barre { position: sticky; top: 10px; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 12px; padding: .55rem .6rem .55rem .7rem; border: 1px solid rgba(255,255,255,.14); border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.04)), rgba(15,15,18,.6); backdrop-filter: blur(16px) saturate(150%); -webkit-backdrop-filter: blur(16px) saturate(150%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 14px 40px -24px rgba(0,0,0,.8); }
+    .marque { display: flex; align-items: center; gap: .6rem; text-decoration: none; }
+    .marque img { width: 34px; height: 34px; border-radius: 11px; display: block; background: #0f172a; }
+    .marque b { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 19px; font-weight: 800; letter-spacing: -.03em; color: #fff; }
+    .sn { font: 600 10px 'JetBrains Mono', monospace; letter-spacing: .08em; background: linear-gradient(90deg, #10B981, #FBBF24, #E8303A); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .retour { display: inline-flex; align-items: center; gap: .4rem; padding: .5rem .95rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); color: #d4d4d8; font-size: 13px; font-weight: 500; text-decoration: none; transition: background .25s ease, color .25s ease, transform .15s ease; }
+    .retour:hover { background: rgba(255,255,255,.1); color: #fff; }
+    .retour:active { transform: scale(.97); }
+
+    /* Titre */
+    .hero { padding: 2.6rem 0 1.4rem; max-width: 46rem; }
+    .drapeau { display: flex; gap: 3px; margin-bottom: 1rem; }
+    .drapeau i { display: block; width: 18px; height: 4px; border-radius: 2px; }
+    .drapeau i:nth-child(1) { background: var(--vert); } .drapeau i:nth-child(2) { background: var(--jaune); } .drapeau i:nth-child(3) { background: var(--rouge); }
+    .maj { display: inline-flex; align-items: center; gap: .5rem; padding: .35rem .8rem; border: 1px solid rgba(255,255,255,.12); border-radius: 999px; background: rgba(255,255,255,.04); font-size: 12px; color: #d4d4d8; }
+    .maj::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--vert); box-shadow: 0 0 0 3px rgba(16,185,129,.2); }
+    h1 { margin: 1rem 0 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-weight: 800; font-size: clamp(2rem, 6.4vw, 3.4rem); line-height: 1.06; letter-spacing: -.035em; text-wrap: balance; color: #fff; }
+    h1 span { color: #34D399; }
+    .intro { margin: 1rem 0 0; max-width: 38rem; font-size: 1.02rem; color: #a1a1aa; }
+
+    /* Mise en page : sommaire collant + contenu */
+    .cadre { display: grid; gap: 1.2rem; margin-top: 1.4rem; }
+    .toc { border: 1px solid rgba(255,255,255,.12); border-radius: 22px; padding: .9rem; background: rgba(24,24,27,.6); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .toc > p { margin: 0 0 .5rem .4rem; font: 600 10.5px 'JetBrains Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: #71717a; }
+    .toc ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .toc a { display: flex; align-items: center; gap: .55rem; padding: .5rem .55rem; border-radius: 12px; font-size: 13px; color: #d4d4d8; text-decoration: none; transition: background .2s ease, color .2s ease; }
+    .toc a:hover { background: rgba(255,255,255,.06); color: #fff; }
+    .toc a.actif { background: rgba(16,185,129,.13); color: #6ee7b7; }
+    .pv-n { font: 600 10px 'JetBrains Mono', monospace; color: #52525b; }
+    .toc a.actif .pv-n { color: #34d399; }
+
+    .contenu { display: grid; gap: 1rem; min-width: 0; }
+    .pv-card { position: relative; border: 1px solid rgba(255,255,255,.1); border-radius: 26px; padding: 1.25rem 1.15rem 1.35rem; background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.015)), rgba(18,18,21,.82); box-shadow: inset 0 1px 0 rgba(255,255,255,.07); }
+    .pv-card--hl { border-color: rgba(16,185,129,.28); background: linear-gradient(180deg, rgba(16,185,129,.1), rgba(16,185,129,.02)), rgba(18,18,21,.9); }
+    .pv-card--hl::before { content: ''; position: absolute; left: 26px; right: 26px; top: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #10B981 14%, #10B981 32%, #FBBF24 36%, #FBBF24 64%, #E8303A 68%, #E8303A 86%, transparent); opacity: .9; }
+    .pv-ch { display: flex; align-items: center; gap: .75rem; margin-bottom: .4rem; }
+    .pv-ico { flex: none; display: inline-flex; padding: .55rem; border-radius: 14px; background: rgba(16,185,129,.12); color: #34d399; }
+    .pv-card:nth-child(3n+2) .pv-ico { background: rgba(251,191,36,.12); color: #fbbf24; }
+    .pv-card:nth-child(3n) .pv-ico { background: rgba(232,48,58,.12); color: #fb7185; }
+    .pv-card--hl .pv-ico { background: rgba(16,185,129,.18); color: #34d399; }
+    h2 { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 1.15rem; font-weight: 700; letter-spacing: -.015em; color: #fff; }
+    h3 { margin: 1.2rem 0 0; font-size: .86rem; font-weight: 600; letter-spacing: .01em; color: #e4e4e7; }
+    .pv-card p, .pv-card li { font-size: .93rem; line-height: 1.72; color: #a1a1aa; }
+    .pv-card p { margin: .65rem 0 0; }
+    .pv-card ul { margin: .65rem 0 0; padding-left: 1.15rem; list-style: disc; }
+    .pv-card li { margin-top: .4rem; padding-left: .1rem; }
+    .pv-card li::marker { color: #10B981; }
+    .pv-card strong { color: #ececf0; font-weight: 600; }
+    .pv-check { list-style: none !important; padding-left: 0 !important; display: grid; gap: .5rem; }
+    .pv-check li { display: flex; gap: .65rem; margin: 0; padding: .6rem .75rem; border-radius: 14px; background: rgba(0,0,0,.28); }
+    .pv-check li::before { content: ''; flex: none; width: 18px; height: 18px; margin-top: 3px; border-radius: 50%; background: rgba(16,185,129,.2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/11px no-repeat; }
+
+    .fin { margin-top: 1.4rem; display: flex; flex-direction: column; align-items: center; gap: .9rem; padding-top: 1.6rem; border-top: 1px solid rgba(255,255,255,.1); text-align: center; }
+    .cta { display: inline-flex; align-items: center; gap: .6rem; padding: .95rem 1.8rem; border-radius: 18px; background: #10B981; color: #04120d; font-weight: 600; font-size: 15px; text-decoration: none; box-shadow: 0 0 40px -10px rgba(16,185,129,.6); transition: background .25s ease, transform .15s ease; }
+    .cta:hover { background: #34D399; } .cta:active { transform: scale(.98); }
+    .fin small { color: #71717a; font-size: 12px; }
+
+    @media (min-width: 900px) {
+      .page { padding: 0 2rem 4rem; }
+      .cadre { grid-template-columns: 16rem minmax(0, 1fr); gap: 2rem; align-items: start; }
+      .toc { position: sticky; top: 88px; max-height: calc(100vh - 110px); overflow: auto; }
+      .toc ul { grid-template-columns: 1fr; }
+      .pv-card { padding: 1.5rem 1.6rem 1.6rem; }
     }
 
-    body {
-      font-family: 'Inter', system-ui, sans-serif;
-      color: #f4f4f5;
-      background: #09090B;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .halo {
-      position: absolute;
-      left: 50%;
-      top: 0;
-      width: min(900px, 140vw);
-      height: min(520px, 90vw);
-      transform: translate(-50%, -30%);
-      pointer-events: none;
-      background:
-        radial-gradient(closest-side, rgba(16, 185, 129, .08), transparent 70%),
-        radial-gradient(closest-side at 70% 60%, rgba(251, 191, 36, .08), transparent 70%);
-    }
-
-    .sn-text {
-      background: linear-gradient(90deg, #10B981, #FBBF24, #F43F5E);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    .prose-w h2 {
-      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-      font-size: 1.125rem;
-      font-weight: 700;
-      color: #fff;
-      margin-top: 2.25rem;
-      letter-spacing: -0.01em;
-    }
-
-    .prose-w h3 {
-      font-weight: 600;
-      color: #e4e4e7;
-      margin-top: 1.25rem;
-      font-size: .95rem;
-    }
-
-    .prose-w p,
-    .prose-w li {
-      color: #a1a1aa;
-      font-size: .9rem;
-      line-height: 1.7;
-    }
-
-    .prose-w p {
-      margin-top: .6rem;
-    }
-
-    .prose-w ul {
-      margin-top: .6rem;
-      padding-left: 1.1rem;
-      list-style: disc;
-    }
-
-    .prose-w li {
-      margin-top: .35rem;
-    }
-
-    .prose-w li::marker {
-      color: #10B981;
-    }
-
-    .prose-w strong {
-      color: #e4e4e7;
-      font-weight: 600;
-    }
-
-    .prose-w a {
-      color: #6ee7b7;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-
-    .prose-w a:hover {
-      color: #a7f3d0;
-    }
+    /* Apparition douce (seulement si le script tourne) */
+    html.js .pv-card:not(.vu) { opacity: 0; transform: translateY(14px); }
+    html.js .pv-card { transition: opacity .6s var(--ease), transform .7s var(--ease); }
+    @keyframes entree { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    .hero > * { animation: entree .8s var(--ease) backwards; }
+    .hero > :nth-child(2) { animation-delay: .06s; } .hero > :nth-child(3) { animation-delay: .12s; } .hero > :nth-child(4) { animation-delay: .18s; }
 
     @media (prefers-reduced-motion: reduce) {
-      html {
-        scroll-behavior: auto;
-      }
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+      html.js .pv-card:not(.vu) { opacity: 1; transform: none; }
     }
+    /* Mode léger : fonds pleins, pas d'effets coûteux */
+    html.lite *, html.lite *::before, html.lite *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    html.lite .barre, html.lite .toc { background: rgba(24,24,27,.97); }
+    html.lite .hero > * { animation: none; }
+    html.lite .pv-card:not(.vu) { opacity: 1 !important; transform: none !important; }
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .barre, .toc { background: rgba(24,24,27,.97); } }
   </style>
-  <link rel="stylesheet" href="/tailwind.css" />
 </head>
 
-<body class="min-h-full bg-[#09090B] text-zinc-100 selection:bg-emerald-500/30">
-  <div aria-hidden="true" class="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px]"
-    style="background:linear-gradient(90deg,#10B981 33%,#FBBF24 33% 66%,#F43F5E 66%)"></div>
+<body>
+  <div class="ligne" aria-hidden="true"></div>
+  <div class="ambiance" aria-hidden="true"></div>
 
-  <div class="relative overflow-hidden">
-    <div class="halo" aria-hidden="true"></div>
-
-    <header class="relative z-10 mx-auto flex w-full max-w-3xl items-center justify-between px-5 py-5 sm:px-8">
-      <a href="/" class="flex items-center gap-2.5" aria-label="Retour à Waxtaan">
-        <span class="font-display text-xl font-bold tracking-tighter text-white">Waxtaan</span>
-        <span
-          class="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider sn-text">SN</span>
+  <div class="page">
+    <header class="barre">
+      <a href="/" class="marque" aria-label="Retour à Waxtaan">
+        <img src="/icons/icon-192.png" alt="" width="34" height="34" />
+        <b>Waxtaan</b><span class="sn">SN</span>
       </a>
-      <a href="/"
-        class="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-zinc-300 transition-all duration-300 hover:bg-white/10 hover:text-white active:scale-[0.97]">Retour
-        à l'accueil</a>
+      <a href="/" class="retour"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg>Retour à l'accueil</a>
     </header>
 
-    <main class="relative z-10 mx-auto w-full max-w-3xl px-5 pb-20 sm:px-8">
-      <p
-        class="mt-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-zinc-300">
-        Dernière mise à jour : décembre 2026</p>
-      <h1
-        class="font-display mt-4 text-balance bg-gradient-to-b from-white to-zinc-400 bg-clip-text text-3xl font-bold leading-[1.1] tracking-tight text-transparent sm:text-5xl">
-        Confidentialité &amp; Règles d'utilisation</h1>
-      <p class="mt-4 max-w-xl text-zinc-400">Waxtaan est un espace d'échange amical et culturel entre Sénégalais, au
-        pays et dans la diaspora. Voici, simplement, ce que fait le service avec tes données et ce que nous attendons de
-        chacun.</p>
+    <div class="hero">
+      <div class="drapeau" aria-hidden="true"><i></i><i></i><i></i></div>
+      <span class="maj">Dernière mise à jour : 23 décembre 2026</span>
+      <h1>Confidentialité &amp; <span>Règles d'utilisation</span></h1>
+      <p class="intro">Waxtaan est un espace d'échange amical et culturel entre Sénégalais, au pays et dans la diaspora. Voici, simplement, ce que fait le service avec tes données et ce que nous attendons de chacun.</p>
+    </div>
 
-      <nav aria-label="Sommaire" class="mt-8 rounded-2xl border border-zinc-800/80 bg-zinc-900/60 p-4 backdrop-blur-md">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Sommaire</p>
-        <ul class="mt-2 grid gap-1.5 text-sm sm:grid-cols-2">
-          <li><a class="text-zinc-300 hover:text-emerald-300" href="#essentiel">L'essentiel en bref</a></li>
-          <li><a class="text-zinc-300 hover:text-emerald-300" href="#donnees">Données et anonymat</a></li>
-          <li><a class="text-zinc-300 hover:text-emerald-300" href="#messages">Tes messages</a></li>
-          <li><a class="text-zinc-300 hover:text-emerald-300" href="#technique">Stockage sur ton appareil</a></li>
-          <li><a class="text-zinc-300 hover:text-emerald-300" href="#prestataires">Hébergeurs et tiers</a></li>
-          <li><a class="text-zinc-300 hover:text-emerald-300" href="#regles">Règles d'utilisation</a></li>
-          <li><a class="text-zinc-300 hover:text-emerald-300" href="#moderation">Modération et signalement</a></li>
-          <li><a class="text-zinc-300 hover:text-emerald-300" href="#soutien">Soutien des serveurs</a></li>
-        </ul>
+    <div class="cadre">
+      <nav class="toc" aria-label="Sommaire">
+        <p>Sommaire</p>
+        <ul><li><a href="#essentiel" data-toc="essentiel"><span class="pv-n">01</span>L'essentiel en bref</a></li><li><a href="#donnees" data-toc="donnees"><span class="pv-n">02</span>Données et anonymat</a></li><li><a href="#messages" data-toc="messages"><span class="pv-n">03</span>Tes messages</a></li><li><a href="#jeux" data-toc="jeux"><span class="pv-n">04</span>Jeux, quiz et soirées à thème</a></li><li><a href="#appareil" data-toc="appareil"><span class="pv-n">05</span>Stockage sur ton appareil</a></li><li><a href="#suggestions" data-toc="suggestions"><span class="pv-n">06</span>Boîte à suggestions</a></li><li><a href="#prestataires" data-toc="prestataires"><span class="pv-n">07</span>Hébergeurs et services tiers</a></li><li><a href="#regles" data-toc="regles"><span class="pv-n">08</span>Règles d'utilisation</a></li><li><a href="#moderation" data-toc="moderation"><span class="pv-n">09</span>Modération et signalement</a></li><li><a href="#soutien" data-toc="soutien"><span class="pv-n">10</span>Soutien des serveurs</a></li><li><a href="#evolutions" data-toc="evolutions"><span class="pv-n">11</span>Évolutions de ce document</a></li></ul>
       </nav>
 
-      <article class="prose-w">
-        <section id="essentiel">
-          <h2>L'essentiel en bref</h2>
-          <ul>
-            <li><strong>Aucun compte</strong> : pas d'e-mail, pas de mot de passe, pas de profil.</li>
-            <li><strong>Aucun historique</strong> : les messages ne sont écrits dans aucune base de données ni dans
-              aucun journal.</li>
-            <li><strong>Anonymat</strong> : ton interlocuteur ne voit jamais ton adresse IP ni aucune information qui
-              t'identifie.</li>
-            <li><strong>Pas un site de rencontre</strong> : les questions de genre, la drague et le partage de contacts
-              sont a eviter.</li>
-          </ul>
+      <main class="contenu">
+
+        <section id="essentiel" class="pv-card pv-card--hl" style="--n:0">
+          <header class="pv-ch"><span class="pv-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></svg></span><h2>L'essentiel en bref</h2></header>
+          <ul class="pv-check">
+  <li><strong>Aucun compte</strong> : pas d'e-mail, pas de mot de passe, pas de profil.</li>
+  <li><strong>Aucun historique</strong> : tes messages ne sont écrits dans aucune base de données ni dans aucun journal.</li>
+  <li><strong>Anonymat</strong> : ton interlocuteur ne voit jamais ton adresse IP ni aucune information qui t'identifie.</li>
+  <li><strong>Pas un site de rencontre</strong> : la drague n'est pas admise ; certaines questions (« H ou F ? ») ne sont pas transmises et le partage de contacts est bloqué.</li>
+  <li><strong>18 ans ou plus</strong> : Waxtaan est réservé aux adultes.</li>
+</ul>
         </section>
 
-        <section id="donnees">
-          <h2>Données et anonymat</h2>
+        <section id="donnees" class="pv-card" style="--n:1">
+          <header class="pv-ch"><span class="pv-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg></span><h2>Données et anonymat</h2></header>
           <h3>Ce qui est traité</h3>
+<ul>
+  <li><strong>Un identifiant de session aléatoire</strong>, généré sur ton appareil, qui permet de te retrouver dans ta discussion si ta connexion se coupe un moment (écran verrouillé, passage sur une autre application, mauvaise couverture 4G).</li>
+  <li><strong>Ton adresse IP</strong>, lue au moment de la connexion. Elle n'est pas conservée en clair : le serveur n'en garde qu'une empreinte cryptographique, mélangée à un sel secret. Elle sert à limiter le spam et à faire respecter les suspensions.</li>
+  <li><strong>Tes choix</strong> : le salon et le thème que tu sélectionnes, le temps de te mettre en relation.</li>
+  <li><strong>Causerie (max 5)</strong> : le pseudo temporaire que tu choisis est visible des autres membres. Aucun compte n'est créé. Les 50 derniers messages du groupe (pour restaurer ton fil après une coupure ; les 30 derniers sont joints à un signalement) et de courts extraits pour afficher les réponses citées restent en mémoire vive tant que le groupe existe, puis disparaissent quand il se vide.</li>
+</ul>
+<h3>Où cela vit</h3>
+<p>Tout est conservé uniquement dans la mémoire vive du serveur. Rien n'est écrit sur disque ni dans une base de données. Les informations de session disparaissent quand la discussion se termine, après une coupure de connexion non rétablie (5 minutes en discussion à deux, 60 secondes en Causerie), ou lorsque le serveur redémarre.</p>
+<h3>Ce que nous ne faisons pas</h3>
+<ul>
+  <li>Nous ne vendons aucune donnée et n'affichons aucune publicité ciblée.</li>
+  <li>Nous ne demandons ni ton nom, ni ton numéro de téléphone, ni ta localisation précise.</li>
+  <li>Nous ne créons aucun profil à ton sujet.</li>
+</ul>
+        </section>
+
+        <section id="messages" class="pv-card" style="--n:2">
+          <header class="pv-ch"><span class="pv-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z" /><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1" /></svg></span><h2>Tes messages</h2></header>
           <ul>
-            <li><strong>Un identifiant de session aléatoire</strong>, généré sur ton appareil, qui permet de te
-              retrouver dans ta discussion si ta connexion se coupe quelques secondes (écran verrouillé, passage sur une
-              autre application, mauvaise couverture 4G).</li>
-            <li><strong>Ton adresse IP</strong>, lue au moment de la connexion. Elle n'est pas conservée en clair : le
-              serveur n'en garde qu'une empreinte cryptographique, mélangée à un sel secret, qui sert uniquement à
-              empêcher qu'une personne signalée te soit de nouveau associée.</li>
-            <li><strong>Tes choix</strong> : le salon et le thème que tu sélectionnes, le temps de te mettre en
-              relation.</li>
-          </ul>
-          <h3>Où cela vit</h3>
-          <p>Tout est conservé uniquement dans la mémoire vive du serveur. Rien n'est écrit sur disque ni dans une base
-            de données. Les informations de session disparaissent quand la discussion se termine, 60 secondes après une
-            coupure de connexion non rétablie, ou lorsque le serveur redémarre.</p>
-          <h3>Ce que nous ne faisons pas</h3>
+  <li>Les messages transitent par le serveur pour être remis à ton interlocuteur. Par défaut, la discussion est <strong>éphémère</strong> : rien n'est enregistré durablement.</li>
+  <li>Pour restaurer ton fil après une coupure ou une actualisation, et pour permettre un signalement, le serveur garde en mémoire vive les 50 derniers messages de la discussion en cours. Ils sont effacés à la fin de la discussion, sauf en cas de signalement (voir « Modération et signalement »).</li>
+  <li>Si ton interlocuteur se déconnecte brièvement, quelques messages récents peuvent rester en attente en mémoire vive, uniquement pour lui être remis à son retour. Ils sont effacés dès la remise ou à la fin de la discussion.</li>
+  <li><strong>Reprendre une discussion</strong> : pendant 3 minutes après la fin d'une discussion, le serveur garde en mémoire vive l'identifiant de session de l'autre personne, afin de proposer une reprise. Elle n'a lieu que si vous la demandez tous les deux.</li>
+  <li>Les messages sont filtrés automatiquement par le serveur (mots interdits, numéros de téléphone, liens). Le filtre décide, il ne conserve pas le contenu.</li>
+  <li>Ton interlocuteur est une personne réelle : ce que tu écris peut être copié par lui. Ne partage jamais d'informations sensibles.</li>
+  <li>Par respect pour la vie privée, les captures d'écran sont déconseillées. L'écran des messages est volontairement flouté lorsque la fenêtre perd le focus ; ce n'est pas une protection absolue.</li>
+</ul>
+        </section>
+
+        <section id="jeux" class="pv-card" style="--n:3">
+          <header class="pv-ch"><span class="pv-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" x2="10" y1="11" y2="11" /><line x1="8" x2="8" y1="9" y2="13" /><line x1="15" x2="15.01" y1="12" y2="12" /><line x1="18" x2="18.01" y1="10" y2="10" /><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" /></svg></span><h2>Jeux, quiz et soirées à thème</h2></header>
           <ul>
-            <li>Nous ne vendons aucune donnée et n'affichons aucune publicité ciblée.</li>
-            <li>Nous ne demandons ni ton nom, ni ton numéro de téléphone, ni ta localisation précise.</li>
-            <li>Nous ne créons aucun profil à ton sujet.</li>
-          </ul>
+  <li><strong>« Tu préfères »</strong> : pendant que tu attends quelqu'un, ce petit jeu fonctionne entièrement dans ton navigateur. Rien n'est envoyé au serveur.</li>
+  <li><strong>Quiz à deux</strong> : les questions sont choisies par le serveur. Les réponses et le score ne sont gardés que le temps de la partie, en mémoire vive, et ne sont liés à aucune identité.</li>
+  <li><strong>Soirées à thème</strong> : certains soirs (par exemple la soirée confessions, le samedi de 20 h à 1 h, heure du Sénégal), l'interface change d'habillage et affiche un message d'ambiance. C'est le même service : aucune donnée supplémentaire n'est collectée, et les règles restent les mêmes.</li>
+</ul>
         </section>
 
-        <section id="messages">
-          <h2>Tes messages</h2>
+        <section id="appareil" class="pv-card" style="--n:4">
+          <header class="pv-ch"><span class="pv-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="5" x="2" y="3" rx="1" /> <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /> <path d="M10 12h4" /></svg></span><h2>Stockage sur ton appareil</h2></header>
           <ul>
-            <li>Les messages transitent par le serveur pour être remis à ton interlocuteur. Par défaut, la discussion
-              est <strong>éphémère</strong> : rien n’est enregistré durablement.</li>
-            <li>Pour permettre un signalement, le serveur garde en mémoire vive les 30 derniers messages de la
-              discussion en cours. Ils sont effacés à la fin de la discussion, sauf en cas de signalement (voir «
-              Modération et signalement »).</li>
-            <li>Si ton interlocuteur se déconnecte brièvement, quelques messages récents peuvent rester en attente en
-              mémoire vive, uniquement pour lui être remis à son retour. Ils sont effacés dès la remise ou à la fin de
-              la discussion.</li>
-            <li>Les messages sont filtrés automatiquement par le serveur (mots interdits, numéros de téléphone, liens).
-              Le filtre décide, il ne conserve pas le contenu.</li>
-            <li>Ton interlocuteur est une personne réelle : ce que tu écris peut être copié par lui. Ne partage jamais
-              d'informations sensibles.</li>
-            <li>Par respect pour la vie privée, les captures d'écran sont déconseillées. L'écran des messages est
-              volontairement flouté lorsque la fenêtre perd le focus ; ce n'est pas une protection absolue.</li>
-          </ul>
+  <li><strong>sessionStorage</strong> : une copie des 50 derniers messages de la discussion en cours, pour l'afficher tout de suite après une actualisation. Elle est effacée dès que la discussion se termine ou que l'onglet est fermé.</li>
+  <li><strong>localStorage</strong> : un identifiant de session aléatoire, qui permet de retrouver ta discussion sans compte, un identifiant aléatoire d'appareil, envoyé au serveur pour faire respecter les suspensions, la version des règles que tu as acceptées et la date (jamais ton âge), la date de fermeture de la fenêtre d'installation et, uniquement si les deux personnes l'acceptent, les discussions sauvegardées (voir ci-dessous).</li>
+  <li><strong>Discussions sauvegardées</strong> : la sauvegarde n'est jamais activée seule. Elle demande l'accord des deux personnes, chacune peut l'arrêter à tout moment, et elle ne concerne que les messages échangés après l'accord. Le texte est gardé uniquement dans le navigateur de chaque personne, jamais sur nos serveurs. Tu peux le lire ou le supprimer depuis l'accueil (« Discussions sauvegardées »), après confirmation. Attention : l'autre personne garde de son côté une copie qu'elle contrôle seule.</li>
+  <li><strong>Application installable</strong> : si tu installes Waxtaan sur ton téléphone, un service worker met en cache les fichiers de l'interface pour accélérer le chargement. Il ne contient aucune conversation.</li>
+  <li>Aucun cookie publicitaire ou de suivi n'est utilisé par Waxtaan.</li>
+</ul>
         </section>
 
-        <section id="technique">
-          <h2>Stockage sur ton appareil</h2>
+        <section id="suggestions" class="pv-card" style="--n:4">
+          <header class="pv-ch"><span class="pv-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></svg></span><h2>Boîte à suggestions</h2></header>
+          <p>Le bouton « Une suggestion ? », en bas de l'accueil, te permet de nous écrire une idée, un problème ou une envie.</p>
+<ul>
+  <li><strong>Ce qui est envoyé</strong> : le texte que tu écris (600 caractères au plus) et le type choisi (idée, problème ou autre). Rien d'autre : pas de nom, pas d'e-mail, pas de lien avec une discussion.</li>
+  <li><strong>N'écris aucune information personnelle.</strong> Comme tu restes anonyme, l'équipe ne peut pas te répondre.</li>
+  <li><strong>Où cela vit</strong> : en mémoire vive du serveur, au plus 30 jours (et jusqu'au prochain redémarrage), dans la limite de 300 suggestions. Elles sont lues uniquement par l'équipe, depuis une page d'administration protégée.</li>
+  <li><strong>Contre le spam</strong> : le serveur compte tes envois à l'aide de l'empreinte technique décrite plus haut (3 suggestions par jour au maximum). Un fragment court de cette empreinte reste affiché à côté de la suggestion, sans permettre de te retrouver.</li>
+</ul>
+        </section>
+
+        <section id="prestataires" class="pv-card" style="--n:4">
+          <header class="pv-ch"><span class="pv-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg></span><h2>Hébergeurs et services tiers</h2></header>
+          <p>La page Waxtaan est hébergée par <strong>Cloudflare</strong> (Cloudflare Pages) et le serveur de discussion par <strong>Render</strong>. Comme tout hébergeur, ils peuvent conserver des journaux techniques de connexion (adresse IP, date, volume de données) selon leurs propres politiques, indépendamment de Waxtaan.</p>
+<p>Les polices (Google Fonts) et la bibliothèque de connexion en temps réel (Socket.io, via jsDelivr) sont chargées depuis des réseaux de diffusion de contenu publics, qui voient donc une requête technique depuis ton appareil. Les icônes et le style de l'interface sont intégrés à Waxtaan.</p>
+<p>Si tu choisis de contribuer, tu quittes Waxtaan pour <strong>Wave</strong>, dont les propres règles s'appliquent.</p>
+        </section>
+
+        <section id="regles" class="pv-card" style="--n:4">
+          <header class="pv-ch"><span class="pv-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /><path d="M7 21h10" /><path d="M12 3v18" /><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" /></svg></span><h2>Règles d'utilisation</h2></header>
+          <p>Waxtaan est un espace amical et culturel. En l'utilisant, tu t'engages à respecter les règles suivantes.</p>
+<h3>Ce qui est interdit</h3>
+<ul>
+  <li><strong>La drague et les questions de genre.</strong> Waxtaan n'est pas un site de rencontre. Un filtre empêche la transmission de certaines expressions, comme « H ou F », « lo yor » ou « plan de Q ».</li>
+  <li><strong>Le partage de coordonnées</strong> : numéros de téléphone, liens, pseudonymes de réseaux sociaux ou de messageries. Ils sont bloqués pour protéger ton anonymat et celui des autres.</li>
+  <li><strong>Les propos vulgaires, sexuels, injurieux ou discriminatoires</strong>, y compris les insultes visant la famille, l'orientation ou l'appartenance d'une personne.</li>
+  <li><strong>Le harcèlement</strong>, les menaces, l'incitation à la haine ou à la violence.</li>
+  <li><strong>L'usurpation d'identité</strong>, l'arnaque, la sollicitation d'argent et le démarchage commercial.</li>
+  <li><strong>Le spam</strong> : messages répétés ou envoyés à une cadence anormale.</li>
+</ul>
+<h3>Ce que nous attendons</h3>
+<ul>
+  <li>Reste courtois, respectueux et dans le thème choisi.</li>
+  <li>Passe au suivant, sans insister, si la discussion ne te convient pas.</li>
+  <li><strong>Waxtaan est réservé aux personnes de 18 ans ou plus.</strong> Si tu es mineur, n'utilise pas le service.</li>
+</ul>
+        </section>
+
+        <section id="moderation" class="pv-card" style="--n:4">
+          <header class="pv-ch"><span class="pv-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" /><line x1="4" x2="4" y1="22" y2="15" /></svg></span><h2>Modération et signalement</h2></header>
           <ul>
-            <li><strong>sessionStorage</strong> : l'identifiant de session aléatoire, effacé à la fermeture de l'onglet.
-            </li>
-            <li><strong>localStorage</strong> : la date de fermeture de la popup d’installation et, uniquement si les
-              deux personnes l’acceptent, les discussions sauvegardées (voir ci-dessous).</li>
-            <li><strong>Discussions sauvegardées</strong> : la sauvegarde n’est jamais activée seule. Elle demande
-              l’accord des deux personnes, chacune peut l’arrêter à tout moment, et elle ne concerne que les messages
-              échangés après l’accord. Le texte est gardé uniquement dans le navigateur de chaque personne, jamais sur
-              nos serveurs. Tu peux le lire ou le supprimer depuis l’accueil (« Discussions sauvegardées »). Attention :
-              l’autre personne garde de son côté une copie qu’elle contrôle seule.</li>
-            <li><strong>Application installable</strong> : si tu installes Waxtaan sur ton téléphone, un service worker
-              met en cache les fichiers de l'interface pour accélérer le chargement. Il ne contient aucune conversation.
-            </li>
-            <li>Aucun cookie publicitaire ou de suivi n'est utilisé par Waxtaan.</li>
-          </ul>
+  <li><strong>Filtrage automatique</strong> : un message contenant une coordonnée n'est pas envoyé et une alerte s'affiche. Certaines autres expressions ne sont pas transmises à l'autre personne, sans alerte. Cela n'entraîne aucune sanction : seuls les signalements suspendent un accès.</li>
+  <li><strong>Signalement</strong> : le bouton « Signaler » met fin à la discussion et empêche que tu sois de nouveau associé à cette personne pendant 24 heures. Il transmet à l'équipe Waxtaan le motif choisi et les 30 derniers messages de la discussion, relevés par le serveur. Ces informations sont lues uniquement pour examiner le signalement, gardées en mémoire vive au plus 48 heures, puis effacées.</li>
+  <li><strong>Bannissement de 2 heures</strong> : en discussion à deux, un signalement suspend immédiatement pendant 2 heures la personne signalée. En Causerie, il faut deux signalements indépendants. La personne en est informée. Si quelqu'un enchaîne les signalements très vite, les suivants attendent une vérification.</li>
+  <li><strong>Sanctions</strong> : une suspension repose sur des identifiants techniques hachés (appareil, session et adresse IP), jamais sur ton identité. Une adresse IP pouvant être partagée par plusieurs abonnés, d'autres personnes du même réseau peuvent être touchées. Seuls ces identifiants et les heures de fin sont enregistrés, sans aucun message, le temps de la sanction, sur notre serveur ou chez un prestataire de base de données.</li>
+</ul>
         </section>
 
-        <section id="prestataires">
-          <h2>Hébergeurs et services tiers</h2>
-          <p>La page Waxtaan est hébergée par <strong>Vercel</strong> et le serveur de discussion par
-            <strong>Render</strong>. Comme tout hébergeur, ils peuvent conserver des journaux techniques de connexion
-            (adresse IP, date, volume de données) selon leurs propres politiques, indépendamment de Waxtaan. Les polices
-            (Google Fonts), les icônes (Lucide) et certains scripts sont chargés depuis des réseaux de diffusion de
-            contenu publics, qui voient donc une requête technique depuis ton appareil.
-          </p>
+        <section id="soutien" class="pv-card" style="--n:4">
+          <header class="pv-ch"><span class="pv-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /><path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 0 1 3.79 0l2.96 2.66" /><path d="m18 15-2-2" /><path d="m15 18-2-2" /></svg></span><h2>Soutien des serveurs</h2></header>
+          <p>Waxtaan est gratuit. Une contribution libre via Wave est proposée sur la page d'accueil pour aider à financer les serveurs. Elle est strictement facultative, ne donne aucun avantage particulier et n'est jamais demandée pendant une discussion. Méfie-toi de toute personne qui te demanderait de l'argent dans une conversation : signale-la.</p>
         </section>
 
-        <section id="regles">
-          <h2>Règles d'utilisation</h2>
-          <p>Waxtaan est un espace amical et culturel. En l'utilisant, tu t'engages à respecter les règles suivantes.
-          </p>
-          <h3>Ce qui est interdit</h3>
-          <ul>
-            <li><strong>La drague et les questions de genre</strong> ne sont pas les bienvenues. Waxtaan n'est pas un
-              site de rencontre.</li>
-            <li><strong>Les propos vulgaires, sexuels, injurieux ou discriminatoires</strong>, y compris les insultes
-              visant la famille, l'orientation ou l'appartenance d'une personne.</li>
-            <li><strong>Le harcèlement</strong>, les menaces, l'incitation à la haine ou à la violence.</li>
-            <li><strong>L'usurpation d'identité</strong>, l'arnaque, la sollicitation d'argent et le démarchage
-              commercial.</li>
-            <li><strong>Le spam</strong> : messages répétés ou envoyés à une cadence anormale.</li>
-          </ul>
-          <h3>Ce que nous attendons</h3>
-          <ul>
-            <li>Reste courtois, respectueux et dans le thème choisi.</li>
-            <li>Passe au suivant, sans insister, si la discussion ne te convient pas.</li>
-            <li>Waxtaan n'est pas conçu pour les enfants. Les mineurs doivent l'utiliser avec l'accord et sous la
-              responsabilité d'un adulte.</li>
-          </ul>
+        <section id="evolutions" class="pv-card" style="--n:4">
+          <header class="pv-ch"><span class="pv-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg></span><h2>Évolutions de ce document</h2></header>
+          <p>Cette page peut évoluer avec le service. La date de dernière mise à jour figure en haut de page. En continuant à utiliser Waxtaan après une modification, tu acceptes la version à jour.</p>
         </section>
 
-        <section id="moderation">
-          <h2>Modération et signalement</h2>
-          <ul>
-            <li><strong>Blocage automatique</strong> : un message qui enfreint les règles n'est tout simplement pas
-              envoyé, et une courte alerte s'affiche au-dessus de la zone de saisie.</li>
-            <li><strong>Mots courants autorisés</strong> : des mots ordinaires, comme « goor » ou « djigeen », ne sont
-              pas bloqués lorsqu'ils sont utilisés seuls dans une phrase normale. Ce sont les tournures détournées qui
-              le sont.</li>
-            <li><strong>Signalement</strong> : le bouton « Signaler » met fin à la discussion et empêche que tu sois de
-              nouveau associé à cette personne pendant 24 heures. Il transmet à l’équipe Waxtaan le motif choisi et les
-              30 derniers messages de la discussion, relevés par le serveur. Ces informations sont lues uniquement pour
-              examiner le signalement, gardées en mémoire vive au plus 48 heures, puis effacées.</li>
-            <li><strong>Bannissement de 2 heures</strong> : après examen, l’équipe peut suspendre un accès pendant 2
-              heures. Si trois personnes différentes signalent la même personne en 24 heures, la suspension de 2 heures
-              est appliquée automatiquement.</li>
-            <li><strong>Âge</strong> : Waxtaan est réservé aux personnes de 18 ans ou plus, ce que tu confirmes en
-              acceptant la fenêtre des règles, qui s’affiche à chaque visite. Cette confirmation n’est pas enregistrée.
-            </li>
-            <li><strong>Sanctions</strong> : en cas d'abus répétés ou grave, l'accès au service peut être suspendu
-              temporairement. La suspension repose sur l'empreinte technique décrite plus haut, jamais sur ton identité.
-            </li>
-          </ul>
-        </section>
-
-        <section id="soutien">
-          <h2>Soutien des serveurs</h2>
-          <p>Waxtaan est gratuit. Une contribution libre via Wave peut être proposée sur la page d'accueil pour aider à
-            financer les serveurs. Elle est strictement facultative, ne donne aucun avantage particulier et n'est jamais
-            demandée pendant une discussion. Méfie-toi de toute personne qui te demanderait de l'argent dans une
-            conversation : signale-la.</p>
-        </section>
-
-        <section id="evolutions">
-          <h2>Évolutions de ce document</h2>
-          <p>Cette page peut évoluer avec le service. La date de dernière mise à jour figure en haut de page. En
-            continuant à utiliser Waxtaan après une modification, tu acceptes la version à jour.</p>
-        </section>
-      </article>
-
-      <div class="mt-12 flex flex-col items-center gap-4 border-t border-white/10 pt-8 text-center">
-        <a href="/"
-          class="inline-flex items-center gap-2.5 rounded-2xl bg-emerald-500 px-7 py-3.5 text-sm font-semibold text-zinc-950 shadow-[0_0_40px_-10px_rgba(16,185,129,0.5)] transition-all duration-300 hover:bg-emerald-400 active:scale-[0.98]">Retourner
-          à Waxtaan</a>
-        <p class="text-xs text-zinc-500">Waxtaan &bull; Parle à un Sénégalais au hasard</p>
-      </div>
-    </main>
+        <div class="fin">
+          <a href="/" class="cta">Retourner à Waxtaan <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+          <small>Waxtaan &bull; Parle à un Sénégalais au hasard</small>
+        </div>
+      </main>
+    </div>
   </div>
-</body>
 
+  <script>
+    (function () {
+      var cartes = document.querySelectorAll('.pv-card');
+      var liens = {};
+      document.querySelectorAll('[data-toc]').forEach(function (a) { liens[a.getAttribute('data-toc')] = a; });
+      if (!('IntersectionObserver' in window)) { cartes.forEach(function (c) { c.classList.add('vu'); }); return; }
+      // Apparition à l'entrée dans l'écran
+      var vu = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('vu'); vu.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.04 });
+      cartes.forEach(function (c) { vu.observe(c); });
+      // Surbrillance de la section lue dans le sommaire
+      var actif = null;
+      var lecture = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          if (actif) actif.classList.remove('actif');
+          actif = liens[e.target.id] || null;
+          if (actif) actif.classList.add('actif');
+        });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      cartes.forEach(function (c) { lecture.observe(c); });
+    })();
+  </script>
+</body>
 </html>

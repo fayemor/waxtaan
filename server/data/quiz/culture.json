@@ -1,0 +1,1306 @@
+{
+ "domain": "culture",
+ "version": 1,
+ "questions": [
+  {
+   "id": "culture-001",
+   "difficulty": "medium",
+   "q": "Qui a remporté l’élection présidentielle sénégalaise de 2000 ?",
+   "correct": "Abdoulaye Wade",
+   "wrong": [
+    "Abdou Diouf",
+    "Moustapha Niasse",
+    "Macky Sall"
+   ],
+   "explain": "Il a mis fin à quarante ans de pouvoir socialiste.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-002",
+   "difficulty": "medium",
+   "q": "Qui est le fondateur de la confrérie mouride ?",
+   "correct": "Cheikh Ahmadou Bamba",
+   "wrong": [
+    "El Hadj Malick Sy",
+    "Cheikh Ibrahima Niasse",
+    "Seydina Limamou Laye"
+   ],
+   "explain": "Il est aussi connu sous le nom de Serigne Touba.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-003",
+   "difficulty": "easy",
+   "q": "Que signifie « Waxtaan » en wolof ?",
+   "correct": "Discuter",
+   "wrong": [
+    "Voyager",
+    "Danser",
+    "Manger"
+   ],
+   "explain": "Le mot désigne la conversation, le fait de se parler.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-004",
+   "difficulty": "easy",
+   "q": "Qui fut le premier président du Sénégal indépendant ?",
+   "correct": "Léopold Sédar Senghor",
+   "wrong": [
+    "Abdou Diouf",
+    "Mamadou Dia",
+    "Abdoulaye Wade"
+   ],
+   "explain": "Il a dirigé le pays de 1960 à 1980.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-005",
+   "difficulty": "medium",
+   "q": "Qui a battu Abdoulaye Wade au second tour de la présidentielle de 2012 ?",
+   "correct": "Macky Sall",
+   "wrong": [
+    "Idrissa Seck",
+    "Moustapha Niasse",
+    "Ousmane Sonko"
+   ],
+   "explain": "Il a été président de 2012 à 2024.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-006",
+   "difficulty": "medium",
+   "q": "Qui a signé « Les Contes d’Amadou Koumba » ?",
+   "correct": "Birago Diop",
+   "wrong": [
+    "Léopold Sédar Senghor",
+    "David Diop",
+    "Bernard Dadié"
+   ],
+   "explain": "Birago Diop y reprend des contes oraux de la tradition wolof.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-007",
+   "difficulty": "easy",
+   "q": "Quel pays est presque entièrement entouré par le territoire sénégalais ?",
+   "correct": "La Gambie",
+   "wrong": [
+    "La Guinée-Bissau",
+    "Le Mali",
+    "La Mauritanie"
+   ],
+   "explain": "La Gambie suit le cours du fleuve du même nom.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-008",
+   "difficulty": "hard",
+   "q": "Quelle Kényane a été la première Africaine à recevoir le prix Nobel de la paix, en 2004 ?",
+   "correct": "Wangari Maathai",
+   "wrong": [
+    "Ellen Johnson Sirleaf",
+    "Leymah Gbowee",
+    "Winnie Mandela"
+   ],
+   "explain": "Elle a fondé le mouvement de la Ceinture verte.",
+   "anchor": "intl"
+  },
+  {
+   "id": "culture-009",
+   "difficulty": "medium",
+   "q": "Quelle romancière a écrit « La Grève des bàttu » ?",
+   "correct": "Aminata Sow Fall",
+   "wrong": [
+    "Mariama Bâ",
+    "Fatou Diome",
+    "Ken Bugul"
+   ],
+   "explain": "Le roman de 1979 évoque la mendicité à Dakar.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-010",
+   "difficulty": "medium",
+   "q": "Quel est le plus haut sommet d’Afrique ?",
+   "correct": "Le Kilimandjaro",
+   "wrong": [
+    "Le mont Kenya",
+    "Le mont Stanley",
+    "Le mont Cameroun"
+   ],
+   "explain": "Il se situe en Tanzanie.",
+   "anchor": "intl"
+  },
+  {
+   "id": "culture-011",
+   "difficulty": "medium",
+   "q": "Quel plat sénégalais se mange traditionnellement à Pâques, à base de mil, d’arachides et de pain de singe ?",
+   "correct": "Le ngalakh",
+   "wrong": [
+    "Le thiakry",
+    "Le mbaxal",
+    "Le fondé"
+   ],
+   "explain": "Il est préparé par les chrétiens et partagé avec les voisins.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-012",
+   "difficulty": "medium",
+   "q": "Que commémore le Grand Magal de Touba ?",
+   "correct": "Le départ en exil de Cheikh Ahmadou Bamba",
+   "wrong": [
+    "Sa naissance",
+    "Sa mort",
+    "Son retour d’exil"
+   ],
+   "explain": "Il rappelle son départ pour le Gabon en 1895.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-013",
+   "difficulty": "hard",
+   "q": "En quelle année Saint-Louis et Gorée sont-ils devenus communes de plein exercice ?",
+   "correct": "1872",
+   "wrong": [
+    "1848",
+    "1880",
+    "1887"
+   ],
+   "explain": "Rufisque a obtenu ce statut en 1880 et Dakar en 1887.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-014",
+   "difficulty": "medium",
+   "q": "Dans quelle ville a lieu le grand défilé de lanternes du Fanal chaque année ?",
+   "correct": "Saint-Louis",
+   "wrong": [
+    "Dakar",
+    "Thiès",
+    "Gorée"
+   ],
+   "explain": "Le Fanal fait partie des traditions de l’île de Saint-Louis.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-015",
+   "difficulty": "easy",
+   "q": "Quelle est la langue officielle du Sénégal ?",
+   "correct": "Le français",
+   "wrong": [
+    "Le wolof",
+    "L’arabe",
+    "L’anglais"
+   ],
+   "explain": "Le wolof est la langue nationale la plus parlée.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-016",
+   "difficulty": "medium",
+   "q": "Quel aéroport près de Dakar a été inauguré en 2017 à Diass ?",
+   "correct": "L’aéroport Blaise Diagne",
+   "wrong": [
+    "L’aéroport Léopold Sédar Senghor",
+    "L’aéroport Cheikh Anta Diop",
+    "L’aéroport Lamine Guèye"
+   ],
+   "explain": "Il a remplacé l’aéroport de Yoff.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-017",
+   "difficulty": "medium",
+   "q": "En décembre 1944, des tirailleurs sénégalais ont été massacrés dans quel camp ?",
+   "correct": "Thiaroye",
+   "wrong": [
+    "Rufisque",
+    "Ouakam",
+    "Bel-Air"
+   ],
+   "explain": "Ils réclamaient le paiement de leurs arriérés de solde.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-018",
+   "difficulty": "hard",
+   "q": "Quel romancier d’origine zanzibarie a reçu le prix Nobel de littérature en 2021 ?",
+   "correct": "Abdulrazak Gurnah",
+   "wrong": [
+    "Ngũgĩ wa Thiong’o",
+    "Nuruddin Farah",
+    "Alain Mabanckou"
+   ],
+   "explain": "Il écrit en anglais et vit au Royaume-Uni.",
+   "anchor": "intl"
+  },
+  {
+   "id": "culture-019",
+   "difficulty": "easy",
+   "q": "Quelle est la monnaie du Sénégal ?",
+   "correct": "Le franc CFA",
+   "wrong": [
+    "Le dalasi",
+    "L’ouguiya",
+    "Le cedi"
+   ],
+   "explain": "Il est utilisé dans les huit pays de l’UEMOA.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-020",
+   "difficulty": "medium",
+   "q": "Qui était président du Conseil lors de la crise politique de 1962 avec Senghor ?",
+   "correct": "Mamadou Dia",
+   "wrong": [
+    "Lamine Guèye",
+    "Valdiodio Ndiaye",
+    "Abdou Diouf"
+   ],
+   "explain": "Il a été arrêté en décembre 1962.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-021",
+   "difficulty": "medium",
+   "q": "Quel pays forme avec le Sénégal la confédération de la Sénégambie (1982-1989) ?",
+   "correct": "La Gambie",
+   "wrong": [
+    "La Guinée-Bissau",
+    "La Mauritanie",
+    "Le Mali"
+   ],
+   "explain": "Elle a été dissoute en 1989.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-022",
+   "difficulty": "easy",
+   "q": "Quel jour le Sénégal célèbre-t-il sa fête nationale ?",
+   "correct": "Le 4 avril",
+   "wrong": [
+    "Le 20 août",
+    "Le 1er mai",
+    "Le 14 juillet"
+   ],
+   "explain": "Elle commémore l’indépendance de 1960.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-023",
+   "difficulty": "medium",
+   "q": "Quel site du Sénégal est classé à l’UNESCO depuis 2011 pour ses mangroves et ses tumulus de coquillages ?",
+   "correct": "Le delta du Saloum",
+   "wrong": [
+    "Le lac Retba",
+    "La réserve de Bandia",
+    "La Petite Côte"
+   ],
+   "explain": "Il mêle patrimoine naturel et traces des populations anciennes.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-024",
+   "difficulty": "medium",
+   "q": "Quel écrivain nigérian a reçu le prix Nobel de littérature en 1986 ?",
+   "correct": "Wole Soyinka",
+   "wrong": [
+    "Chinua Achebe",
+    "Ben Okri",
+    "Chimamanda Ngozi Adichie"
+   ],
+   "explain": "Il a été le premier Africain à recevoir ce prix.",
+   "anchor": "intl"
+  },
+  {
+   "id": "culture-025",
+   "difficulty": "medium",
+   "q": "Combien de régions administratives compte le Sénégal ?",
+   "correct": "14",
+   "wrong": [
+    "10",
+    "12",
+    "16"
+   ],
+   "explain": "Quatre régions ont été créées entre 2002 et 2008, dont Kédougou et Matam.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-026",
+   "difficulty": "medium",
+   "q": "Laquelle de ces villes ne faisait pas partie des « Quatre communes » de plein exercice ?",
+   "correct": "Thiès",
+   "wrong": [
+    "Saint-Louis",
+    "Gorée",
+    "Rufisque"
+   ],
+   "explain": "Les quatre communes étaient Dakar, Gorée, Rufisque et Saint-Louis.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-027",
+   "difficulty": "medium",
+   "q": "Quelle héroïne de la résistance casamançaise est morte en exil en 1944 ?",
+   "correct": "Aline Sitoé Diatta",
+   "wrong": [
+    "Ndaté Yalla Mbodj",
+    "Mariama Bâ",
+    "Aminata Sow Fall"
+   ],
+   "explain": "Elle a mené une résistance non violente contre le colonisateur.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-028",
+   "difficulty": "easy",
+   "q": "Quelle est la capitale du Sénégal ?",
+   "correct": "Dakar",
+   "wrong": [
+    "Thiès",
+    "Saint-Louis",
+    "Ziguinchor"
+   ],
+   "explain": "Dakar est située sur la presqu’île du Cap-Vert.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-029",
+   "difficulty": "medium",
+   "q": "Qui a remporté l’élection présidentielle de mars 2024 ?",
+   "correct": "Bassirou Diomaye Faye",
+   "wrong": [
+    "Amadou Ba",
+    "Idrissa Seck",
+    "Khalifa Sall"
+   ],
+   "explain": "Il a été élu dès le premier tour.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-030",
+   "difficulty": "medium",
+   "q": "Quel réalisateur franco-sénégalais est l’auteur de « Félicité » ?",
+   "correct": "Alain Gomis",
+   "wrong": [
+    "Moussa Sène Absa",
+    "Mansour Sora Wade",
+    "Ousmane William Mbaye"
+   ],
+   "explain": "Le film a reçu un prix à la Berlinale en 2017.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-031",
+   "difficulty": "medium",
+   "q": "Qui a écrit « Nations nègres et culture » ?",
+   "correct": "Cheikh Anta Diop",
+   "wrong": [
+    "Léopold Sédar Senghor",
+    "Boubacar Boris Diop",
+    "Cheikh Hamidou Kane"
+   ],
+   "explain": "Publié en 1954, ce livre défend l’origine africaine de la civilisation égyptienne.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-032",
+   "difficulty": "hard",
+   "q": "Qui fut le premier président de l’Assemblée nationale du Sénégal indépendant ?",
+   "correct": "Lamine Guèye",
+   "wrong": [
+    "Mamadou Dia",
+    "Habib Thiam",
+    "Léopold Sédar Senghor"
+   ],
+   "explain": "Il a présidé l’Assemblée de 1960 à 1968.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-033",
+   "difficulty": "easy",
+   "q": "Comment appelle-t-on au Sénégal la fête du sacrifice du mouton ?",
+   "correct": "La Tabaski",
+   "wrong": [
+    "La Korité",
+    "Le Gamou",
+    "La Tamkharit"
+   ],
+   "explain": "Elle se célèbre pendant l’Aïd el-Kébir.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-034",
+   "difficulty": "medium",
+   "q": "Qui a succédé à Léopold Sédar Senghor à la présidence en 1981 ?",
+   "correct": "Abdou Diouf",
+   "wrong": [
+    "Abdoulaye Wade",
+    "Mamadou Dia",
+    "Habib Thiam"
+   ],
+   "explain": "Senghor a démissionné fin 1980.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-035",
+   "difficulty": "medium",
+   "q": "Quel pays, à l’est du Sénégal, est classé à l’UNESCO depuis 2012 pour ses paysages culturels ?",
+   "correct": "Le pays bassari",
+   "wrong": [
+    "Le pays sérère",
+    "Le Fouta Toro",
+    "La Haute Casamance"
+   ],
+   "explain": "Il se trouve dans la région de Kédougou.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-036",
+   "difficulty": "hard",
+   "q": "Quel est le premier roman d’Ousmane Sembène, paru en 1956 ?",
+   "correct": "Le Docker noir",
+   "wrong": [
+    "Ô pays, mon beau peuple !",
+    "Les Bouts de bois de Dieu",
+    "Xala"
+   ],
+   "explain": "Il s’inspire de son expérience de docker à Marseille.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-037",
+   "difficulty": "medium",
+   "q": "Quel pont relie l’île de Saint-Louis à la terre ferme ?",
+   "correct": "Le pont Faidherbe",
+   "wrong": [
+    "Le pont Senghor",
+    "Le pont de la Gambie",
+    "Le pont Mamadou Dia"
+   ],
+   "explain": "Cet ouvrage métallique date de la fin du XIXe siècle.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-038",
+   "difficulty": "medium",
+   "q": "Quel rite d’initiation mandingue, inscrit à l’UNESCO en 2009, met en scène un personnage couvert de fibres ?",
+   "correct": "Le Kankourang",
+   "wrong": [
+    "Le Ndëp",
+    "Le Simb",
+    "Le Bukut"
+   ],
+   "explain": "Il est pratiqué en Casamance et en Gambie.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-039",
+   "difficulty": "medium",
+   "q": "Quel mot wolof désigne le thé servi en plusieurs services dans les foyers sénégalais ?",
+   "correct": "L’attaya",
+   "wrong": [
+    "Le bissap",
+    "Le ditakh",
+    "Le kinkéliba"
+   ],
+   "explain": "Le thé se prépare et se sert en trois tournées.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-040",
+   "difficulty": "medium",
+   "q": "Quelle cinéaste a réalisé « Kaddu Beykat » en 1975 ?",
+   "correct": "Safi Faye",
+   "wrong": [
+    "Mati Diop",
+    "Angèle Diabang",
+    "Khady Sylla"
+   ],
+   "explain": "Elle est l’une des premières Africaines à réaliser un long métrage.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-041",
+   "difficulty": "easy",
+   "q": "Que signifie « Jërëjëf » en wolof ?",
+   "correct": "Merci",
+   "wrong": [
+    "Bonjour",
+    "Au revoir",
+    "S’il te plaît"
+   ],
+   "explain": "C’est l’une des premières expressions que l’on apprend.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-042",
+   "difficulty": "medium",
+   "q": "Quel sanctuaire d’oiseaux du nord du Sénégal accueille chaque hiver des pélicans en grand nombre ?",
+   "correct": "Le parc national du Djoudj",
+   "wrong": [
+    "Niokolo-Koba",
+    "Les îles de la Madeleine",
+    "Le delta du Saloum"
+   ],
+   "explain": "Il est classé à l’UNESCO depuis 1981.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-043",
+   "difficulty": "medium",
+   "q": "Comment dit-on « Comment vas-tu ? » en wolof ?",
+   "correct": "Nanga def ?",
+   "wrong": [
+    "Maa ngi fi rekk",
+    "Jërëjëf",
+    "Ba beneen yoon"
+   ],
+   "explain": "La réponse classique est « Maa ngi fi rekk ».",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-044",
+   "difficulty": "medium",
+   "q": "Qui a écrit « L’Aventure ambiguë » ?",
+   "correct": "Cheikh Hamidou Kane",
+   "wrong": [
+    "Birago Diop",
+    "Ousmane Sembène",
+    "Abdoulaye Sadji"
+   ],
+   "explain": "Ce roman de 1961 oppose la tradition africaine à l’école occidentale.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-045",
+   "difficulty": "easy",
+   "q": "Quelle ville accueille chaque année le Grand Magal ?",
+   "correct": "Touba",
+   "wrong": [
+    "Tivaouane",
+    "Kaolack",
+    "Médina Baye"
+   ],
+   "explain": "Le Magal rassemble des millions de pèlerins.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-046",
+   "difficulty": "medium",
+   "q": "Quel film de Sembène (2004) dénonce l’excision ?",
+   "correct": "Moolaadé",
+   "wrong": [
+    "Xala",
+    "Ceddo",
+    "Faat Kiné"
+   ],
+   "explain": "Le film a reçu le prix Un certain regard à Cannes.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-047",
+   "difficulty": "medium",
+   "q": "Quel film de Djibril Diop Mambéty (1973) suit deux jeunes rêvant de partir pour Paris ?",
+   "correct": "Touki Bouki",
+   "wrong": [
+    "Hyènes",
+    "Le Franc",
+    "La Petite Vendeuse de Soleil"
+   ],
+   "explain": "C’est un classique du cinéma africain.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-048",
+   "difficulty": "medium",
+   "q": "Quelle écrivaine a publié « Le Ventre de l’Atlantique » ?",
+   "correct": "Fatou Diome",
+   "wrong": [
+    "Mariama Bâ",
+    "Ken Bugul",
+    "Aminata Sow Fall"
+   ],
+   "explain": "Le roman de 2003 évoque l’émigration vers la France.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-049",
+   "difficulty": "hard",
+   "q": "Combien d’années Nelson Mandela a-t-il passées en prison ?",
+   "correct": "27",
+   "wrong": [
+    "18",
+    "21",
+    "30"
+   ],
+   "explain": "Il a été libéré en 1990.",
+   "anchor": "intl"
+  },
+  {
+   "id": "culture-050",
+   "difficulty": "hard",
+   "q": "Quel musée parisien abrite la Joconde ?",
+   "correct": "Le Louvre",
+   "wrong": [
+    "Le musée d’Orsay",
+    "Le centre Pompidou",
+    "L’Orangerie"
+   ],
+   "explain": "Elle y est exposée depuis 1797.",
+   "anchor": "intl"
+  },
+  {
+   "id": "culture-051",
+   "difficulty": "hard",
+   "q": "Quel Sénégalais a dirigé la FAO de 1994 à 2011 ?",
+   "correct": "Jacques Diouf",
+   "wrong": [
+    "Abdou Diouf",
+    "Amadou-Mahtar M’Bow",
+    "Moustapha Niasse"
+   ],
+   "explain": "La FAO est l’agence de l’ONU pour l’alimentation et l’agriculture.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-052",
+   "difficulty": "easy",
+   "q": "Qui a écrit « Une si longue lettre » ?",
+   "correct": "Mariama Bâ",
+   "wrong": [
+    "Aminata Sow Fall",
+    "Ken Bugul",
+    "Fatou Diome"
+   ],
+   "explain": "Ce roman de 1979 a reçu le premier prix Noma.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-053",
+   "difficulty": "medium",
+   "q": "Quelle communauté religieuse a été fondée à Yoff par Seydina Limamou Laye ?",
+   "correct": "Les Layènes",
+   "wrong": [
+    "Les Mourides",
+    "Les Tidjanes",
+    "Les Khadres"
+   ],
+   "explain": "Elle est installée sur la côte, à Yoff.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-054",
+   "difficulty": "medium",
+   "q": "Les cases à étage de Mlomp, en Casamance, sont typiques de quel peuple ?",
+   "correct": "Les Diolas",
+   "wrong": [
+    "Les Toucouleurs",
+    "Les Bassaris",
+    "Les Sérères"
+   ],
+   "explain": "Ces maisons en banco abritent des familles entières.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-055",
+   "difficulty": "medium",
+   "q": "Quel empire médiéval fondé par Ndiadiane Ndiaye a dominé une grande partie du Sénégal actuel ?",
+   "correct": "L’empire du Djolof",
+   "wrong": [
+    "L’empire du Ghana",
+    "L’empire du Mali",
+    "Le royaume du Cayor"
+   ],
+   "explain": "Il s’est formé vers le XIIIe siècle.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-056",
+   "difficulty": "hard",
+   "q": "Qui a écrit « Le Monde s’effondre » en 1958 ?",
+   "correct": "Chinua Achebe",
+   "wrong": [
+    "Wole Soyinka",
+    "Ngũgĩ wa Thiong’o",
+    "Ben Okri"
+   ],
+   "explain": "C’est l’un des romans africains les plus lus.",
+   "anchor": "intl"
+  },
+  {
+   "id": "culture-057",
+   "difficulty": "medium",
+   "q": "Quel grand événement panafricain s’est tenu à Dakar en 1966 ?",
+   "correct": "Le premier Festival mondial des arts nègres",
+   "wrong": [
+    "Le FESPACO",
+    "Les Jeux de l’Amitié",
+    "Le Festival de Saint-Louis"
+   ],
+   "explain": "Senghor l’a organisé pour célébrer la création africaine.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-058",
+   "difficulty": "medium",
+   "q": "Que veut dire « Ba beneen yoon » en wolof ?",
+   "correct": "À la prochaine fois",
+   "wrong": [
+    "Bonne chance",
+    "Merci beaucoup",
+    "Bienvenue"
+   ],
+   "explain": "C’est une façon courante de se quitter.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-059",
+   "difficulty": "hard",
+   "q": "Dans quelle ville se trouve le siège de la BCEAO ?",
+   "correct": "Dakar",
+   "wrong": [
+    "Abidjan",
+    "Lomé",
+    "Ouagadougou"
+   ],
+   "explain": "La BCEAO est la banque centrale des pays de l’UEMOA.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-060",
+   "difficulty": "medium",
+   "q": "Comment s’appelle la biennale d’art contemporain africain organisée à Dakar ?",
+   "correct": "Dak’Art",
+   "wrong": [
+    "Les Rencontres de Bamako",
+    "Le FESPACO",
+    "Le Festival de Carthage"
+   ],
+   "explain": "Elle attire artistes et galeristes depuis 1992.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-061",
+   "difficulty": "easy",
+   "q": "Que signifie « Teranga » en wolof ?",
+   "correct": "L’hospitalité",
+   "wrong": [
+    "La fête",
+    "Le courage",
+    "La famille"
+   ],
+   "explain": "C’est la valeur d’accueil dont le Sénégal est fier.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-062",
+   "difficulty": "medium",
+   "q": "Quel grand marabout tidiane est enterré à Tivaouane ?",
+   "correct": "El Hadj Malick Sy",
+   "wrong": [
+    "Cheikh Ibrahima Niasse",
+    "Seydina Limamou Laye",
+    "Cheikh Ahmadou Bamba"
+   ],
+   "explain": "Il est mort en 1922.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-063",
+   "difficulty": "easy",
+   "q": "Quel est le plat national du Sénégal ?",
+   "correct": "Le thiéboudiène",
+   "wrong": [
+    "Le yassa",
+    "Le mafé",
+    "Le domoda"
+   ],
+   "explain": "C’est du riz au poisson, avec légumes et sauce tomate.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-064",
+   "difficulty": "medium",
+   "q": "Quel film de Mati Diop a remporté l’Ours d’or à Berlin en 2024 ?",
+   "correct": "Dahomey",
+   "wrong": [
+    "Atlantique",
+    "Félicité",
+    "Hyènes"
+   ],
+   "explain": "Ce documentaire suit le retour d’œuvres africaines au Bénin.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-065",
+   "difficulty": "medium",
+   "q": "Quelle ville accueille un célèbre festival international de jazz chaque année ?",
+   "correct": "Saint-Louis",
+   "wrong": [
+    "Thiès",
+    "Ziguinchor",
+    "Kaolack"
+   ],
+   "explain": "Le Saint-Louis Jazz existe depuis 1993.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-066",
+   "difficulty": "hard",
+   "q": "Dans quelle ville se tient le FESPACO, grand festival du cinéma africain ?",
+   "correct": "Ouagadougou",
+   "wrong": [
+    "Dakar",
+    "Abidjan",
+    "Tunis"
+   ],
+   "explain": "Il a lieu tous les deux ans.",
+   "anchor": "intl"
+  },
+  {
+   "id": "culture-067",
+   "difficulty": "hard",
+   "q": "Quel recueil de poésie de Senghor est paru en 1956 ?",
+   "correct": "Éthiopiques",
+   "wrong": [
+    "Chants d’ombre",
+    "Hosties noires",
+    "Nocturnes"
+   ],
+   "explain": "Il est l’un de ses textes les plus connus.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-068",
+   "difficulty": "hard",
+   "q": "Quel institut dakarois porte le nom de Cheikh Anta Diop et abrite un célèbre laboratoire de datation au carbone 14 ?",
+   "correct": "L’IFAN",
+   "wrong": [
+    "L’ENSEPT",
+    "L’ESMT",
+    "L’ISRA"
+   ],
+   "explain": "L’Institut fondamental d’Afrique noire dépend de l’université Cheikh Anta Diop.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-069",
+   "difficulty": "medium",
+   "q": "Quelle réalisatrice a reçu le Grand Prix du Festival de Cannes 2019 pour « Atlantique » ?",
+   "correct": "Mati Diop",
+   "wrong": [
+    "Safi Faye",
+    "Alice Diop",
+    "Angèle Diabang"
+   ],
+   "explain": "Elle est franco-sénégalaise.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-070",
+   "difficulty": "hard",
+   "q": "Quel Sénégalais a dirigé l’Organisation internationale de la Francophonie de 2003 à 2014 ?",
+   "correct": "Abdou Diouf",
+   "wrong": [
+    "Léopold Sédar Senghor",
+    "Boutros Boutros-Ghali",
+    "Michaëlle Jean"
+   ],
+   "explain": "Il a été le deuxième secrétaire général de la Francophonie.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-071",
+   "difficulty": "medium",
+   "q": "Quel romancier sénégalais a reçu le prix Goncourt 2021 ?",
+   "correct": "Mohamed Mbougar Sarr",
+   "wrong": [
+    "Boubacar Boris Diop",
+    "Alain Mabanckou",
+    "Abdourahman Waberi"
+   ],
+   "explain": "Son roman « La plus secrète mémoire des hommes » a été primé.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-072",
+   "difficulty": "medium",
+   "q": "Quel pays a dit « non » à de Gaulle lors du référendum de 1958 ?",
+   "correct": "La Guinée",
+   "wrong": [
+    "Le Mali",
+    "La Côte d’Ivoire",
+    "Le Sénégal"
+   ],
+   "explain": "Sékou Touré a choisi l’indépendance immédiate.",
+   "anchor": "intl"
+  },
+  {
+   "id": "culture-073",
+   "difficulty": "medium",
+   "q": "Quelle est la principale ville de la Casamance ?",
+   "correct": "Ziguinchor",
+   "wrong": [
+    "Kolda",
+    "Sédhiou",
+    "Bignona"
+   ],
+   "explain": "Elle se trouve sur le fleuve Casamance.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-074",
+   "difficulty": "medium",
+   "q": "Quel damel du Cayor est mort en 1886 en résistant à la colonisation ?",
+   "correct": "Lat Dior",
+   "wrong": [
+    "Albouri Ndiaye",
+    "Maba Diakhou Bâ",
+    "Samory Touré"
+   ],
+   "explain": "Il est un héros de la résistance sénégalaise.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-075",
+   "difficulty": "hard",
+   "q": "Quel second roman de Mariama Bâ a paru après sa mort ?",
+   "correct": "Un chant écarlate",
+   "wrong": [
+    "Une si longue lettre",
+    "La Grève des bàttu",
+    "Le Baobab fou"
+   ],
+   "explain": "Il est paru en 1981.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-076",
+   "difficulty": "hard",
+   "q": "Quel peintre a réalisé « Guernica » ?",
+   "correct": "Pablo Picasso",
+   "wrong": [
+    "Salvador Dalí",
+    "Joan Miró",
+    "Diego Rivera"
+   ],
+   "explain": "Le tableau date de 1937.",
+   "anchor": "intl"
+  },
+  {
+   "id": "culture-077",
+   "difficulty": "easy",
+   "q": "Quelle île proche de Dakar est un lieu de mémoire de la traite des esclaves ?",
+   "correct": "Gorée",
+   "wrong": [
+    "Carabane",
+    "Ngor",
+    "Saint-Louis"
+   ],
+   "explain": "Elle est inscrite à l’UNESCO depuis 1978.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-078",
+   "difficulty": "hard",
+   "q": "Qui a écrit « Le Baobab fou » ?",
+   "correct": "Ken Bugul",
+   "wrong": [
+    "Mariama Bâ",
+    "Fatou Diome",
+    "Aminata Sow Fall"
+   ],
+   "explain": "Ce roman autobiographique est paru en 1982.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-079",
+   "difficulty": "medium",
+   "q": "Quel poète martiniquais a cofondé la Négritude avec Senghor ?",
+   "correct": "Aimé Césaire",
+   "wrong": [
+    "Frantz Fanon",
+    "Édouard Glissant",
+    "Patrick Chamoiseau"
+   ],
+   "explain": "Avec Léon-Gontran Damas, ils ont lancé ce mouvement littéraire à Paris.",
+   "anchor": "intl"
+  },
+  {
+   "id": "culture-080",
+   "difficulty": "medium",
+   "q": "Quel pays a été le premier d’Afrique subsaharienne à devenir indépendant, en 1957 ?",
+   "correct": "Le Ghana",
+   "wrong": [
+    "La Guinée",
+    "Le Sénégal",
+    "Le Nigeria"
+   ],
+   "explain": "Kwame Nkrumah a proclamé l’indépendance le 6 mars 1957.",
+   "anchor": "intl"
+  },
+  {
+   "id": "culture-081",
+   "difficulty": "medium",
+   "q": "Quel ensemble mégalithique du Sénégal et de la Gambie est classé à l’UNESCO depuis 2006 ?",
+   "correct": "Les cercles de pierres de Sénégambie",
+   "wrong": [
+    "Les tumulus du Cayor",
+    "Les ruines de Koumbi Saleh",
+    "Les murailles de Tombouctou"
+   ],
+   "explain": "Il comprend notamment les sites de Sine Ngayène et de Wassu.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-082",
+   "difficulty": "medium",
+   "q": "Quel sculpteur sénégalais est connu pour ses grandes figures de Masaï, de Nouba et de Peuls ?",
+   "correct": "Ousmane Sow",
+   "wrong": [
+    "Iba Ndiaye",
+    "Souleymane Keïta",
+    "Moustapha Dimé"
+   ],
+   "explain": "Il est entré à l’Académie des beaux-arts en France.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-083",
+   "difficulty": "medium",
+   "q": "En quelle année l’île de Gorée a-t-elle été inscrite à l’UNESCO ?",
+   "correct": "1978",
+   "wrong": [
+    "1960",
+    "1990",
+    "2001"
+   ],
+   "explain": "Elle fait partie des premiers sites africains inscrits.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-084",
+   "difficulty": "medium",
+   "q": "Quel sage wolof du XVIIe siècle est célèbre pour ses maximes ?",
+   "correct": "Kocc Barma Fall",
+   "wrong": [
+    "Ndiadiane Ndiaye",
+    "Maysa Wali",
+    "Mbegan Ndour"
+   ],
+   "explain": "Il est resté une référence de la sagesse populaire.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-085",
+   "difficulty": "hard",
+   "q": "Comment s’appelle le grand prix du FESPACO ?",
+   "correct": "L’Étalon d’or de Yennenga",
+   "wrong": [
+    "Le Lion d’or",
+    "La Palme d’or",
+    "Le Tanit d’or"
+   ],
+   "explain": "Le trophée rappelle la princesse Yennenga.",
+   "anchor": "intl"
+  },
+  {
+   "id": "culture-086",
+   "difficulty": "medium",
+   "q": "Quel grand parc national du sud-est du Sénégal est classé à l’UNESCO depuis 1981 ?",
+   "correct": "Niokolo-Koba",
+   "wrong": [
+    "Djoudj",
+    "Basse-Casamance",
+    "Saloum"
+   ],
+   "explain": "Il abrite lions, éléphants et hippopotames.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-087",
+   "difficulty": "hard",
+   "q": "Quel recueil de Senghor, paru en 1945, est son premier ?",
+   "correct": "Chants d’ombre",
+   "wrong": [
+    "Hosties noires",
+    "Éthiopiques",
+    "Nocturnes"
+   ],
+   "explain": "Il y mêle tradition africaine et poésie française.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-088",
+   "difficulty": "medium",
+   "q": "Quel quartier de Dakar est le point le plus à l’ouest du continent africain ?",
+   "correct": "Les Almadies",
+   "wrong": [
+    "Fann",
+    "Bel-Air",
+    "Hann"
+   ],
+   "explain": "La pointe des Almadies est un lieu touristique prisé.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-089",
+   "difficulty": "easy",
+   "q": "Quel lac sénégalais est célèbre pour sa couleur rose ?",
+   "correct": "Le lac Retba",
+   "wrong": [
+    "Le lac de Guiers",
+    "Le lac Tanma",
+    "Le lac Victoria"
+   ],
+   "explain": "La couleur vient d’algues et du sel.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-090",
+   "difficulty": "medium",
+   "q": "Quel auteur a publié « Murambi, le livre des ossements » ?",
+   "correct": "Boubacar Boris Diop",
+   "wrong": [
+    "Cheikh Hamidou Kane",
+    "Abasse Ndione",
+    "Mohamed Mbougar Sarr"
+   ],
+   "explain": "Ce roman de 2000 revient sur le génocide des Tutsis au Rwanda.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-091",
+   "difficulty": "medium",
+   "q": "En 1983, Senghor devient le premier Africain élu dans quelle institution ?",
+   "correct": "L’Académie française",
+   "wrong": [
+    "Le Collège de France",
+    "Le Conseil d’État",
+    "L’Académie des sciences d’outre-mer"
+   ],
+   "explain": "Il a été reçu sous la Coupole en 1984.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-092",
+   "difficulty": "medium",
+   "q": "Quel poisson est le plus souvent utilisé dans le thiéboudiène ?",
+   "correct": "Le thiof",
+   "wrong": [
+    "La sardine",
+    "Le thon",
+    "Le capitaine"
+   ],
+   "explain": "Le thiof est un mérou blanc très apprécié.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-093",
+   "difficulty": "medium",
+   "q": "Quel gouverneur colonial a donné son nom à un pont de Saint-Louis ?",
+   "correct": "Louis Faidherbe",
+   "wrong": [
+    "Blaise Diagne",
+    "Joseph Gallieni",
+    "Louis Archinard"
+   ],
+   "explain": "Il a été gouverneur du Sénégal au XIXe siècle.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-094",
+   "difficulty": "medium",
+   "q": "Qui fut en 1914 le premier Africain noir élu député à l’Assemblée nationale française ?",
+   "correct": "Blaise Diagne",
+   "wrong": [
+    "Lamine Guèye",
+    "Galandou Diouf",
+    "Léopold Sédar Senghor"
+   ],
+   "explain": "Il était député du Sénégal.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-095",
+   "difficulty": "medium",
+   "q": "Quel événement « Les Bouts de bois de Dieu » met-il en scène ?",
+   "correct": "La grève des cheminots du Dakar-Niger",
+   "wrong": [
+    "La révolte de Thiaroye",
+    "La conférence de Brazzaville",
+    "La bataille de Dakar"
+   ],
+   "explain": "Sembène y raconte la grève de 1947-1948.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-096",
+   "difficulty": "hard",
+   "q": "Quelle loi de 1946 a aboli le travail forcé dans les colonies françaises ?",
+   "correct": "La loi Houphouët-Boigny",
+   "wrong": [
+    "La loi Lamine Guèye",
+    "La loi Blum-Viollette",
+    "La loi Gaston Monnerville"
+   ],
+   "explain": "Elle porte le nom d’un député ivoirien.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-097",
+   "difficulty": "medium",
+   "q": "Quelle fédération le Sénégal a-t-il formée avec le Soudan français en 1959-1960 ?",
+   "correct": "La Fédération du Mali",
+   "wrong": [
+    "L’Union africaine",
+    "La Sénégambie",
+    "L’AOF"
+   ],
+   "explain": "Elle s’est dissoute en août 1960.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-098",
+   "difficulty": "medium",
+   "q": "Quel film d’Ousmane Sembène (1966) est considéré comme le premier long métrage de fiction d’un cinéaste d’Afrique subsaharienne ?",
+   "correct": "La Noire de…",
+   "wrong": [
+    "Xala",
+    "Ceddo",
+    "Mandabi"
+   ],
+   "explain": "Il raconte l’histoire de Diouana, bonne sénégalaise en France.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-099",
+   "difficulty": "medium",
+   "q": "Quel légume est la base du soupou kandia ?",
+   "correct": "Le gombo",
+   "wrong": [
+    "L’aubergine",
+    "Le chou",
+    "La patate douce"
+   ],
+   "explain": "Le soupou kandia est un plat d’origine casamançaise.",
+   "anchor": "sn"
+  },
+  {
+   "id": "culture-100",
+   "difficulty": "medium",
+   "q": "Quel film de 1988, réalisé par Ousmane Sembène et Thierno Faty Sow, évoque le massacre de Thiaroye ?",
+   "correct": "Camp de Thiaroye",
+   "wrong": [
+    "Ceddo",
+    "Guelwaar",
+    "Emitaï"
+   ],
+   "explain": "Il a reçu le Grand Prix spécial du jury à Venise.",
+   "anchor": "sn"
+  }
+ ]
+}
