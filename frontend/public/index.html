@@ -600,6 +600,30 @@
       background: currentColor;
     }
 
+    .hm-entrer {
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      margin-top: .7rem;
+      border: 0;
+      border-radius: 14px;
+      background: #10b981;
+      color: #0b0f0e;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hm-entrer:active {
+      opacity: .85;
+    }
+
+    .hm-entrer:disabled {
+      opacity: .5;
+      cursor: default;
+    }
+
     .hm-soiree {
       padding: .8rem .9rem;
       border-radius: 18px;
@@ -3539,6 +3563,7 @@
               <p id="soiree-home-tag" class="hm-label"><span class="hm-dot"></span>Soirée à thème en cours</p>
               <p id="soiree-home-nom" class="font-display mt-2 text-base font-bold text-white"></p>
               <p id="soiree-home-msg" class="mt-1 text-sm leading-snug text-zinc-300"></p>
+              <button id="soiree-entrer" type="button" class="hm-entrer">Entrer dans la soirée</button>
             </div>
 
             <div class="hm-choix">
@@ -4068,7 +4093,7 @@
       <div id="sg-merci" class="sg-merci" hidden>
         <span class="sg-pastille"><i data-lucide="check" class="h-6 w-6"></i></span>
         <h3 class="sg-titre" style="margin-top:.8rem">Merci&nbsp;!</h3>
-        <p class="sg-sous">Ta suggestion est bien envoyee.</p>
+        <p class="sg-sous">Ta suggestion est bien envoyée.</p>
         <div class="sg-actions"><button id="sg-ok" type="button" class="sg-btn sg-btn-ok">Fermer</button></div>
       </div>
     </div>
@@ -5014,6 +5039,8 @@
 
       /* ---------- Événements UI ---------- */
       btnStart.addEventListener('click', demarrer);
+      // Carte de la soirée : lance une Discussion libre, là où tout le monde se retrouve.
+      $('soiree-entrer').addEventListener('click', () => { choisirTheme('libre'); demarrer(); });
       // La croix demande confirmation seulement pendant une discussion en cours (pas en recherche ni après le départ de l'autre)
       btnHome.addEventListener('click', () => {
         if (etat === 'connected') ouvrirConfirmQuitter(); else retourAccueil();
@@ -5141,6 +5168,7 @@
           $('soiree-home-nom').textContent = s.nom || 'Soirée à thème';
           $('soiree-home-msg').textContent = s.message + apres;
           $('soiree-home-tag').style.color = accent;
+          $('soiree-entrer').style.backgroundColor = accent;
           carte.style.borderColor = accent + '59';
           carte.style.backgroundColor = accent + '1F';
           carte.classList.remove('hidden');
@@ -5600,6 +5628,7 @@
         const connecte = socket.connected;
         const pret = connecte && !banActif();
         btnStart.disabled = !pret;
+        $('soiree-entrer').disabled = !pret;
         btnStart.setAttribute('aria-label', connecte ? (textes.get($('cta-texte')) || $('cta-texte').textContent) : 'Chargement');
         $('cta-spinner').classList.toggle('hidden', connecte);
         $('cta-texte').classList.toggle('hidden', !connecte);
