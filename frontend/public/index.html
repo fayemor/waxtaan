@@ -30,13 +30,13 @@
   <meta property="og:title" content="Waxtaan · Parle à un Sénégalais au hasard" />
   <meta property="og:description"
     content="Chat anonyme et instantané avec un Sénégalais au hasard, au pays ou dans la diaspora." />
-  <meta property="og:image" content="https://waxtan.vercel.app/og.png" />
-  <meta property="og:url" content="https://waxtan.vercel.app/" />
+  <meta property="og:image" content="https://waxtaan.net/og.png" />
+  <meta property="og:url" content="https://waxtaan.net/" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Waxtaan · Parle à un Sénégalais au hasard" />
   <meta name="twitter:description"
     content="Chat anonyme et instantané avec un Sénégalais au hasard, au pays ou dans la diaspora." />
-  <meta name="twitter:image" content="https://waxtan.vercel.app/og.png" />
+  <meta name="twitter:image" content="https://waxtaan.net/og.png" />
 
   <!-- Polices -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -2846,8 +2846,27 @@
     }
 
     /* 8 salons, puis « Voir plus » pour les autres */
-    #salons-grille.replie> :nth-child(n+9) {
+    #salons-grille.replie:not(.avec-soiree)> :nth-child(n+9),
+    #salons-grille.replie.avec-soiree> :nth-child(n+10) {
       display: none;
+    }
+
+    /* Carte du salon Confessions : première, sur toute la largeur, aux couleurs de la soirée */
+    #salons-grille .salon-soiree {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      align-items: center;
+      border-color: rgba(251, 113, 133, .4);
+      background: rgba(251, 113, 133, .12);
+    }
+
+    #salons-grille .salon-soiree[aria-selected="true"] {
+      border-color: #fb7185;
+      background: rgba(251, 113, 133, .22);
+    }
+
+    #salons-grille .salon-soiree svg {
+      color: #fb7185;
     }
 
     .hm-plus {
@@ -2882,7 +2901,8 @@
 
     /* 17 cartes : la dernière prend toute la ligne au lieu de rester seule à gauche */
     @media (min-width: 900px) {
-      #salons-grille> :last-child:nth-child(4n+1) {
+      #salons-grille:not(.avec-soiree)> :last-child:nth-child(4n+1),
+      #salons-grille.avec-soiree> :last-child:nth-child(4n+2) {
         grid-column: 1 / -1;
         flex-direction: row;
         align-items: center;
@@ -3986,7 +4006,7 @@
       <div class="flex items-center gap-3">
         <span class="inline-flex rounded-2xl bg-emerald-500/10 p-3 text-emerald-400"><i data-lucide="heart-handshake"
             class="h-6 w-6"></i></span>
-        <h2 id="ecoute-titre" class="font-display text-xl font-bold text-white">Écoute &amp; Bienveillance</h2>
+        <h2 id="ecoute-titre" class="font-display text-xl font-bold text-white">Confessions</h2>
       </div>
       <p class="mt-3 text-sm leading-relaxed text-zinc-400">Un espace pour déposer ce que tu ressens, ou pour offrir une
         oreille attentive. Les personnes ici sont anonymes et ne sont pas des professionnels.</p>
@@ -3999,8 +4019,7 @@
         <button id="ecoute-speaker" type="button"
           class="w-full rounded-2xl border border-zinc-800/80 bg-zinc-900/70 p-4 text-left transition-transform active:scale-[0.98] hover:border-emerald-500/40">
           <span class="flex items-center gap-3"><i data-lucide="message-circle"
-              class="h-5 w-5 shrink-0 text-emerald-400"></i><span class="font-semibold text-white">J'ai besoin d'être
-              écouté</span></span>
+              class="h-5 w-5 shrink-0 text-emerald-400"></i><span class="font-semibold text-white">Je veux être écouté</span></span>
           <span id="ecoute-cpt-speaker" class="mt-1 block pl-8 text-xs text-zinc-500">&nbsp;</span>
         </button>
         <button id="ecoute-listener" type="button"
@@ -4326,6 +4345,10 @@
         ['sante', 'Santé & Bien-être', 'heart-pulse'], ['business', 'Business & Commerce', 'store'],
         ['elevage', 'Élevage', 'beef'], ['agriculture', 'Agriculture', 'sprout'], ['etranger', 'Vie à l’étranger', 'plane']
       ];
+      // Salon Confessions : on choisit d'être écouté ou d'écouter (deux files côté serveur). Mis en avant pendant la soirée du samedi.
+      const SALON_SOIREE = ['ecoute', 'Confessions', 'ear'];
+      const soireeConfessions = () => Boolean(soiree && soiree.id === 'confessions');
+      const salonDe = (cle) => (cle === SALON_SOIREE[0] ? SALON_SOIREE : THEMES.find((x) => x[0] === cle) || THEMES[0]);
       let theme = 'libre';
       let ecoute = null; // rôle dans le salon Écoute : 'speaker' | 'listener' | null (autres thèmes)
       let soiree = null; // soirée à thème en cours, ou null
@@ -4548,25 +4571,25 @@
           if (Math.abs(dx) > .5 && Math.abs(avant[k].top - r.top) < 2) fixes[k].animate([{ transform: 'translateX(' + dx + 'px)' }, { transform: 'none' }], { duration: MODE_MS, easing: MODE_COURBE });
         });
       }
-      const SALONS_VISIBLES = 8;
+      const salonsVisibles = () => ($('salons-grille').classList.contains('avec-soiree') ? 9 : 8); // la carte de la soirée s'ajoute aux 8
       function deplierSalons(ouvrir) {
         const grille = $('salons-grille');
-        const reste = grille.children.length - SALONS_VISIBLES;
+        const reste = grille.children.length - salonsVisibles();
         const change = grille.classList.contains('replie') === ouvrir;
         grille.classList.toggle('replie', !ouvrir);
         $('salons-plus').classList.toggle('hidden', reste <= 0);
         $('salons-plus').setAttribute('aria-expanded', String(ouvrir));
         $('salons-plus').firstElementChild.textContent = ouvrir ? 'Voir moins' : 'Voir plus (' + reste + ')';
-        if (change && ouvrir && peutAnimer(grille)) [...grille.children].slice(SALONS_VISIBLES).forEach((c) => c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' }));
+        if (change && ouvrir && peutAnimer(grille)) [...grille.children].slice(salonsVisibles()).forEach((c) => c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' }));
       }
       /** Le salon choisi ne doit jamais être caché derrière « Voir plus ». */
       function montrerSalonChoisi() {
         const rang = [...$('salons-grille').children].findIndex((c) => c.getAttribute('aria-selected') === 'true');
-        if (rang >= SALONS_VISIBLES) deplierSalons(true);
+        if (rang >= salonsVisibles()) deplierSalons(true);
       }
       /** Titre, texte d'intro et bouton principal suivent l'onglet actif et le thème choisi. */
       function majMode() {
-        const salon = (THEMES.find((x) => x[0] === theme) || THEMES[0])[1];
+        const salon = salonDe(theme)[1];
         const choixCz = document.querySelector('#cz-themes [aria-checked="true"]');
         const themeCz = choixCz && choixCz.dataset.theme !== 'libre' ? ' ' + choixCz.textContent.trim() : '';
         const [avant, apres, intro, bouton] = {
@@ -4724,17 +4747,18 @@
         if (!window.matchMedia('(pointer: coarse)').matches) $('themes-cherche').focus(); // pas de clavier imposé sur téléphone
       }
       function choisirTheme(cle) {
-        const t = THEMES.find((x) => x[0] === cle) || THEMES[0];
+        const t = salonDe(cle);
         theme = t[0];
         contenuTheme($('theme-courant'), t[2], t[1]);
         if (onglet === 'ecoute') onglet = 'hasard';
         majOnglets();
+        habillerSoiree();
         document.querySelectorAll('[data-theme-cle]').forEach((b) => {
           b.setAttribute('aria-selected', String(b.dataset.themeCle === theme));
         });
         initIcones();
       }
-      THEMES.forEach(([cle, nom, icone]) => {
+      function ligneSalon([cle, nom, icone]) {
         const b = document.createElement('button');
         b.type = 'button';
         b.setAttribute('role', 'option');
@@ -4749,8 +4773,11 @@
         coche.setAttribute('class', 'coche');
         b.append(ic, n, coche);
         b.addEventListener('click', () => { choisirTheme(cle); ouvrirMenu(false); });
-        $('themes-liste').appendChild(b);
-        if (cle === 'libre') {
+        return b;
+      }
+      THEMES.forEach((t) => {
+        $('themes-liste').appendChild(ligneSalon(t));
+        if (t[0] === 'libre') {
           const titre = document.createElement('div');
           titre.className = 'menu-titre';
           titre.textContent = 'Par thème';
@@ -4758,7 +4785,7 @@
         }
       });
       /* ---------- Onglets (Au hasard / Salons / Écoute) et grille des salons ---------- */
-      THEMES.filter((t) => t[0] !== 'ecoute').forEach(([cle, nom, icone], rang) => {
+      function carteSalon([cle, nom, icone], rang) {
         const b = document.createElement('button');
         b.type = 'button';
         b.style.setProperty('--d', String(rang));
@@ -4774,8 +4801,14 @@
         n.textContent = nom;
         b.append(tuile, n);
         b.addEventListener('click', () => { choisirTheme(cle); });
-        $('salons-grille').appendChild(b);
-      });
+        return b;
+      }
+      THEMES.filter((t) => t[0] !== 'ecoute').forEach((t, rang) => $('salons-grille').appendChild(carteSalon(t, rang)));
+      // Salon Confessions : première carte de la grille, sur toute la largeur, et deuxième ligne du menu.
+      $('salons-grille').classList.add('avec-soiree');
+      $('salons-grille').prepend(carteSalon(SALON_SOIREE, 0));
+      $('salons-grille').firstElementChild.classList.add('salon-soiree');
+      $('themes-liste').querySelector('button').after(ligneSalon(SALON_SOIREE));
       $('theme-btn').addEventListener('click', () => ouvrirMenu($('themes').classList.contains('hidden')));
       document.addEventListener('click', (e) => {
         if (!$('theme-btn').parentElement.contains(e.target)) ouvrirMenu(false);
@@ -4881,7 +4914,7 @@
           if (localStorage.getItem('waxtaan:aide-glisser')) return;
           localStorage.setItem('waxtaan:aide-glisser', '1');
         } catch (e) { return; }
-        ajouterNoteSysteme('Touche un message pour réagir, glisse-le vers la droite pour répondre.');
+        ajouterNoteSysteme(ecoute ? 'Glisse un message vers la droite pour y répondre.' : 'Touche un message pour réagir, glisse-le vers la droite pour répondre.');
       }
 
       function ajouterNoteSysteme(texte) {
@@ -5039,8 +5072,8 @@
 
       /* ---------- Événements UI ---------- */
       btnStart.addEventListener('click', demarrer);
-      // Carte de la soirée : lance une Discussion libre, là où tout le monde se retrouve.
-      $('soiree-entrer').addEventListener('click', () => { choisirTheme('libre'); demarrer(); });
+      // Carte de la soirée : mène au salon Confessions.
+      $('soiree-entrer').addEventListener('click', () => { choisirTheme(soireeConfessions() ? SALON_SOIREE[0] : 'libre'); demarrer(); });
       // La croix demande confirmation seulement pendant une discussion en cours (pas en recherche ni après le départ de l'autre)
       btnHome.addEventListener('click', () => {
         if (etat === 'connected') ouvrirConfirmQuitter(); else retourAccueil();
@@ -5154,7 +5187,6 @@
       /* ---------- Soirée à thème : bandeau + habillage visuel temporaire ---------- */
       function appliquerSoiree(s) {
         soiree = s;
-        const style = document.getElementById('soiree-style');
         const bar = $('soiree-bar');
         if (s) {
           const accent = s.accent || '#10b981';
@@ -5172,24 +5204,29 @@
           carte.style.borderColor = accent + '59';
           carte.style.backgroundColor = accent + '1F';
           carte.classList.remove('hidden');
-          bar.classList.remove('hidden');
-          bar.classList.add('flex');
           bar.style.borderColor = accent + '55';
           bar.style.backgroundColor = accent + '1A';
           bar.style.color = accent;
-          style.textContent =
-            '#view-chat .bg-emerald-500,#view-chat .bg-emerald-400{background-color:' + accent + ' !important}' +
-            '#view-chat .border-emerald-500,#view-chat .border-emerald-400{border-color:' + accent + ' !important}' +
-            '#view-chat .border-emerald-500\\/20{border-color:' + accent + '33 !important}' +
-            '#view-chat .border-emerald-500\\/30{border-color:' + accent + '4D !important}' +
-            '#view-chat .border-emerald-500\\/40{border-color:' + accent + '66 !important}' +
-            '#view-chat .text-emerald-300,#view-chat .text-emerald-400{color:' + accent + ' !important}';
         } else {
           $('soiree-home').classList.add('hidden');
-          bar.classList.add('hidden');
-          bar.classList.remove('flex');
-          style.textContent = '';
         }
+        habillerSoiree();
+      }
+      /** Le bandeau et les couleurs de la soirée ne s'appliquent que dans le salon de la soirée ; les autres salons ne changent pas. */
+      function habillerSoiree() {
+        const style = document.getElementById('soiree-style');
+        const actif = Boolean(soiree && (!soireeConfessions() || theme === SALON_SOIREE[0]));
+        $('soiree-bar').classList.toggle('hidden', !actif);
+        $('soiree-bar').classList.toggle('flex', actif);
+        if (!actif) { style.textContent = ''; return; }
+        const accent = soiree.accent || '#10b981';
+        style.textContent =
+          '#view-chat .bg-emerald-500,#view-chat .bg-emerald-400{background-color:' + accent + ' !important}' +
+          '#view-chat .border-emerald-500,#view-chat .border-emerald-400{border-color:' + accent + ' !important}' +
+          '#view-chat .border-emerald-500\\/20{border-color:' + accent + '33 !important}' +
+          '#view-chat .border-emerald-500\\/30{border-color:' + accent + '4D !important}' +
+          '#view-chat .border-emerald-500\\/40{border-color:' + accent + '66 !important}' +
+          '#view-chat .text-emerald-300,#view-chat .text-emerald-400{color:' + accent + ' !important}';
       }
       socket.on('soiree', (s) => appliquerSoiree(s));
       $('soiree-fermer').addEventListener('click', () => {
@@ -5372,7 +5409,7 @@
         salleId = data.salle || '';
         sujetEnCours = data.icebreaker || '';
         setEtat('connected');
-        const t = THEMES.find((x) => x[0] === data.theme) || THEMES[0];
+        const t = salonDe(data.theme);
         themeBadge.textContent = t[1];
         const salonEcoute = data.theme === 'ecoute';
         ecoute = salonEcoute ? (data.role === 'listener' || data.role === 'speaker' ? data.role : ecoute) : null;
@@ -5790,7 +5827,7 @@
 
       function demarrerArchive() {
         if (archiveCourante) return;
-        const t = THEMES.find((x) => x[0] === theme) || THEMES[0];
+        const t = salonDe(theme);
         archiveCourante = { id: 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), theme: t[1], m: [] };
         archives.unshift(archiveCourante);
         if (archives.length > ARCH_MAX) archives.length = ARCH_MAX;
@@ -6746,7 +6783,7 @@
       let jeuMasque = false;
       let jeuIndice = Math.floor(Math.random() * DILEMMES.length);
       let jeuRepondu = false;
-      function nomTheme() { return (THEMES.find((x) => x[0] === theme) || THEMES[0])[1]; }
+      function nomTheme() { return salonDe(theme)[1]; }
       function afficherQuestionJeu() {
         const d = DILEMMES[jeuIndice % DILEMMES.length];
         jeuRepondu = false;
@@ -6769,6 +6806,10 @@
         $('attente-timer').textContent = 'Attente : ' + Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
         if (ecoute) {
           majAttenteEcoute();
+          if (sec >= 15) { // l'attente se prolonge, dans un rôle ou dans l'autre : on propose la Discussion libre, sans l'imposer
+            $('attente-libre').classList.remove('hidden');
+            $('attente-libre').classList.add('inline-flex');
+          }
           return; // pas de mini-jeu dans le salon Écoute
         }
         $('attente-sous').textContent = 'Thème : ' + nomTheme() + ' · ' + onlineHome.textContent + ' en ligne';
@@ -6817,7 +6858,7 @@
         const c = compteursEcoute;
         if (!c) return { speaker: '\u00a0', listener: '\u00a0' };
         return {
-          speaker: c.listeners > 0 ? pluriel(c.listeners, 'écoutant disponible', 'écoutants disponibles') : 'Aucun écoutant disponible pour l’instant',
+          speaker: c.listeners > 0 ? pluriel(c.listeners, 'écoutant disponible', 'écoutants disponibles') + ' : c’est immédiat' : 'Aucun écoutant disponible pour l’instant',
           listener: c.speakers > 0 ? pluriel(c.speakers, 'personne attend d’être écoutée', 'personnes attendent d’être écoutées') : 'Personne n’attend pour le moment'
         };
       }
@@ -6833,7 +6874,7 @@
             ? 'Une personne attend d’être écoutée, mise en relation en cours.'
             : 'En attente d’une personne qui a besoin d’être écoutée. Merci d’être là.';
         }
-        $('attente-sous').textContent = 'Salon Écoute & Bienveillance';
+        $('attente-sous').textContent = 'Salon Confessions';
         $('attente-ecoute').textContent = texte;
       }
       function majEcranEcoute() {
