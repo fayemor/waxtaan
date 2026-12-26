@@ -5546,7 +5546,7 @@
         if (data.state === 'matched') {
           restaure = false;
           if (enCauserie) fermerCauserie();
-          if (etat !== 'connected' || salleId !== data.salle) {
+          if (etat !== 'connected' || salleId !== (data.salle || '')) { // le salon Confessions n'a pas d'identifiant de salle : même discussion, on garde le fil
             afficherVue('chat');
             ouvrirSalle(data);
             if (data.icebreaker) ajouterCarteBriseGlace(data.icebreaker);
@@ -5646,9 +5646,10 @@
         if (etat === 'idle') return;
         razSauvegarde();
         setEtat('left');
-        chercherAutre();
+        // Salon Confessions : pas de recherche automatique, la dernière réponse doit rester lisible.
+        if (!ecoute) chercherAutre();
         annulerReponse();
-        afficherAbsent('Votre interlocuteur est parti. Recherche d’un autre dans le même thème...');
+        afficherAbsent(ecoute ? 'Cette personne est partie. Clique sur « Suivant » quand tu veux.' : 'Votre interlocuteur est parti. Recherche d’un autre dans le même thème...');
         majReprise();
         ajouterNoteSysteme('L\'inconnu a quitté la discussion. Clique sur « Suivant » pour en rencontrer un autre.');
       });
