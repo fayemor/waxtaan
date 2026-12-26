@@ -168,11 +168,22 @@ const EXPRESSIONS_MASQUEES = [
   /\blo ?yor\b/,                                              // « lo yor »
   /\bplan ?(de )?(q|cul)\b/,                                   // « plan de Q »
   /\b(kh|x)our\b/,                                            // « khour »
-  /\b(mec ou meuf|meuf ou mec)\b/
+  /\b(mec ou meuf|meuf ou mec)\b/,
+  /\b(h (o|or|wla|oubien|ou bien) f|f (o|or|wla|oubien|ou bien) h)\b/ // « h oubien f », « h or f »
 ];
+/* Variantes de la même question (« slt h/f ? », « cc fille ou garçon ? », « goor wala jigen ? ») : masquées seulement
+ * si le message ne contient rien d'autre qu'une salutation. « Un homme ou une femme peut réussir » passe. */
+const MOTS_AUTOUR = new Set(('salut slt slm salam salamalekum salamaleikum salamalaikum aleikum alaikum malekum cc coucou bonsoir bsr bjr bonjour hey hi hello yo wa aw ay eh oh ' +
+  'stp svp plait sil te vous plz toi t tu es etes c cest ce ca va cava dis moi nga ngay yow la mon ami amie bro frere asc nanga def na alors donc deja dabord juste').split(' '));
+const HOMME = '(?:un |une )?(?:h|m|g|home|garcon|gars|gar|mec|male|gor|boy)';
+const FEMME = '(?:un |une )?(?:f|feme|file|fil|meuf|nana|femele|jigen|jiguen|djigen|djiguen|girl)';
+const LIEN_HF = '(?: (?:ou|o|or|wala|wla|oubien|ou bien))? ';
+const QUESTION_HF = new RegExp('^(?:(?:' + HOMME + LIEN_HF + FEMME + ')|(?:' + FEMME + LIEN_HF + HOMME + ')|h(?:ou|o)?f|f(?:ou|o)?h)$');
 function contenuInterdit(texte) {
   const simple = normaliserModeration(texte);
-  return EXPRESSIONS_MASQUEES.some((r) => r.test(simple));
+  if (EXPRESSIONS_MASQUEES.some((r) => r.test(simple))) return true;
+  if (simple.length > 80) return false;
+  return QUESTION_HF.test(simple.replace(/\bet (?=toi|vous)/, '').split(' ').filter((m) => !MOTS_AUTOUR.has(m)).join(' '));
 }
 
 /* --- Numéros de téléphone, liens et réseaux sociaux --- */
