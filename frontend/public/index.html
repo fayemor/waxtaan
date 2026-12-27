@@ -5106,7 +5106,10 @@
             if (!input.value) { input.value = texte; ajusterChamp(); }
             if (reponse && reponse.bloque) {
               if (reponse.motif === 'contact') {
-                toast('Par sécurité et pour préserver votre anonymat, le partage de numéros de téléphone, liens ou réseaux sociaux est interdit sur Waxtaan.', 5000, 'lock', 'Message non envoyé');
+                const reste = (n) => Math.min(n, reponse.apres) + '/' + reponse.apres;
+                toast(reponse.apres
+                  ? 'Faites d’abord connaissance : numéros, liens et réseaux sociaux sont possibles après ' + reponse.apres + ' messages chacun. Toi : ' + reste(reponse.moi) + ' · l’autre : ' + reste(reponse.autre) + '.'
+                  : 'Dans ce salon, les numéros, liens et réseaux sociaux ne sont jamais autorisés, pour protéger ton anonymat.', 6000, 'lock', 'Message non envoyé');
               } else {
                 toast('Message bloqué : ce contenu ne respecte pas les règles de bienséance de Waxtaan.', 4000, 'shield-alert');
               }
@@ -5291,6 +5294,9 @@
           '#view-chat .text-emerald-300,#view-chat .text-emerald-400{color:' + accent + ' !important}';
       }
       socket.on('soiree', (s) => appliquerSoiree(s));
+      socket.on('contacts_ouverts', () => {
+        if (etat === 'connected') ajouterNoteSysteme('Vous pouvez maintenant échanger vos contacts si vous le voulez tous les deux. N’envoie jamais d’argent ni de code à quelqu’un que tu ne connais pas.');
+      });
       socket.on('etat_site', (s) => {
         if (!s || !Array.isArray(s.fermes)) return;
         const fermesAvant = site.fermes.join();
@@ -6650,7 +6656,7 @@
           if (!enCauserie || midActuel !== monMid) return;
           if (r && r.ok) { czBulle({ id: r.id, mid: monMid, text: texte, replyTo: cite, t: Date.now() }, true); return; }
           if (!czChamp.value) { czChamp.value = texte; if (cite) czRepondre(cite); czAjuster(); }
-          if (r && r.bloque) toast('Par sécurité et pour préserver votre anonymat, le partage de numéros de téléphone, liens ou réseaux sociaux est interdit sur Waxtaan.', 5000, 'lock', 'Message non envoyé');
+          if (r && r.bloque) toast('En Causerie, les numéros, liens et réseaux sociaux ne sont pas autorisés, pour protéger ton anonymat.', 5000, 'lock', 'Message non envoyé');
         });
       });
       czChamp.addEventListener('keydown', (e) => {

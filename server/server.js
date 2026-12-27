@@ -198,14 +198,18 @@ function sansAccents(texte) {
   return String(texte).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 
+const CONTACTS_APRES = 5; // en 1-à-1, contacts autorisés quand chacun des deux a envoyé 5 messages (jamais en Causerie ni dans Confessions)
+/** Date, suite d'années ou suite de montants ronds : ce n'est pas un numéro de téléphone. */
+const PAS_UN_NUMERO = /^(\d{1,2}[\s./-]+\d{1,2}[\s./-]+(19|20)\d\d|(19|20)\d\d([\s,./-]+(19|20)\d\d)+|\d{1,3}[05]00([\s,/-]+\d{1,3}[05]00)+)$/;
 function contientContact(texte, user) {
-  const brut = sansAccents(texte);
+  const brut = sansAccents(texte).replace(/(https?:\/\/)?(www\.)?\bwaxtaan\.net\/?(?=[\s,.!?)]|$)/g, ' '); // notre propre site est permis
   if (LIENS.test(brut)) return true;
   if (/\b(sept (sept|huit|six|zero|cinq)|trois trois)\b/.test(brut)) return true;
   const chiffres = brut.replace(/-/g, ' ').replace(MOTS_CHIFFRES, (m) => CHIFFRES[m]);
   if (/(\+|00)\s*221/.test(chiffres)) return true;
   const suites = chiffres.match(/\d(?:[\s.,_\-/()*]*\d)*/g) || [];
-  if (suites.some((x) => x.replace(/\D/g, '').length >= 7)) return true;
+  if (suites.some((x) => x.replace(/\D/g, '').length >= 7 && !PAS_UN_NUMERO.test(x))) return true;
+  if (PAS_UN_NUMERO.test(chiffres.trim())) return false;
   // Numéro découpé en plusieurs messages faits uniquement de chiffres
   if (/^[\d\s.,_\-/()+*]+$/.test(chiffres)) {
     user.suite += chiffres.replace(/\D/g, '');
@@ -1159,6 +1163,7 @@ function associer(a, b, reprise, historique = []) {
     id: crypto.randomUUID(), glace: reprise ? null : sujet,
     theme, usedQuestionIndices: new Set(), usedSujets: new Set([indexSujet]), dernierSujet: 0,
     ids: [a.id, b.id], historique,
+    envois: { [a.id]: historique.filter((m) => m.de === a.id && !m.prive).length, [b.id]: historique.filter((m) => m.de === b.id && !m.prive).length },
     save: { etat: 'off', par: null, minuteur: null } // sauvegarde locale : off | demande | on
   };
   a.salle = salle;
@@ -2163,7 +2168,11 @@ io.on('connection', (socket) => {
       if (gardable) garder(user.salle.historique, { id, de: user.id, texte: propre, t: maintenant, prive: true });
       return ack({ ok: true, id });
     }
-    if (tableau.reglages.filtreContacts && contientContact(propre, user)) return ack({ ok: false, bloque: true, motif: 'contact' });
+    const envois = user.salle.envois;
+    const libre = envois && envois[user.id] >= CONTACTS_APRES && envois[partenaire.id] >= CONTACTS_APRES;
+    if (tableau.reglages.filtreContacts && !libre && contientContact(propre, user)) {
+      return ack({ ok: false, bloque: true, motif: 'contact', apres: envois ? CONTACTS_APRES : 0, moi: envois ? envois[user.id] : 0, autre: envois ? envois[partenaire.id] : 0 });
+    }
 
     // La citation est reconstruite ici : le client ne peut pas inventer un texte cité.
     const idCite = donnees.replyTo && typeof donnees.replyTo.id === 'string' ? donnees.replyTo.id : '';
@@ -2186,6 +2195,12 @@ io.on('connection', (socket) => {
     livrer(partenaire, { id, text: echapperHtml(propre), replyTo: vuParAutre });
     tableau.noter('msg');
     ack({ ok: true, id });
+    if (envois) {
+      envois[user.id] += 1;
+      if (tableau.reglages.filtreContacts && !libre && envois[user.id] >= CONTACTS_APRES && envois[partenaire.id] >= CONTACTS_APRES) {
+        for (const u of [user, partenaire]) if (!u.absent) u.socket.emit('contacts_ouverts');
+      }
+    }
   });
 
   /* --- Réaction à un message (1-à-1) : une par personne, la même la retire. En RAM avec le fil, jamais écrite. --- */
