@@ -23,6 +23,7 @@ const http = require('http');
 const crypto = require('crypto');
 const express = require('express');
 const { Server } = require('socket.io');
+const creerAdmin = require('./admin');
 
 /* ------------------------------------------------------------
  * 0. Chargement minimal du fichier .env (sans dépendance externe)
@@ -77,9 +78,6 @@ const ORIGINES_AUTORISEES = String(process.env.CLIENT_ORIGIN || '')
   .map(normaliserOrigine)
   .filter(Boolean);
 
-// Interrupteurs de modération : false = aucun blocage, true = filtre actif.
-const MODERATION_MOTS = true;       // expressions ciblées : masquées côté destinataire, sans aucune sanction
-const MODERATION_CONTACTS = true;   // numéros de téléphone, liens, réseaux sociaux
 const MAX_MESSAGE = 500;            // caractères par message
 const FLOOD_MAX = 5;                // messages max…
 const FLOOD_FENETRE_MS = 3000;      // …par fenêtre de 3 secondes
@@ -100,7 +98,7 @@ const GROUPE_LARGE_MS = 20 * 1000;  // toujours seul après 20 s : une room d'un
 const GROUPE_SEUL_MS = 12 * 1000;   // seul depuis 12 s : déplacé vers une room active qui a de la place
 const GROUPE_FLOOD_MS = 5 * 1000;   // Causerie : FLOOD_MAX messages max par fenêtre de 5 s
 const TEMOINS_REQUIS = 2;           // Causerie : signalements indépendants (appareils et adresses différents) pour exclure
-const RECENT_MS = 3 * 60 * 1000;    // fenêtre pour retrouver la dernière personne (coupure, départ, sortie par erreur)
+const RECENT_MS = 5 * 60 * 1000;    // fenêtre pour retrouver la dernière personne (coupure, départ, sortie par erreur)
 const SAVE_DEMANDE_MS = 60 * 1000;  // une demande de sauvegarde expire après 60 s
 const ECOUTE_COMPTEURS_MS = 4000;   // salon Écoute : les compteurs des files sont diffusés au plus toutes les 4 s
 const ECOUTE_SUIVANT_MAX = 3;       // salon Écoute : 3 « Suivant » d'un écoutant…
@@ -181,7 +179,7 @@ const LIEN_HF = '(?: (?:ou|o|or|wala|wla|oubien|ou bien))? ';
 const QUESTION_HF = new RegExp('^(?:(?:' + HOMME + LIEN_HF + FEMME + ')|(?:' + FEMME + LIEN_HF + HOMME + ')|h(?:ou|o)?f|f(?:ou|o)?h)$');
 function contenuInterdit(texte) {
   const simple = normaliserModeration(texte);
-  if (EXPRESSIONS_MASQUEES.some((r) => r.test(simple))) return true;
+  if (EXPRESSIONS_MASQUEES.some((r) => r.test(simple)) || tableau.expressionAjoutee(simple)) return true;
   if (simple.length > 80) return false;
   return QUESTION_HF.test(simple.replace(/\bet (?=toi|vous)/, '').split(' ').filter((m) => !MOTS_AUTOUR.has(m)).join(' '));
 }
@@ -219,7 +217,7 @@ function contientContact(texte, user) {
 
 /* Blocages et bannissements : en mémoire vive, remis à zéro au redémarrage. */
 const blockedPairs = new Map(); // paire d'empreintes -> fin du blocage
-const recents = new Map();   // jeton -> { avec, theme, fin, propose } : dernière discussion terminée, retrouvable 3 min
+const recents = new Map();   // jeton -> { avec, theme, fin, propose, historique } : dernière discussion terminée, retrouvable 5 min avec ses messages (RAM)
 const reprises = new Map();  // jeton de la personne sollicitée -> { de, exp } : demande de reprise en attente
 const paire = (a, b) => [a, b].sort().join(':');
 function pairBloquee(cle) {
@@ -1012,7 +1010,8 @@ for (const cle of Object.keys(LIBELLES_THEMES)) {
   ALIAS_THEMES[sansAccentsTheme(LIBELLES_THEMES[cle])] = cle;
 }
 function normaliserTheme(valeur) {
-  return ALIAS_THEMES[sansAccentsTheme(valeur)] || 'libre';
+  const theme = ALIAS_THEMES[sansAccentsTheme(valeur)] || 'libre';
+  return tableau.ferme(theme) ? 'libre' : theme; // salon fermé dans /admin
 }
 
 /* ------------------------------------------------------------
@@ -1052,6 +1051,13 @@ function fenetreSoiree(s, maintenant) {
   return null;
 }
 function soireeActive() {
+  const f = tableau.soireeForcee();
+  const prevue = soireeProgrammee();
+  if (f && f.mode === 'off') return null;
+  if (f && f.mode === 'on' && !prevue) { const s = SOIREES_THEME[0]; return { id: s.id, nom: s.nom, accent: s.accent, message: s.message, fin: f.fin }; }
+  return prevue;
+}
+function soireeProgrammee() {
   const maintenant = Date.now();
   for (const s of SOIREES_THEME) {
     const f = fenetreSoiree(s, maintenant);
@@ -1062,13 +1068,14 @@ function soireeActive() {
   return null;
 }
 let soireeSignature = null;
-setInterval(() => {
+function diffuserSoiree() {
   const s = soireeActive();
   const signature = JSON.stringify(s);
   if (signature === soireeSignature) return;
   soireeSignature = signature;
   io.emit('soiree', s);
-}, 15000);
+}
+setInterval(diffuserSoiree, 15000);
 
 /** Deux salons sont compatibles si l'un des deux est "all", ou s'ils sont identiques. */
 function salonsCompatibles() {
@@ -1103,11 +1110,13 @@ function quitterPartenaire(user, prevenir) {
     }
   }
   if (user.salle && user.salle.save) clearTimeout(user.salle.save.minuteur);
-  // On garde 3 minutes le souvenir de cette discussion : chacun pourra proposer de la reprendre.
+  if (user.partner && user.salle && user.salle.debut) { tableau.noterDuree(user.salle.debut); user.salle.debut = 0; }
+  // On garde 5 minutes le souvenir de cette discussion et ses messages : chacun pourra proposer de la reprendre.
   if (user.partner && user.salle && user.salle.theme !== 'ecoute' && !(user.salle.signalePar && user.salle.signalePar.size)) { // ni après un signalement
     const fin = Date.now() + RECENT_MS;
-    recents.set(user.id, { avec: user.partner, theme: user.salle.theme, fin, propose: false });
-    recents.set(user.partner, { avec: user.id, theme: user.salle.theme, fin, propose: false });
+    const historique = user.salle.historique;
+    recents.set(user.id, { avec: user.partner, theme: user.salle.theme, fin, propose: false, historique });
+    recents.set(user.partner, { avec: user.id, theme: user.salle.theme, fin, propose: false, historique });
     const voisin = users.get(user.partner);
     if (!user.absent && user.socket) user.socket.emit('reprise_dispo', { ms: RECENT_MS });
     if (voisin && !voisin.absent) voisin.socket.emit('reprise_dispo', { ms: RECENT_MS });
@@ -1136,7 +1145,7 @@ function quitterPartenaire(user, prevenir) {
   }
 }
 
-function associer(a, b, reprise) {
+function associer(a, b, reprise, historique = []) {
   a.dernier = b.id;
   b.dernier = a.id;
   a.partner = b.id;
@@ -1149,14 +1158,20 @@ function associer(a, b, reprise) {
   const salle = {
     id: crypto.randomUUID(), glace: reprise ? null : sujet,
     theme, usedQuestionIndices: new Set(), usedSujets: new Set([indexSujet]), dernierSujet: 0,
-    ids: [a.id, b.id], historique: [],
+    ids: [a.id, b.id], historique,
     save: { etat: 'off', par: null, minuteur: null } // sauvegarde locale : off | demande | on
   };
   a.salle = salle;
   b.salle = salle;
+  salle.debut = Date.now();
+  tableau.noter('disc');
+  tableau.noterTheme(theme);
+  if (reprise) tableau.noter('retr');
   const charge = { salle: salle.id, room: salonCommun, theme, icebreaker: reprise ? null : sujet, reprise: Boolean(reprise) };
-  a.socket.emit('matched', charge);
-  b.socket.emit('matched', charge);
+  for (const u of [a, b]) {
+    for (const m of historique) if (!m.prive || m.de === u.id) u.messages.set(m.id, { text: m.texte.slice(0, 120), sender: m.de === u.id ? 'me' : 'them' }); // on peut répondre aux anciens messages
+    u.socket.emit('matched', reprise ? Object.assign({}, charge, { messages: filDuo(u), reactions: reactionsFil(u) }) : charge);
+  }
 }
 
 /** Thème strict : on ne s'associe qu'avec exactement le même choix. */
@@ -1172,7 +1187,7 @@ function peuventMatcher(a, b) {
 
 /** Ne compare que les personnes du même thème (theme === null : tous les thèmes). */
 function traiterFile(theme = null) {
-  if (file.length < 2) return; // rien à associer
+  if (file.length < 2 || tableau.reglages.pause) return; // rien à associer, ou site en pause
   file = file.filter((id) => users.has(id));
   const ids = theme === null ? file.slice() : file.filter((id) => users.get(id).theme === theme);
   const pris = new Set();
@@ -1242,6 +1257,7 @@ function filDuo(user, depuis) {
     replyTo: m.cite ? { id: m.cite.id, text: echapperHtml(m.cite.texte), sender: m.cite.de === user.id ? 'me' : 'them' } : null
   }));
 }
+const reactionsFil = (user) => user.salle.historique.filter((m) => m.reactions && m.reactions.size && (!m.prive || m.de === user.id)).map((m) => reactionsDuo(m, user));
 /** Réactions d'un message à deux, vues par `pour`. */
 function reactionsDuo(message, pour) {
   const comptes = {};
@@ -1278,7 +1294,7 @@ function etatSession(user, depuis) {
     save: autre ? user.salle.save.etat : 'off',
     icebreaker: autre ? (user.salle.glace || null) : null,
     messages: autre ? filDuo(user, depuis) : [],
-    reactions: autre ? user.salle.historique.filter((m) => m.reactions && m.reactions.size && (!m.prive || m.de === user.id)).map((m) => reactionsDuo(m, user)) : [],
+    reactions: autre ? reactionsFil(user) : [],
     causerie: g ? Object.assign(etatGroupe(g, user), filGroupe(g, user, depuis)) : null,
     reprise: recent && recent.fin > Date.now() ? recent.fin - Date.now() : 0
   };
@@ -1342,8 +1358,10 @@ function finSanction(cles) {
   }
   return fin > Date.now() ? fin : 0;
 }
-function poserSanction(cle) {
-  sanctions.set(cle, { type: 'signalement', fin: Date.now() + BAN_MS });
+function poserSanction(cle, motif, ms, lot) {
+  const actuel = sanctions.get(cle);
+  if (actuel && actuel.fin > Date.now() + ms) return; // une suspension plus longue est déjà en place
+  sanctions.set(cle, { type: 'signalement', fin: Date.now() + ms, motif, lot });
   sauverBientot();
 }
 
@@ -1351,7 +1369,7 @@ function fusionner(donnees) {
   for (const [cle, x] of Object.entries((donnees && donnees.sanctions) || {})) {
     const actuel = sanctions.get(cle);
     // Seuls les bans par signalement sont repris (les anciennes mises à l'écart sont abandonnées).
-    if (x && x.type !== 'discret' && x.fin > Date.now() && (!actuel || actuel.fin < x.fin)) sanctions.set(cle, { type: 'signalement', fin: x.fin });
+    if (x && x.type !== 'discret' && x.fin > Date.now() && (!actuel || actuel.fin < x.fin)) sanctions.set(cle, { type: 'signalement', fin: x.fin, motif: x.motif, lot: x.lot });
   }
 }
 async function upstash(commande) {
@@ -1415,13 +1433,15 @@ function signalerBan(user) {
   const fin = finBan(user);
   if (fin && user.socket) {
     const restantMs = fin - Date.now();
-    user.socket.emit('banned', { motif: 'signalement', restantMs, minutes: Math.max(1, Math.ceil(restantMs / 60000)) });
+    const x = [cleDe(user), cleSession(user), 'i:' + user.empreinte].map((c) => sanctions.get(c)).find((y) => y && y.fin === fin);
+    user.socket.emit('banned', { motif: 'signalement', libelle: (x && LIBELLES_MOTIFS[x.motif]) || '', restantMs, minutes: Math.max(1, Math.ceil(restantMs / 60000)) });
   }
   return fin;
 }
-/** Ban 2 h des identifiants donnés ; coupe les discussions en cours et affiche la suspension. */
-function bannir(cles) {
-  for (const cle of cles) poserSanction(cle);
+/** Suspend les identifiants donnés (2 h par défaut) ; coupe les discussions en cours et affiche la suspension. */
+function bannir(cles, motif, ms = BAN_MS) {
+  const lot = crypto.randomBytes(6).toString('hex'); // une décision = une ligne dans « Suspensions »
+  for (const cle of cles) poserSanction(cle, motif, ms, lot);
   for (const u of users.values()) {
     if (cles.includes(cleDe(u)) || cles.includes(cleSession(u)) || cles.includes('i:' + u.empreinte)) {
       if (!finBan(u)) continue;
@@ -1468,9 +1488,11 @@ function enregistrerSignalement(user, cible, motif, theme, messages) {
   const rapport = {
     id: ++compteurRapports, date: maintenant, motif, theme,
     rapporteur: hashCourt(user.empreinte), cible: hashCourt(cible.emp),
-    cles: [...cible.cles], statut: quarantaine ? 'quarantaine' : 'ouvert', messages
+    cles: [...cible.cles], statut: 'en attente', rafale: quarantaine, messages
   };
   rapports.unshift(rapport);
+  tableau.noter('sig');
+  setImmediate(() => tableau.alerter(motif, LIBELLES_MOTIFS[motif] || motif));
   if (rapports.length > RAPPORTS_MAX) rapports.length = RAPPORTS_MAX;
   return { rapport, quarantaine, serie };
 }
@@ -1561,6 +1583,7 @@ function entrerGroupe(user, sauf, info, large) {
   user.groupeN = g.n; // il ne verra que les messages écrits après son arrivée
   user.aSignaleDansGroupe = false;
   g.membres.add(user.id);
+  tableau.noter('cz');
   g.fiches.set(user.mid, { mid: user.mid, userId: user.id, pseudo, emp: user.empreinte, cles: [cleDe(user), cleSession(user)], present: true });
   if (g.fiches.size > 30) g.fiches.delete(g.fiches.keys().next().value);
   g.seulDepuis = g.membres.size === 1 ? Date.now() : 0;
@@ -1676,12 +1699,17 @@ function associerEcoute(speaker, listener) {
   };
   speaker.salle = salle;
   listener.salle = salle;
+  salle.debut = Date.now();
+  tableau.noter('disc');
+  tableau.noter('conf');
+  tableau.noterTheme('ecoute');
   speaker.socket.emit('matched', { room: 'all', theme: 'ecoute', icebreaker: null, reprise: false, role: 'speaker' });
   listener.socket.emit('matched', { room: 'all', theme: 'ecoute', icebreaker: null, reprise: false, role: 'listener' });
 }
 
 /** Appariement strict speaker <-> listener, dans l'ordre d'arrivée (FIFO) de chaque file. */
 function traiterEcoute() {
+  if (tableau.reglages.pause) return;
   queue_ecoute_speaker = queue_ecoute_speaker.filter((id) => users.has(id) && !users.get(id).absent);
   queue_ecoute_listener = queue_ecoute_listener.filter((id) => users.has(id) && !users.get(id).absent);
   if (!queue_ecoute_speaker.length || !queue_ecoute_listener.length) return;
@@ -1752,7 +1780,7 @@ function conclureReprise(a, idB, quitterSiOccupe) {
   recents.delete(b.id);
   reprises.delete(a.id);
   reprises.delete(b.id);
-  associer(a, b, true);
+  associer(a, b, true, r.historique);
 }
 
 /** État de la sauvegarde envoyé à un des deux participants (par : 'moi' ou 'lui'). */
@@ -1803,6 +1831,7 @@ function enregistrerSuggestion(user, donnees) {
   if (suggestions.some((x) => x.emp === emp && x.texte === texte)) return { ok: true };
   suggestions.unshift({ id: ++compteurSuggestions, date: maintenant, categorie, texte, emp });
   if (suggestions.length > SUGG_MEMOIRE_MAX) suggestions.length = SUGG_MEMOIRE_MAX;
+  tableau.noter('sugg');
   envoyerWebhookSuggestion(categorie, texte);
   envoyerEmailSuggestion(categorie, texte);
   return { ok: true };
@@ -1820,26 +1849,28 @@ function envoyerWebhookSuggestion(categorie, texte) {
 }
 
 function envoyerEmailSuggestion(categorie, texte) {
+  envoyerEmail('[Waxtaan] Suggestion : ' + (CATEGORIES_SUGGESTION[categorie] || 'Autre'), texte + '\n\n—\nEnvoyée de façon anonyme depuis Waxtaan.');
+}
+function envoyerEmail(sujet, texte) {
   if (!RESEND_API_KEY || typeof fetch !== 'function') return;
-  const type = CATEGORIES_SUGGESTION[categorie] || 'Autre';
   fetch(EMAIL_API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + RESEND_API_KEY },
     body: JSON.stringify({
       from: 'Waxtaan <onboarding@resend.dev>',
       to: [SUGGESTION_EMAIL],
-      subject: '[Waxtaan] Suggestion : ' + type,
-      text: texte + '\n\n—\nEnvoyée de façon anonyme depuis Waxtaan.'
+      subject: sujet,
+      text: texte
     }),
     signal: AbortSignal.timeout(8000)
-  }).then((r) => { if (!r.ok) console.warn('[waxtaan] E-mail suggestions : HTTP ' + r.status); })
-    .catch(() => console.warn('[waxtaan] E-mail suggestions injoignable'));
+  }).then((r) => { if (!r.ok) console.warn('[waxtaan] E-mail : HTTP ' + r.status); })
+    .catch(() => console.warn('[waxtaan] E-mail injoignable'));
 }
 
-/* --- Page d'administration : /admin?key=... (désactivée sans ADMIN_KEY) --- */
+/* --- Accès à l'administration : clé ADMIN_KEY, 8 essais puis 15 minutes d'attente --- */
 const hashCle = (v) => crypto.createHash('sha256').update(String(v)).digest();
 const adminEchecs = new Map(); // ip -> { n, jusqua }
-const ipRequete = (req) => String((req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || '');
+const ipRequete = (req) => String(req.headers['cf-connecting-ip'] || (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || '');
 function adminAutorise(req, cle) {
   if (ADMIN_KEY.length < 12) return false;
   const ip = ipRequete(req);
@@ -1847,75 +1878,50 @@ function adminAutorise(req, cle) {
   if (e && e.jusqua > Date.now()) return false;
   const ok = typeof cle === 'string' && crypto.timingSafeEqual(hashCle(cle), hashCle(ADMIN_KEY));
   if (!ok) {
-    const n = (e && e.jusqua <= Date.now() ? 0 : (e ? e.n : 0)) + 1;
+    const n = (!e || (e.jusqua && e.jusqua <= Date.now()) ? 0 : e.n) + 1;
     adminEchecs.set(ip, { n, jusqua: n >= 8 ? Date.now() + 15 * 60 * 1000 : 0 });
     if (adminEchecs.size > 500) adminEchecs.clear();
   } else adminEchecs.delete(ip);
   return ok;
 }
-function enteteAdmin(res) {
-  res.setHeader('Cache-Control', 'no-store');
-  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-  res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'");
-}
-function pageAdmin(cle) {
-  const k = echapperHtml(cle);
-  const lignes = rapports.map((r) => {
-    const msgs = r.messages.map((m) => `<div class="m ${m.de === 'signalé' ? 'x' : ''}"><b>${echapperHtml(m.de)}</b> ${echapperHtml(m.texte)}</div>`).join('') || '<i>Aucun message</i>';
-    const lever = `<form method="post" action="/admin/lever"><input type="hidden" name="key" value="${k}"><input type="hidden" name="id" value="${r.id}"><button>Lever le ban</button></form>`;
-    const actions = r.statut === 'quarantaine' || r.statut.startsWith('en attente')
-      ? `<form method="post" action="/admin/ban"><input type="hidden" name="key" value="${k}"><input type="hidden" name="id" value="${r.id}"><button class="b">Bannir 2 h</button></form>
-         <form method="post" action="/admin/classer"><input type="hidden" name="key" value="${k}"><input type="hidden" name="id" value="${r.id}"><button>Classer</button></form>`
-      : r.statut.startsWith('banni') ? lever : '';
-    return `<section><h3>#${r.id} · ${echapperHtml(new Date(r.date).toISOString().replace('T', ' ').slice(0, 19))} UTC · ${echapperHtml(LIBELLES_MOTIFS[r.motif] || r.motif)} · thème ${echapperHtml(r.theme)}</h3>
-      <p>Signaleur <code>${echapperHtml(r.rapporteur)}</code> → signalé <code>${echapperHtml(r.cible)}</code> · statut : <b>${echapperHtml(r.statut)}</b></p>${msgs}<div class="a">${actions}</div></section>`;
-  }).join('') || '<p>Aucun signalement.</p>';
-  const lignesSugg = suggestions.map((x) => `<section><h3>#${x.id} · ${echapperHtml(new Date(x.date).toISOString().replace('T', ' ').slice(0, 19))} UTC · ${echapperHtml(CATEGORIES_SUGGESTION[x.categorie] || x.categorie)} · <code>${echapperHtml(x.emp)}</code></h3>
-      <div class="m" style="white-space:pre-wrap">${echapperHtml(x.texte)}</div>
-      <div class="a"><form method="post" action="/admin/suggestion-supprimer"><input type="hidden" name="key" value="${k}"><input type="hidden" name="id" value="${x.id}"><button>Supprimer</button></form></div></section>`).join('') || '<p>Aucune suggestion.</p>';
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Waxtaan admin</title>
-<style>body{font:15px system-ui;background:#0b0b0f;color:#e8e8ee;max-width:760px;margin:0 auto;padding:16px}section{background:#15151c;border:1px solid #2a2a35;border-radius:12px;padding:12px 14px;margin:12px 0}h3{font-size:14px;margin:0 0 6px}p{margin:4px 0;color:#aaa}.m{padding:4px 8px;margin:3px 0;border-radius:8px;background:#1d1d26}.m.x{background:#2a1a1f}.a{display:flex;gap:8px;margin-top:10px}button{padding:8px 14px;border-radius:8px;border:1px solid #3a3a48;background:#22222c;color:#eee;cursor:pointer}button.b{background:#7f1d1d;border-color:#b91c1c}code{color:#9cf}</style></head><body>
-<h1>Signalements</h1><p>${rapports.length} signalement(s) en mémoire (purge après 48 h) · ${[...sanctions.values()].filter((x) => x.type === 'signalement' && x.fin > Date.now()).length} identifiant(s) banni(s) · contenu confidentiel, ne pas partager.</p>${lignes}<h1 style="margin-top:32px">Suggestions</h1><p>${suggestions.length} suggestion(s) en mémoire (gardées au plus 30 jours, perdues au redémarrage du serveur).</p>${lignesSugg}</body></html>`;
-}
-app.use('/admin', express.urlencoded({ extended: false, limit: '2kb' }));
-app.get('/admin', (req, res) => {
-  enteteAdmin(res);
-  if (!adminAutorise(req, req.query.key)) return res.status(404).type('text').send('Not found');
-  res.type('html').send(pageAdmin(req.query.key));
-});
-function actionAdmin(req, res, fn) {
-  enteteAdmin(res);
-  const cle = req.body && req.body.key;
-  if (!adminAutorise(req, cle)) return res.status(404).type('text').send('Not found');
-  const r = rapports.find((x) => String(x.id) === String(req.body.id));
-  if (r) fn(r);
-  res.redirect(303, '/admin?key=' + encodeURIComponent(cle));
-}
-app.post('/admin/ban', (req, res) => actionAdmin(req, res, (r) => {
-  if (r.statut !== 'quarantaine' && !r.statut.startsWith('en attente')) return;
-  r.statut = 'banni 2 h';
-  if (BAN_IP && !r.cles.some((c) => c.startsWith('i:'))) {
-    const u = [...users.values()].find((x) => cleDe(x) === r.cles[0]);
-    if (u) r.cles.push('i:' + u.empreinte);
+/* --- Tableau de bord : voir admin.js --- */
+const tableau = creerAdmin({
+  io, cleAdmin: ADMIN_KEY, sel: SEL, echapper: echapperHtml, autorise: adminAutorise, normaliser: normaliserModeration,
+  rapports, suggestions, sanctions, motifs: LIBELLES_MOTIFS, categories: CATEGORIES_SUGGESTION,
+  salons: [['ecoute', 'Confessions'], ...Object.entries(LIBELLES_THEMES)],
+  upstash, upstashActif: Boolean(UPSTASH_URL), emailActif: Boolean(RESEND_API_KEY), envoyerEmail, banIp: BAN_IP,
+  enLigne, sessions: () => users.size, originesRefusees: () => [...originesRefuseesVues],
+  soiree: soireeActive, soireeProgrammee, diffuserSoiree, bannir,
+  leverBan(cles) {
+    for (const cle of cles) sanctions.delete(cle);
+    sauverBientot();
+    for (const u of users.values()) if (!u.absent && [cleDe(u), cleSession(u), 'i:' + u.empreinte].some((c) => cles.includes(c)) && !finBan(u)) u.socket.emit('ban_leve');
+  },
+  relancerFiles() { traiterFile(); traiterEcoute(); },
+  /** Salon fermé : ceux qui attendaient passent en Discussion libre. */
+  salonFerme(cle) {
+    const ids = cle === 'ecoute' ? [...queue_ecoute_speaker, ...queue_ecoute_listener] : file.filter((id) => users.has(id) && users.get(id).theme === cle);
+    for (const id of ids) {
+      const u = users.get(id);
+      if (!u) continue;
+      retirerDeLaFile(id);
+      u.theme = 'libre'; u.role = '';
+      file.push(id);
+    }
+    traiterFile('libre');
+  },
+  /** Activité à l'instant même : uniquement des totaux par salon, rien sur les personnes. */
+  direct() {
+    const salons = {};
+    const de = (t) => (salons[t] = salons[t] || { discussions: 0, attente: 0 });
+    const vues = new Set();
+    for (const u of users.values()) if (u.partner && u.salle && !vues.has(u.salle)) { vues.add(u.salle); de(u.salle.theme).discussions += 1; }
+    for (const id of file) { const u = users.get(id); if (u && !u.absent) de(u.theme).attente += 1; }
+    const presents = (liste) => liste.filter((id) => users.has(id) && !users.get(id).absent).length;
+    return { salons, confier: presents(queue_ecoute_speaker), ecouter: presents(queue_ecoute_listener), groupes: groupes.size, causeurs: [...groupes.values()].reduce((n, g) => n + g.membres.size, 0) };
   }
-  bannir(r.cles);
-}));
-app.post('/admin/classer', (req, res) => actionAdmin(req, res, (r) => { if (r.statut === 'quarantaine' || r.statut.startsWith('en attente')) r.statut = 'classé'; }));
-app.post('/admin/lever', (req, res) => actionAdmin(req, res, (r) => {
-  if (!r.statut.startsWith('banni')) return;
-  for (const cle of r.cles) sanctions.delete(cle);
-  r.statut = 'ban levé';
-  sauverBientot();
-  for (const u of users.values()) if (!u.absent && r.cles.some((c) => c === cleDe(u) || c === cleSession(u) || c === 'i:' + u.empreinte) && !finBan(u)) u.socket.emit('ban_leve');
-}));
-app.post('/admin/suggestion-supprimer', (req, res) => {
-  enteteAdmin(res);
-  const cle = req.body && req.body.key;
-  if (!adminAutorise(req, cle)) return res.status(404).type('text').send('Not found');
-  const i = suggestions.findIndex((x) => String(x.id) === String(req.body.id));
-  if (i >= 0) suggestions.splice(i, 1);
-  res.redirect(303, '/admin?key=' + encodeURIComponent(cle));
 });
+tableau.installer(app);
 
 const idMessage = (id) => (typeof id === 'string' && TOKEN_RE.test(id) ? id : '');
 io.on('connection', (socket) => {
@@ -1926,6 +1932,8 @@ io.on('connection', (socket) => {
   const appareil = typeof idAppareil === 'string' && TOKEN_RE.test(idAppareil) ? idAppareil : '';
   let user = rattacher(socket, token, empreinte);
   user.appareil = appareil;
+  tableau.noterVisiteur(appareil || token);
+  socket.emit('etat_site', tableau.etatPublic());
   synchroniser(user, idMessage(socket.handshake.auth && socket.handshake.auth.depuis));
   diffuserCompteur();
   signalerBan(user);
@@ -2078,6 +2086,12 @@ io.on('connection', (socket) => {
       if (pause) return socket.emit('ecoute_pause', { minutes: minutesRestantes(pause) });
     }
     user.salon = 'all';
+    if (tableau.ferme('ecoute')) { // salon fermé entre-temps : Discussion libre
+      user.theme = 'libre'; user.role = ''; user.fileDepuis = maintenant;
+      file.push(user.id);
+      socket.emit('searching');
+      return traiterFile('libre');
+    }
     user.theme = 'ecoute';
     user.role = role;
     user.fileDepuis = maintenant;
@@ -2144,11 +2158,12 @@ io.on('connection', (socket) => {
     const id = crypto.randomUUID();
     const gardable = user.salle && user.salle.theme !== 'ecoute';
     // Expression ciblée : « ok » pour l'auteur, rien pour le destinataire. Jamais citée, ni jointe à un signalement.
-    if (MODERATION_MOTS && contenuInterdit(propre)) {
+    if (tableau.reglages.filtreMots && contenuInterdit(propre)) {
+      tableau.noter('filtre');
       if (gardable) garder(user.salle.historique, { id, de: user.id, texte: propre, t: maintenant, prive: true });
       return ack({ ok: true, id });
     }
-    if (MODERATION_CONTACTS && contientContact(propre, user)) return ack({ ok: false, bloque: true, motif: 'contact' });
+    if (tableau.reglages.filtreContacts && contientContact(propre, user)) return ack({ ok: false, bloque: true, motif: 'contact' });
 
     // La citation est reconstruite ici : le client ne peut pas inventer un texte cité.
     const idCite = donnees.replyTo && typeof donnees.replyTo.id === 'string' ? donnees.replyTo.id : '';
@@ -2169,6 +2184,7 @@ io.on('connection', (socket) => {
       ? { id: idCite, text: echapperHtml(cite.text), sender: cite.sender === 'me' ? 'them' : 'me' }
       : null;
     livrer(partenaire, { id, text: echapperHtml(propre), replyTo: vuParAutre });
+    tableau.noter('msg');
     ack({ ok: true, id });
   });
 
@@ -2209,7 +2225,7 @@ io.on('connection', (socket) => {
     const theme = salle.theme;
     const cible = { emp: partenaire.empreinte, cles: [cleDe(partenaire), cleSession(partenaire)] };
     const messages = theme !== 'ecoute' ? salle.historique.filter((m) => !m.prive).slice(-HIST_MAX).map((m) => ({ de: m.de === user.id ? 'signaleur' : 'signalé', texte: m.texte, t: m.t })) : [];
-    const { rapport, quarantaine, serie } = enregistrerSignalement(user, cible, motif, theme, messages);
+    const { rapport, serie } = enregistrerSignalement(user, cible, motif, theme, messages);
 
     quitterPartenaire(user, true);
     recents.delete(user.id); recents.delete(partenaire.id);
@@ -2217,11 +2233,8 @@ io.on('connection', (socket) => {
     socket.emit('report_ack');
     if (serie) socket.emit('serie_signalements');
 
-    if (!rapport || quarantaine) return;
-    // 1-à-1 : un signalement valide = ban immédiat, sans validation.
-    rapport.statut = 'banni 2 h (auto)';
-    rapport.cles = clesDeBan(cible, [user.empreinte]);
-    bannir(rapport.cles);
+    // Aucun ban automatique : la discussion est coupée, la paire séparée 24 h, et l'administrateur décide dans /admin.
+    if (rapport) rapport.cles = clesDeBan(cible, [user.empreinte]);
   });
 
   /* --- Causerie (max 5) --- */
@@ -2229,6 +2242,7 @@ io.on('connection', (socket) => {
     if (signalerBan(user)) return;
     const g = user.groupe && groupes.get(user.groupe);
     if (g && g.membres.has(user.id)) return socket.emit('causerie_etat', etatGroupe(g, user)); // reconnexion
+    if (tableau.reglages.pause || tableau.ferme('causerie')) return socket.emit('etat_site', tableau.etatPublic());
     quitterPartenaire(user, true);
     retirerDeLaFile(user.id);
     user.pseudo = pseudoValide(donnees && donnees.pseudo, user);
@@ -2266,12 +2280,13 @@ io.on('connection', (socket) => {
     user.ecritGroupe = false;
     const id = crypto.randomUUID();
     const trace = { id, n: g.n + 1, de: user.id, cle: cleDe(user), mid: user.mid, pseudo: user.pseudo, texte: propre, t: maintenant };
-    if (MODERATION_MOTS && contenuInterdit(propre)) { // masquée pour les autres, sans sanction
+    if (tableau.reglages.filtreMots && contenuInterdit(propre)) { // masquée pour les autres, sans sanction
+      tableau.noter('filtre');
       g.n += 1;
       garder(g.historique, Object.assign(trace, { prive: true }));
       return ack({ ok: true, id });
     }
-    if (MODERATION_CONTACTS && contientContact(sansMentions(g, propre), user)) return ack({ ok: false, bloque: true, motif: 'contact' });
+    if (tableau.reglages.filtreContacts && contientContact(sansMentions(g, propre), user)) return ack({ ok: false, bloque: true, motif: 'contact' });
     // La citation est reconstruite ici : le client ne peut pas inventer un texte cité.
     const idCite = typeof donnees.replyTo === 'string' ? donnees.replyTo : '';
     const cite = g.extraits.get(idCite);
@@ -2290,6 +2305,7 @@ io.on('connection', (socket) => {
         replyTo: citable ? { id: idCite, mid: cite.mid, pseudo: cite.pseudo, text: echapperHtml(cite.texte) } : null
       });
     }
+    tableau.noter('msg');
     ack({ ok: true, id });
   });
 
@@ -2332,9 +2348,10 @@ io.on('connection', (socket) => {
     user.aSignaleDansGroupe = true;
     socket.emit('causerie_signale', { membre: fiche.mid });
     if (serie) socket.emit('serie_signalements');
+    if (rapport) rapport.cles = clesDeBan(fiche, [user.empreinte]);
     if (!rapport || quarantaine) return;
 
-    // Causerie : il faut 2 signalements indépendants (appareils et adresses différents) en 24 h.
+    // Causerie : pour sortir quelqu'un du groupe, il faut 2 signalements indépendants (appareils et adresses différents) en 24 h.
     const maintenant = Date.now();
     const lui = fiche.cles[0];
     let avis = temoins.get(lui);
@@ -2342,11 +2359,16 @@ io.on('connection', (socket) => {
     for (const [cle, a] of avis) if (maintenant - a.t > BLOCAGE_MS) avis.delete(cle);
     avis.set(cleDe(user), { emp: user.empreinte, t: maintenant, rapport });
     const adresses = [...new Set([...avis.values()].map((a) => a.emp))];
-    if (adresses.length < TEMOINS_REQUIS) { rapport.statut = 'en attente d’un 2e signalement'; return; }
+    if (adresses.length < TEMOINS_REQUIS) return;
     const cles = clesDeBan(fiche, adresses);
-    for (const a of avis.values()) { a.rapport.statut = 'banni 2 h (auto)'; a.rapport.cles = cles; }
+    for (const a of avis.values()) a.rapport.cles = cles;
     temoins.delete(lui);
-    bannir(cles);
+    // Il quitte ce groupe tout de suite ; le ban, lui, reste une décision de l'administrateur.
+    const vise = users.get(fiche.userId);
+    if (vise && vise.groupe === g.id) {
+      sortirGroupe(vise, 'Un membre a été retiré du groupe.');
+      if (!vise.absent) vise.socket.emit('causerie_exclu');
+    }
   });
 
   /* --- Boîte à suggestions : texte libre, limité en cadence, jamais lié à une discussion --- */
@@ -2361,8 +2383,8 @@ io.on('connection', (socket) => {
     const r = recents.get(user.id);
     if (!r || r.fin <= Date.now() || r.propose || user.partner) return socket.emit('reprise_etat', { etat: 'indispo' });
     const cible = users.get(r.avec);
-    const rc = recents.get(r.avec);
-    if (!rc || rc.avec !== user.id || rc.fin <= Date.now() || finBan(user)
+    // Le souvenir du demandeur suffit : l'autre a pu parler à quelqu'un depuis. Un refus efface les deux souvenirs.
+    if (finBan(user)
         || (cible && (finBan(cible) || pairBloquee(paire(cleDe(user), cleDe(cible)))))) {
       return socket.emit('reprise_etat', { etat: 'indispo' });
     }
@@ -2379,8 +2401,8 @@ io.on('connection', (socket) => {
     if (!p || p.exp <= Date.now()) return;
     reprises.delete(user.id);
     if (donnees && donnees.accepte === true) return conclureReprise(user, p.de, true);
-    recents.delete(user.id);
-    recents.delete(p.de);
+    if ((recents.get(user.id) || {}).avec === p.de) recents.delete(user.id);
+    if ((recents.get(p.de) || {}).avec === user.id) recents.delete(p.de);
     const demandeur = users.get(p.de);
     if (demandeur && !demandeur.absent) demandeur.socket.emit('reprise_etat', { etat: 'refusee' });
   });
@@ -2523,9 +2545,9 @@ setInterval(nettoyerMemoire, 60 * 1000);
  * ---------------------------------------------------------- */
 // Render envoie SIGTERM avant de redéployer : on enregistre les sanctions avant de s'arrêter.
 for (const signal of ['SIGTERM', 'SIGINT']) {
-  process.once(signal, () => { sauver().finally(() => process.exit(0)); setTimeout(() => process.exit(0), 8000).unref(); });
+  process.once(signal, () => { Promise.all([sauver(), tableau.enregistrer()]).finally(() => process.exit(0)); setTimeout(() => process.exit(0), 8000).unref(); });
 }
-chargerSanctions().finally(() => server.listen(PORT, () => {
+Promise.all([chargerSanctions(), tableau.demarrer()]).finally(() => server.listen(PORT, () => {
   console.log(`Waxtaan est lancé sur http://localhost:${PORT}`);
   console.log(`Origines autorisées : ${ORIGINES_AUTORISEES.length ? ORIGINES_AUTORISEES.join(', ') : '(aucune, localhost uniquement)'}`);
 }));

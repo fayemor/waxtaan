@@ -138,7 +138,7 @@
 
     <div class="hero">
       <div class="drapeau" aria-hidden="true"><i></i><i></i><i></i></div>
-      <span class="maj">Dernière mise à jour : 23 décembre 2026</span>
+      <span class="maj">Dernière mise à jour : 27 décembre 2026</span>
       <h1>Confidentialité &amp; <span>Règles d'utilisation</span></h1>
       <p class="intro">Waxtaan est un espace d'échange amical et culturel entre Sénégalais, au pays et dans la diaspora. Voici, simplement, ce que fait le service avec tes données et ce que nous attendons de chacun.</p>
     </div>
@@ -172,7 +172,9 @@
   <li><strong>Causerie (max 5)</strong> : le pseudo temporaire que tu choisis est visible des autres membres. Aucun compte n'est créé. Les 50 derniers messages du groupe (pour restaurer ton fil après une coupure ; les 30 derniers sont joints à un signalement) et de courts extraits pour afficher les réponses citées restent en mémoire vive tant que le groupe existe, puis disparaissent quand il se vide.</li>
 </ul>
 <h3>Où cela vit</h3>
-<p>Tout est conservé uniquement dans la mémoire vive du serveur. Rien n'est écrit sur disque ni dans une base de données. Les informations de session disparaissent quand la discussion se termine, après une coupure de connexion non rétablie (5 minutes en discussion à deux, 60 secondes en Causerie), ou lorsque le serveur redémarre.</p>
+<p>Tes messages et tes informations de session restent uniquement dans la mémoire vive du serveur. Ils ne sont jamais écrits sur disque ni dans une base de données. Les informations de session disparaissent quand la discussion se termine, après une coupure de connexion non rétablie (5 minutes en discussion à deux, 60 secondes en Causerie), ou lorsque le serveur redémarre.</p>
+<h3>Statistiques</h3>
+<p>Le serveur compte des totaux par jour : visiteurs, discussions, messages, durée moyenne, salons utilisés. Aucun message, aucune adresse IP et aucun identifiant n'y figurent. Le nombre de visiteurs est une estimation, faite à partir d'une grille anonyme remise à zéro chaque jour, dont on ne peut retrouver personne. Ces totaux sont les seules données, avec les réglages du site et les suspensions, à être enregistrés en dehors de la mémoire vive.</p>
 <h3>Ce que nous ne faisons pas</h3>
 <ul>
   <li>Nous ne vendons aucune donnée et n'affichons aucune publicité ciblée.</li>
@@ -185,9 +187,9 @@
           <header class="pv-ch"><span class="pv-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z" /><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1" /></svg></span><h2>Tes messages</h2></header>
           <ul>
   <li>Les messages transitent par le serveur pour être remis à ton interlocuteur. Par défaut, la discussion est <strong>éphémère</strong> : rien n'est enregistré durablement.</li>
-  <li>Pour restaurer ton fil après une coupure ou une actualisation, et pour permettre un signalement, le serveur garde en mémoire vive les 50 derniers messages de la discussion en cours. Ils sont effacés à la fin de la discussion, sauf en cas de signalement (voir « Modération et signalement »).</li>
+  <li>Pour restaurer ton fil après une coupure ou une actualisation, et pour permettre un signalement, le serveur garde en mémoire vive les 50 derniers messages de la discussion en cours. Ils sont effacés 5 minutes après la fin de la discussion (voir « Reprendre une discussion »), sauf en cas de signalement (voir « Modération et signalement »).</li>
   <li>Si ton interlocuteur se déconnecte brièvement, quelques messages récents peuvent rester en attente en mémoire vive, uniquement pour lui être remis à son retour. Ils sont effacés dès la remise ou à la fin de la discussion.</li>
-  <li><strong>Reprendre une discussion</strong> : pendant 3 minutes après la fin d'une discussion, le serveur garde en mémoire vive l'identifiant de session de l'autre personne, afin de proposer une reprise. Elle n'a lieu que si vous la demandez tous les deux.</li>
+  <li><strong>Reprendre une discussion</strong> : pendant 5 minutes après la fin d'une discussion, le serveur garde en mémoire vive l'identifiant de session de l'autre personne et les 50 derniers messages, afin de vous permettre de reprendre où vous en étiez. Rien n'est gardé après un signalement, ni dans le salon Confessions. Elle n'a lieu que si vous la demandez tous les deux.</li>
   <li>Les messages sont filtrés automatiquement par le serveur (mots interdits, numéros de téléphone, liens). Le filtre décide, il ne conserve pas le contenu.</li>
   <li>Ton interlocuteur est une personne réelle : ce que tu écris peut être copié par lui. Ne partage jamais d'informations sensibles.</li>
   <li>Par respect pour la vie privée, les captures d'écran sont déconseillées. L'écran des messages est volontairement flouté lorsque la fenêtre perd le focus ; ce n'est pas une protection absolue.</li>
@@ -255,10 +257,10 @@
         <section id="moderation" class="pv-card" style="--n:4">
           <header class="pv-ch"><span class="pv-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" /><line x1="4" x2="4" y1="22" y2="15" /></svg></span><h2>Modération et signalement</h2></header>
           <ul>
-  <li><strong>Filtrage automatique</strong> : un message contenant une coordonnée n'est pas envoyé et une alerte s'affiche. Certaines autres expressions ne sont pas transmises à l'autre personne, sans alerte. Cela n'entraîne aucune sanction : seuls les signalements suspendent un accès.</li>
+  <li><strong>Filtrage automatique</strong> : un message contenant une coordonnée n'est pas envoyé et une alerte s'affiche. Certaines autres expressions ne sont pas transmises à l'autre personne, sans alerte. Cela n'entraîne aucune sanction : seule une décision de l'équipe après un signalement peut suspendre un accès.</li>
   <li><strong>Signalement</strong> : le bouton « Signaler » met fin à la discussion et empêche que tu sois de nouveau associé à cette personne pendant 24 heures. Il transmet à l'équipe Waxtaan le motif choisi et les 30 derniers messages de la discussion, relevés par le serveur. Ces informations sont lues uniquement pour examiner le signalement, gardées en mémoire vive au plus 48 heures, puis effacées.</li>
-  <li><strong>Bannissement de 2 heures</strong> : en discussion à deux, un signalement suspend immédiatement pendant 2 heures la personne signalée. En Causerie, il faut deux signalements indépendants. La personne en est informée. Si quelqu'un enchaîne les signalements très vite, les suivants attendent une vérification.</li>
-  <li><strong>Sanctions</strong> : une suspension repose sur des identifiants techniques hachés (appareil, session et adresse IP), jamais sur ton identité. Une adresse IP pouvant être partagée par plusieurs abonnés, d'autres personnes du même réseau peuvent être touchées. Seuls ces identifiants et les heures de fin sont enregistrés, sans aucun message, le temps de la sanction, sur notre serveur ou chez un prestataire de base de données.</li>
+  <li><strong>Suspension</strong> : aucun bannissement n'est automatique. L'équipe examine le motif et les messages transmis, puis décide de suspendre ou non la personne signalée pendant 2 heures, 24 heures ou 7 jours. Celle-ci est informée du motif. En Causerie, une personne signalée par deux membres différents est retirée du groupe sans attendre. Dans le salon Confessions, seul le motif est transmis, jamais les messages.</li>
+  <li><strong>Sanctions</strong> : une suspension repose sur des identifiants techniques hachés (appareil, session et adresse IP), jamais sur ton identité. Une adresse IP pouvant être partagée par plusieurs abonnés, d'autres personnes du même réseau peuvent être touchées. Seuls ces identifiants, le motif et les heures de fin sont enregistrés, sans aucun message, le temps de la sanction, sur notre serveur ou chez un prestataire de base de données.</li>
 </ul>
         </section>
 
