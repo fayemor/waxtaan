@@ -15,9 +15,11 @@ const path = require('path');
 const DOSSIER = path.join(__dirname, 'data', 'quiz');
 const DOMAINES = [
   'libre', 'conseils', 'anime', 'debats', 'culture', 'religion', 'travail', 'etudes', 'sport',
-  'gaming', 'musique', 'tech', 'sante', 'business', 'elevage', 'agriculture', 'etranger'
+  'gaming', 'musique', 'tech', 'sante', 'business', 'elevage', 'agriculture', 'etranger',
+  'films', 'livres', 'kdrama'
 ];
-const NIVEAUX = ['easy', 'medium', 'hard'];
+const COMMUNS = ['expert'];  // questions expertes, partagées par tous les thèmes de la Causerie : pas un salon
+const NIVEAUX = ['easy', 'medium', 'hard', 'expert'];
 
 const cache = new Map();     // domaine -> { domaine, questions: [{ id, diff, q, correct, wrong, explain }] } | null (pas de fichier)
 const enCours = new Map();   // domaine -> promesse de lecture en cours
@@ -39,7 +41,7 @@ function preparer(brut, domaine) {
 
 /** Charge un domaine à la demande. Renvoie la banque, ou null s'il n'y a pas (encore) de fichier. */
 function charger(domaine) {
-  if (!DOMAINES.includes(domaine)) return Promise.resolve(null);
+  if (!DOMAINES.includes(domaine) && !COMMUNS.includes(domaine)) return Promise.resolve(null);
   if (cache.has(domaine)) return Promise.resolve(cache.get(domaine));
   if (enCours.has(domaine)) return enCours.get(domaine);
   const p = fs.promises.readFile(path.join(DOSSIER, domaine + '.json'), 'utf8')
@@ -107,4 +109,4 @@ function noterReponse(salle, idJoueur, juste) {
   meta.erreurs[idJoueur] = juste ? 0 : (meta.erreurs[idJoueur] || 0) + 1;
 }
 
-module.exports = { DOMAINES, NIVEAUX, DOSSIER, charger, tirer, noterReponse, _cache: cache };
+module.exports = { DOMAINES, COMMUNS, NIVEAUX, DOSSIER, charger, tirer, noterReponse, _cache: cache };

@@ -7,6 +7,8 @@ const path = require('path');
 const banque = require('../quiz');
 
 const ATTENDU = { total: 100, easy: 15, medium: 65, hard: 20 };
+// Banques plus courtes, ajoutées le 29/12/2026 : seulement un minimum de questions.
+const COURTES = { expert: 40, films: 20, livres: 20, kdrama: 20 };
 const ANCRES = ['sn', 'fr', 'intl'];
 const sansAccents = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const norm = (t) => sansAccents(t).replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -46,7 +48,7 @@ if (!erreurs) console.log('  ok : ' + banque.DOMAINES.length + ' domaines identi
 const demandes = process.argv.slice(2);
 const fichiers = fs.readdirSync(banque.DOSSIER).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort();
 const cibles = demandes.length ? demandes : fichiers;
-for (const f of fichiers) if (!banque.DOMAINES.includes(f)) bloque('fichier sans domaine connu : ' + f + '.json');
+for (const f of fichiers) if (!banque.DOMAINES.includes(f) && !banque.COMMUNS.includes(f)) bloque('fichier sans domaine connu : ' + f + '.json');
 
 const toutesQuestions = []; // pour la détection de doublons entre domaines
 for (const dom of cibles) {
@@ -85,8 +87,9 @@ for (const dom of cibles) {
     const longueurs = choix.map((c) => c.length);
     if (x.correct.length === Math.max(...longueurs) && longueurs.filter((l) => l === x.correct.length).length === 1) plusLongue++;
   });
-  if (qs.length !== ATTENDU.total) bloque('il faut ' + ATTENDU.total + ' questions, il y en a ' + qs.length);
-  for (const n of ['easy', 'medium', 'hard']) if (cpt[n] !== ATTENDU[n]) bloque('difficulté ' + n + ' : ' + cpt[n] + ' au lieu de ' + ATTENDU[n]);
+  if (COURTES[dom]) { if (qs.length < COURTES[dom]) bloque('il faut au moins ' + COURTES[dom] + ' questions'); }
+  else if (qs.length !== ATTENDU.total) bloque('il faut ' + ATTENDU.total + ' questions, il y en a ' + qs.length);
+  if (!COURTES[dom]) for (const n of ['easy', 'medium', 'hard']) if (cpt[n] !== ATTENDU[n]) bloque('difficulté ' + n + ' : ' + cpt[n] + ' au lieu de ' + ATTENDU[n]);
   if (plusLongue > qs.length * 0.4) bloque('la bonne réponse est la plus longue dans ' + plusLongue + ' questions sur ' + qs.length + ' (indice trop visible)');
 
   /* doublons dans le domaine */

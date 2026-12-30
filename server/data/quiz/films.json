@@ -1,0 +1,318 @@
+{
+"domain": "films",
+"version": 1,
+"questions": [
+{
+"id": "films-001",
+"difficulty": "medium",
+"q": "Qui a réalisé « La Noire de… » (1966) ?",
+"correct": "Ousmane Sembène",
+"wrong": [
+"Djibril Diop Mambéty",
+"Safi Faye",
+"Moussa Touré"
+],
+"explain": "Souvent cité comme le premier long métrage d’Afrique subsaharienne.",
+"anchor": "intl"
+},
+{
+"id": "films-002",
+"difficulty": "medium",
+"q": "Qui a réalisé « Touki Bouki » (1973) ?",
+"correct": "Djibril Diop Mambéty",
+"wrong": [
+"Ousmane William Mbaye",
+"Alain Gomis",
+"Souleymane Cissé"
+],
+"explain": "Deux jeunes amoureux y rêvent de quitter Dakar pour Paris.",
+"anchor": "intl"
+},
+{
+"id": "films-003",
+"difficulty": "medium",
+"q": "Quel prix « Atlantique » de Mati Diop a-t-il reçu à Cannes en 2019 ?",
+"correct": "Le Grand Prix",
+"wrong": [
+"La Palme d’or",
+"La Caméra d’or",
+"Le Prix du scénario"
+],
+"explain": "Le film se passe dans une banlieue populaire de Dakar.",
+"anchor": "intl"
+},
+{
+"id": "films-004",
+"difficulty": "medium",
+"q": "Dans quelle ville a lieu le Fespaco ?",
+"correct": "Ouagadougou",
+"wrong": [
+"Dakar",
+"Abidjan",
+"Bamako"
+],
+"explain": "C’est le grand festival du cinéma africain, au Burkina Faso.",
+"anchor": "intl"
+},
+{
+"id": "films-005",
+"difficulty": "medium",
+"q": "Comment s’appelle la plus haute récompense du Fespaco ?",
+"correct": "L’Étalon d’or de Yennenga",
+"wrong": [
+"Le Lion d’or de la Teranga",
+"Le Baobab d’or",
+"Le Tanit d’or"
+],
+"explain": "Le Tanit d’or est remis à Carthage, en Tunisie.",
+"anchor": "intl"
+},
+{
+"id": "films-006",
+"difficulty": "medium",
+"q": "Quel sujet traite « Moolaadé » d’Ousmane Sembène ?",
+"correct": "L’excision",
+"wrong": [
+"L’émigration",
+"La polygamie",
+"La sécheresse"
+],
+"explain": "Une femme y protège des fillettes qui refusent d’être excisées.",
+"anchor": "intl"
+},
+{
+"id": "films-007",
+"difficulty": "medium",
+"q": "En quelle langue surtout a été tourné « Mandabi » (1968) ?",
+"correct": "Le wolof",
+"wrong": [
+"Le français",
+"Le pulaar",
+"Le bambara"
+],
+"explain": "Sembène voulait que les gens se comprennent à l’écran.",
+"anchor": "intl"
+},
+{
+"id": "films-008",
+"difficulty": "medium",
+"q": "Quel acteur joue T’Challa dans « Black Panther » (2018) ?",
+"correct": "Chadwick Boseman",
+"wrong": [
+"Michael B. Jordan",
+"Daniel Kaluuya",
+"Idris Elba"
+],
+"explain": "Michael B. Jordan y joue Killmonger.",
+"anchor": "intl"
+},
+{
+"id": "films-009",
+"difficulty": "medium",
+"q": "Qui a réalisé « Timbuktu » (2014) ?",
+"correct": "Abderrahmane Sissako",
+"wrong": [
+"Mahamat-Saleh Haroun",
+"Alain Gomis",
+"Rachid Bouchareb"
+],
+"explain": "Le film montre une ville occupée par des djihadistes.",
+"anchor": "intl"
+},
+{
+"id": "films-010",
+"difficulty": "medium",
+"q": "Quel film de Miyazaki raconte deux sœurs et un grand esprit de la forêt ?",
+"correct": "Mon voisin Totoro",
+"wrong": [
+"Le Château ambulant",
+"Ponyo sur la falaise",
+"Kiki la petite sorcière"
+],
+"explain": "Totoro est devenu l’emblème du studio Ghibli.",
+"anchor": "intl"
+},
+{
+"id": "films-011",
+"difficulty": "medium",
+"q": "Qui a composé la musique de « Star Wars » ?",
+"correct": "John Williams",
+"wrong": [
+"Hans Zimmer",
+"Ennio Morricone",
+"James Horner"
+],
+"explain": "Il a aussi écrit celle de « Jurassic Park ».",
+"anchor": "intl"
+},
+{
+"id": "films-012",
+"difficulty": "medium",
+"q": "Au cinéma, qu’est-ce qu’un travelling ?",
+"correct": "Un déplacement de la caméra",
+"wrong": [
+"Un gros plan fixe sur un visage",
+"Un effet sonore",
+"Une fin ouverte"
+],
+"explain": "La caméra avance, recule ou accompagne un personnage.",
+"anchor": "intl"
+},
+{
+"id": "films-013",
+"difficulty": "medium",
+"q": "Quel pays désigne-t-on avec « Nollywood » ?",
+"correct": "Le Nigeria",
+"wrong": [
+"Le Ghana",
+"Le Kenya",
+"L’Afrique du Sud"
+],
+"explain": "C’est l’une des industries du film les plus productives au monde.",
+"anchor": "intl"
+},
+{
+"id": "films-014",
+"difficulty": "medium",
+"q": "Quel rôle Omar Sy joue-t-il dans « Intouchables » ?",
+"correct": "Driss",
+"wrong": [
+"Bakary",
+"Samba",
+"Assane"
+],
+"explain": "Assane est son personnage dans la série « Lupin ».",
+"anchor": "intl"
+},
+{
+"id": "films-015",
+"difficulty": "hard",
+"q": "Avec quel film Mati Diop a-t-elle gagné l’Ours d’or à Berlin en 2024 ?",
+"correct": "Dahomey",
+"wrong": [
+"Atlantique",
+"Mille soleils",
+"Félicité"
+],
+"explain": "Il suit le retour au Bénin de trésors pillés.",
+"anchor": "intl"
+},
+{
+"id": "films-016",
+"difficulty": "hard",
+"q": "Quel film a été le premier en langue non anglaise à recevoir l’Oscar du meilleur film ?",
+"correct": "Parasite",
+"wrong": [
+"Roma",
+"Tigre et Dragon",
+"La vie est belle"
+],
+"explain": "Le film coréen de Bong Joon-ho a gagné en 2020.",
+"anchor": "intl"
+},
+{
+"id": "films-017",
+"difficulty": "hard",
+"q": "« Hyènes » (1992) de Djibril Diop Mambéty est adapté d’une pièce de quel auteur ?",
+"correct": "Friedrich Dürrenmatt",
+"wrong": [
+"Bertolt Brecht",
+"Samuel Beckett",
+"Aimé Césaire"
+],
+"explain": "La pièce s’appelle « La Visite de la vieille dame ».",
+"anchor": "intl"
+},
+{
+"id": "films-018",
+"difficulty": "hard",
+"q": "« Camp de Thiaroye » raconte un massacre survenu en quelle année ?",
+"correct": "1944",
+"wrong": [
+"1914",
+"1940",
+"1958"
+],
+"explain": "Des tirailleurs qui réclamaient leur solde ont été tués.",
+"anchor": "intl"
+},
+{
+"id": "films-019",
+"difficulty": "hard",
+"q": "Quelle réalisatrice sénégalaise a signé « Lettre paysanne » (1975) ?",
+"correct": "Safi Faye",
+"wrong": [
+"Mati Diop",
+"Angèle Diabang",
+"Rama Thiaw"
+],
+"explain": "C’est une pionnière du cinéma africain.",
+"anchor": "intl"
+},
+{
+"id": "films-020",
+"difficulty": "hard",
+"q": "Qui a réalisé « Félicité » (2017), tourné à Kinshasa ?",
+"correct": "Alain Gomis",
+"wrong": [
+"Dieudo Hamadi",
+"Mati Diop",
+"Moussa Sène Absa"
+],
+"explain": "Le film a reçu le Grand Prix du jury à Berlin.",
+"anchor": "intl"
+},
+{
+"id": "films-021",
+"difficulty": "hard",
+"q": "Qui a réalisé « Yeelen » (1987) ?",
+"correct": "Souleymane Cissé",
+"wrong": [
+"Idrissa Ouédraogo",
+"Abderrahmane Sissako",
+"Gaston Kaboré"
+],
+"explain": "Ce film malien a reçu le Prix du jury à Cannes.",
+"anchor": "intl"
+},
+{
+"id": "films-022",
+"difficulty": "hard",
+"q": "Qui joue le rôle principal dans « Hôtel Rwanda » ?",
+"correct": "Don Cheadle",
+"wrong": [
+"Forest Whitaker",
+"Denzel Washington",
+"Djimon Hounsou"
+],
+"explain": "Forest Whitaker, lui, joue Idi Amin Dada dans « Le Dernier Roi d’Écosse ».",
+"anchor": "intl"
+},
+{
+"id": "films-023",
+"difficulty": "hard",
+"q": "Qui a réalisé « Tirailleurs » (2022), avec Omar Sy ?",
+"correct": "Mathieu Vadepied",
+"wrong": [
+"Rachid Bouchareb",
+"Ladj Ly",
+"Éric Toledano"
+],
+"explain": "Rachid Bouchareb a réalisé « Indigènes ».",
+"anchor": "intl"
+},
+{
+"id": "films-024",
+"difficulty": "hard",
+"q": "Quel film a reçu le César du meilleur film en 2015 ?",
+"correct": "Timbuktu",
+"wrong": [
+"La Famille Bélier",
+"Saint Laurent",
+"Sils Maria"
+],
+"explain": "Il a reçu sept César cette année-là.",
+"anchor": "intl"
+}
+]
+}

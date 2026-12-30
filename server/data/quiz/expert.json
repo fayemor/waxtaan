@@ -1,0 +1,695 @@
+{
+"domain": "expert",
+"version": 1,
+"questions": [
+{
+"id": "expert-001",
+"difficulty": "expert",
+"q": "En quelle année Senghor a-t-il quitté la présidence du Sénégal ?",
+"correct": "1980",
+"wrong": [
+"1978",
+"1983",
+"1988"
+],
+"explain": "Il démissionne le 31 décembre et Abdou Diouf lui succède.",
+"anchor": "intl"
+},
+{
+"id": "expert-002",
+"difficulty": "expert",
+"q": "En quelle année Lat Dior est-il mort à Dékheulé ?",
+"correct": "1886",
+"wrong": [
+"1854",
+"1871",
+"1902"
+],
+"explain": "Il s’opposait au chemin de fer Dakar-Saint-Louis.",
+"anchor": "intl"
+},
+{
+"id": "expert-003",
+"difficulty": "expert",
+"q": "Quelle reine du Waalo a résisté à Faidherbe ?",
+"correct": "Ndaté Yalla Mbodj",
+"wrong": [
+"Aline Sitoé Diatta",
+"Yennenga",
+"Ndella Sow"
+],
+"explain": "Sa mère et sa sœur avaient aussi marqué le royaume.",
+"anchor": "intl"
+},
+{
+"id": "expert-004",
+"difficulty": "expert",
+"q": "Où Aline Sitoé Diatta est-elle morte en déportation ?",
+"correct": "À Tombouctou",
+"wrong": [
+"À Saint-Louis",
+"Au Gabon",
+"À Conakry"
+],
+"explain": "Elle est morte en 1944, loin de Cabrousse.",
+"anchor": "intl"
+},
+{
+"id": "expert-005",
+"difficulty": "expert",
+"q": "En quelle année Blaise Diagne a-t-il été élu député ?",
+"correct": "1914",
+"wrong": [
+"1889",
+"1920",
+"1936"
+],
+"explain": "C’est le premier Africain noir élu à la Chambre des députés française.",
+"anchor": "intl"
+},
+{
+"id": "expert-006",
+"difficulty": "expert",
+"q": "Laquelle de ces villes ne faisait pas partie des Quatre Communes ?",
+"correct": "Thiès",
+"wrong": [
+"Rufisque",
+"Gorée",
+"Saint-Louis"
+],
+"explain": "La quatrième était Dakar.",
+"anchor": "intl"
+},
+{
+"id": "expert-007",
+"difficulty": "expert",
+"q": "En quelle année le chemin de fer Dakar-Saint-Louis a-t-il ouvert ?",
+"correct": "1885",
+"wrong": [
+"1857",
+"1902",
+"1923"
+],
+"explain": "C’est l’une des premières lignes d’Afrique de l’Ouest.",
+"anchor": "intl"
+},
+{
+"id": "expert-008",
+"difficulty": "expert",
+"q": "En quelle année le corps des tirailleurs sénégalais a-t-il été créé ?",
+"correct": "1857",
+"wrong": [
+"1830",
+"1895",
+"1914"
+],
+"explain": "Faidherbe en a obtenu la création.",
+"anchor": "intl"
+},
+{
+"id": "expert-009",
+"difficulty": "expert",
+"q": "De quelle fédération le Sénégal faisait-il partie en juin 1960 ?",
+"correct": "La Fédération du Mali",
+"wrong": [
+"L’Union africaine",
+"La Fédération du Sahel",
+"L’Union Ghana-Guinée"
+],
+"explain": "Elle éclate dès le mois d’août 1960.",
+"anchor": "intl"
+},
+{
+"id": "expert-010",
+"difficulty": "expert",
+"q": "En quelle année le phare des Mamelles a-t-il été mis en service ?",
+"correct": "1864",
+"wrong": [
+"1801",
+"1902",
+"1936"
+],
+"explain": "Il domine la pointe ouest de Dakar.",
+"anchor": "intl"
+},
+{
+"id": "expert-011",
+"difficulty": "expert",
+"q": "Quelle technique de datation Cheikh Anta Diop a-t-il développée à Dakar ?",
+"correct": "Le carbone 14",
+"wrong": [
+"Les anneaux des arbres",
+"L’uranium-plomb",
+"La thermoluminescence"
+],
+"explain": "Son laboratoire était à l’IFAN.",
+"anchor": "intl"
+},
+{
+"id": "expert-012",
+"difficulty": "expert",
+"q": "Quel parc sénégalais est inscrit à l’Unesco depuis 1981, avec le Djoudj ?",
+"correct": "Le Niokolo-Koba",
+"wrong": [
+"Le delta du Saloum",
+"Les îles de la Madeleine",
+"La Langue de Barbarie"
+],
+"explain": "Le delta du Saloum a été inscrit en 2011.",
+"anchor": "intl"
+},
+{
+"id": "expert-013",
+"difficulty": "expert",
+"q": "Quelles rivières se rejoignent pour former le fleuve Sénégal ?",
+"correct": "Le Bafing et le Bakoye",
+"wrong": [
+"La Falémé et la Gambie",
+"Le Niger et le Bani",
+"Le Saloum et le Sine"
+],
+"explain": "Elles se rejoignent à Bafoulabé, au Mali.",
+"anchor": "intl"
+},
+{
+"id": "expert-014",
+"difficulty": "expert",
+"q": "Avec combien de pays le Sénégal partage-t-il une frontière terrestre ?",
+"correct": "5",
+"wrong": [
+"3",
+"4",
+"6"
+],
+"explain": "Mauritanie, Mali, Guinée, Guinée-Bissau et Gambie.",
+"anchor": "intl"
+},
+{
+"id": "expert-015",
+"difficulty": "expert",
+"q": "Qui a marqué le but en or qui a éliminé le Sénégal au Mondial 2002 ?",
+"correct": "İlhan Mansız",
+"wrong": [
+"Hakan Şükür",
+"Hasan Şaş",
+"Emre Belözoğlu"
+],
+"explain": "C’était en quart de finale contre la Turquie.",
+"anchor": "intl"
+},
+{
+"id": "expert-016",
+"difficulty": "expert",
+"q": "Qui a gagné la première médaille olympique du Sénégal ?",
+"correct": "Amadou Dia Ba",
+"wrong": [
+"Amy Mbacké Thiam",
+"Mamadou Diallo",
+"Yékini"
+],
+"explain": "L’argent au 400 m haies, à Séoul en 1988.",
+"anchor": "intl"
+},
+{
+"id": "expert-017",
+"difficulty": "expert",
+"q": "Quel joueur sénégalais a été élu meilleur joueur africain en 2001 et 2002 ?",
+"correct": "El Hadji Diouf",
+"wrong": [
+"Henri Camara",
+"Khalilou Fadiga",
+"Papa Bouba Diop"
+],
+"explain": "Sadio Mané l’a été en 2019 et en 2022.",
+"anchor": "intl"
+},
+{
+"id": "expert-018",
+"difficulty": "expert",
+"q": "Quel footballeur africain a gagné le Ballon d’or en 1995 ?",
+"correct": "George Weah",
+"wrong": [
+"Abedi Pelé",
+"Samuel Eto’o",
+"Roger Milla"
+],
+"explain": "Il est devenu président du Liberia en 2018.",
+"anchor": "intl"
+},
+{
+"id": "expert-019",
+"difficulty": "expert",
+"q": "Quel est le record du monde du 100 m d’Usain Bolt ?",
+"correct": "9,58 s",
+"wrong": [
+"9,63 s",
+"9,69 s",
+"9,72 s"
+],
+"explain": "Il date de Berlin, en 2009.",
+"anchor": "intl"
+},
+{
+"id": "expert-020",
+"difficulty": "expert",
+"q": "Quel pays a participé à toutes les Coupes du monde de football masculin ?",
+"correct": "Le Brésil",
+"wrong": [
+"L’Allemagne",
+"L’Italie",
+"L’Argentine"
+],
+"explain": "L’Allemagne n’est pas venue en 1930.",
+"anchor": "intl"
+},
+{
+"id": "expert-021",
+"difficulty": "expert",
+"q": "Quelle chanson d’Ismaël Lô entend-on dans « Tout sur ma mère » d’Almodóvar ?",
+"correct": "Tajabone",
+"wrong": [
+"Dibi Dibi Rek",
+"Jammu Africa",
+"Nafanta"
+],
+"explain": "Le film est sorti en 1999.",
+"anchor": "intl"
+},
+{
+"id": "expert-022",
+"difficulty": "expert",
+"q": "Avec qui Youssou N’Dour chante-t-il « 7 Seconds » ?",
+"correct": "Neneh Cherry",
+"wrong": [
+"Sinéad O’Connor",
+"Dido",
+"Tracy Chapman"
+],
+"explain": "Le titre est sorti en 1994.",
+"anchor": "intl"
+},
+{
+"id": "expert-023",
+"difficulty": "expert",
+"q": "Combien de cordes a une kora classique ?",
+"correct": "21",
+"wrong": [
+"7",
+"12",
+"36"
+],
+"explain": "Elle se joue avec les pouces et les index.",
+"anchor": "intl"
+},
+{
+"id": "expert-024",
+"difficulty": "expert",
+"q": "En quelle année Mansa Moussa a-t-il fait son célèbre pèlerinage à La Mecque ?",
+"correct": "1324",
+"wrong": [
+"1235",
+"1464",
+"1591"
+],
+"explain": "Au Caire, il a donné tant d’or que son prix a baissé.",
+"anchor": "intl"
+},
+{
+"id": "expert-025",
+"difficulty": "expert",
+"q": "À quel empire rattache-t-on la charte de Kouroukan Fouga ?",
+"correct": "L’empire du Mali",
+"wrong": [
+"L’empire du Ghana",
+"L’empire songhaï",
+"Le royaume d’Abomey"
+],
+"explain": "Elle est associée à Soundiata Keïta.",
+"anchor": "intl"
+},
+{
+"id": "expert-026",
+"difficulty": "expert",
+"q": "Quelle bataille l’Éthiopie a-t-elle gagnée contre l’Italie en 1896 ?",
+"correct": "Adoua",
+"wrong": [
+"Magdala",
+"Isandhlwana",
+"Omdourman"
+],
+"explain": "Ménélik II dirigeait l’armée éthiopienne.",
+"anchor": "intl"
+},
+{
+"id": "expert-027",
+"difficulty": "expert",
+"q": "En quelle année l’Organisation de l’unité africaine a-t-elle été créée ?",
+"correct": "1963",
+"wrong": [
+"1958",
+"1975",
+"2002"
+],
+"explain": "L’Union africaine l’a remplacée en 2002.",
+"anchor": "intl"
+},
+{
+"id": "expert-028",
+"difficulty": "expert",
+"q": "En quelle année la Haute-Volta est-elle devenue le Burkina Faso ?",
+"correct": "1984",
+"wrong": [
+"1960",
+"1979",
+"1991"
+],
+"explain": "Thomas Sankara a choisi ce nom.",
+"anchor": "intl"
+},
+{
+"id": "expert-029",
+"difficulty": "expert",
+"q": "En quelle année le franc CFA a-t-il été créé ?",
+"correct": "1945",
+"wrong": [
+"1919",
+"1960",
+"1994"
+],
+"explain": "1994 est l’année de la dévaluation.",
+"anchor": "intl"
+},
+{
+"id": "expert-030",
+"difficulty": "expert",
+"q": "En quelle année Haïti a-t-il proclamé son indépendance ?",
+"correct": "1804",
+"wrong": [
+"1791",
+"1848",
+"1898"
+],
+"explain": "C’est la première république noire indépendante.",
+"anchor": "intl"
+},
+{
+"id": "expert-031",
+"difficulty": "expert",
+"q": "Où a eu lieu la conférence des pays d’Asie et d’Afrique de 1955 ?",
+"correct": "À Bandung",
+"wrong": [
+"À Accra",
+"Au Caire",
+"À New Delhi"
+],
+"explain": "Elle a ouvert la voie au mouvement des non-alignés.",
+"anchor": "intl"
+},
+{
+"id": "expert-032",
+"difficulty": "expert",
+"q": "Quelle est la capitale des Comores ?",
+"correct": "Moroni",
+"wrong": [
+"Victoria",
+"Port-Louis",
+"Antananarivo"
+],
+"explain": "Victoria est la capitale des Seychelles.",
+"anchor": "intl"
+},
+{
+"id": "expert-033",
+"difficulty": "expert",
+"q": "Quelle est la capitale du Lesotho ?",
+"correct": "Maseru",
+"wrong": [
+"Mbabane",
+"Gaborone",
+"Windhoek"
+],
+"explain": "Le pays est entièrement entouré par l’Afrique du Sud.",
+"anchor": "intl"
+},
+{
+"id": "expert-034",
+"difficulty": "expert",
+"q": "Quel est le plus petit pays d’Afrique continentale ?",
+"correct": "La Gambie",
+"wrong": [
+"Le Togo",
+"Djibouti",
+"Le Rwanda"
+],
+"explain": "Elle suit le fleuve du même nom.",
+"anchor": "intl"
+},
+{
+"id": "expert-035",
+"difficulty": "expert",
+"q": "Quel est le lac le plus profond du monde ?",
+"correct": "Le lac Baïkal",
+"wrong": [
+"Le lac Tanganyika",
+"Le lac Victoria",
+"Le lac Supérieur"
+],
+"explain": "Le Tanganyika est deuxième.",
+"anchor": "intl"
+},
+{
+"id": "expert-036",
+"difficulty": "expert",
+"q": "À quel pays appartient l’île de Pâques ?",
+"correct": "Au Chili",
+"wrong": [
+"Au Pérou",
+"À la France",
+"À l’Équateur"
+],
+"explain": "Elle est à plus de 3 500 km de ses côtes.",
+"anchor": "intl"
+},
+{
+"id": "expert-037",
+"difficulty": "expert",
+"q": "Quelle est l’altitude du Kilimandjaro ?",
+"correct": "5 895 m",
+"wrong": [
+"4 810 m",
+"5 199 m",
+"6 961 m"
+],
+"explain": "4 810 m, c’est environ le mont Blanc.",
+"anchor": "intl"
+},
+{
+"id": "expert-038",
+"difficulty": "expert",
+"q": "Quel est le symbole chimique du tungstène ?",
+"correct": "W",
+"wrong": [
+"T",
+"Tu",
+"Tg"
+],
+"explain": "Il vient de son autre nom, le wolfram.",
+"anchor": "intl"
+},
+{
+"id": "expert-039",
+"difficulty": "expert",
+"q": "Quelle base ne trouve-t-on pas dans l’ADN ?",
+"correct": "L’uracile",
+"wrong": [
+"La guanine",
+"La cytosine",
+"La thymine"
+],
+"explain": "L’uracile remplace la thymine dans l’ARN.",
+"anchor": "intl"
+},
+{
+"id": "expert-040",
+"difficulty": "expert",
+"q": "Qui a reçu un prix Nobel de physique et un prix Nobel de chimie ?",
+"correct": "Marie Curie",
+"wrong": [
+"Albert Einstein",
+"Linus Pauling",
+"Niels Bohr"
+],
+"explain": "En 1903, puis en 1911.",
+"anchor": "intl"
+},
+{
+"id": "expert-041",
+"difficulty": "expert",
+"q": "Qui a publié le premier tableau périodique moderne des éléments ?",
+"correct": "Dmitri Mendeleïev",
+"wrong": [
+"Antoine Lavoisier",
+"John Dalton",
+"Ernest Rutherford"
+],
+"explain": "Il y avait laissé des cases vides, remplies plus tard.",
+"anchor": "intl"
+},
+{
+"id": "expert-042",
+"difficulty": "expert",
+"q": "Quelle planète est la plus chaude du système solaire ?",
+"correct": "Vénus",
+"wrong": [
+"Mercure",
+"Mars",
+"Jupiter"
+],
+"explain": "Son atmosphère épaisse retient la chaleur.",
+"anchor": "intl"
+},
+{
+"id": "expert-043",
+"difficulty": "expert",
+"q": "À quelle vitesse va la lumière dans le vide, environ ?",
+"correct": "300 000 km/s",
+"wrong": [
+"150 000 km/s",
+"1 080 km/s",
+"3 000 000 km/s"
+],
+"explain": "Elle met un peu plus de 8 minutes pour venir du Soleil.",
+"anchor": "intl"
+},
+{
+"id": "expert-044",
+"difficulty": "expert",
+"q": "Qui est considérée comme l’autrice du premier programme informatique ?",
+"correct": "Ada Lovelace",
+"wrong": [
+"Grace Hopper",
+"Hedy Lamarr",
+"Katherine Johnson"
+],
+"explain": "Elle l’a écrit pour la machine de Babbage, au XIXe siècle.",
+"anchor": "intl"
+},
+{
+"id": "expert-045",
+"difficulty": "expert",
+"q": "Quel langage Brendan Eich a-t-il créé en une dizaine de jours en 1995 ?",
+"correct": "JavaScript",
+"wrong": [
+"Python",
+"PHP",
+"Ruby"
+],
+"explain": "Il travaillait alors chez Netscape.",
+"anchor": "intl"
+},
+{
+"id": "expert-046",
+"difficulty": "expert",
+"q": "Quel port utilise HTTPS par défaut ?",
+"correct": "443",
+"wrong": [
+"80",
+"22",
+"8080"
+],
+"explain": "Le port 80 sert à HTTP.",
+"anchor": "intl"
+},
+{
+"id": "expert-047",
+"difficulty": "expert",
+"q": "En quelle année Linus Torvalds a-t-il annoncé Linux ?",
+"correct": "1991",
+"wrong": [
+"1984",
+"1998",
+"2001"
+],
+"explain": "Il était alors étudiant à Helsinki.",
+"anchor": "intl"
+},
+{
+"id": "expert-048",
+"difficulty": "expert",
+"q": "Dans une liste triée de 1 000 éléments, combien de comparaisons suffisent au plus à une recherche dichotomique ?",
+"correct": "10",
+"wrong": [
+"32",
+"100",
+"500"
+],
+"explain": "On coupe la liste en deux à chaque étape.",
+"anchor": "intl"
+},
+{
+"id": "expert-049",
+"difficulty": "expert",
+"q": "Combien font tous les nombres de 1 à 100 additionnés ?",
+"correct": "5 050",
+"wrong": [
+"4 950",
+"5 000",
+"10 100"
+],
+"explain": "On fait 50 paires qui valent 101.",
+"anchor": "intl"
+},
+{
+"id": "expert-050",
+"difficulty": "expert",
+"q": "Quel est le nombre premier juste après 89 ?",
+"correct": "97",
+"wrong": [
+"91",
+"93",
+"95"
+],
+"explain": "91 est égal à 7 × 13.",
+"anchor": "intl"
+},
+{
+"id": "expert-051",
+"difficulty": "expert",
+"q": "Dans quelle ville siège la Cour internationale de Justice ?",
+"correct": "La Haye",
+"wrong": [
+"Genève",
+"Bruxelles",
+"New York"
+],
+"explain": "La Cour pénale internationale est aussi à La Haye.",
+"anchor": "intl"
+},
+{
+"id": "expert-052",
+"difficulty": "expert",
+"q": "Quel philosophe sénégalais a longtemps enseigné à l’université Columbia ?",
+"correct": "Souleymane Bachir Diagne",
+"wrong": [
+"Felwine Sarr",
+"Alioune Diop",
+"Assane Seck"
+],
+"explain": "Il a beaucoup écrit sur la traduction et sur l’islam.",
+"anchor": "intl"
+},
+{
+"id": "expert-053",
+"difficulty": "expert",
+"q": "Qui a fondé la revue « Présence africaine » en 1947 ?",
+"correct": "Alioune Diop",
+"wrong": [
+"Cheikh Anta Diop",
+"Birago Diop",
+"Léopold Sédar Senghor"
+],
+"explain": "Elle est aussi devenue une maison d’édition.",
+"anchor": "intl"
+}
+]
+}

@@ -1,0 +1,331 @@
+{
+"domain": "livres",
+"version": 1,
+"questions": [
+{
+"id": "livres-001",
+"difficulty": "medium",
+"q": "Dans « Une si longue lettre », à qui Ramatoulaye écrit-elle ?",
+"correct": "À son amie Aïssatou",
+"wrong": [
+"À sa mère, restée au village",
+"À son mari Modou",
+"À sa fille Daba"
+],
+"explain": "Mariama Bâ a publié ce roman en 1979.",
+"anchor": "intl"
+},
+{
+"id": "livres-002",
+"difficulty": "medium",
+"q": "Dans « L’Aventure ambiguë », qui pousse les Diallobé à envoyer leurs enfants à l’école ?",
+"correct": "La Grande Royale",
+"wrong": [
+"Le maître Thierno",
+"Le fou",
+"Le chevalier"
+],
+"explain": "Cheikh Hamidou Kane a publié ce roman en 1961.",
+"anchor": "intl"
+},
+{
+"id": "livres-003",
+"difficulty": "medium",
+"q": "Qui a écrit « Les Bouts de bois de Dieu » ?",
+"correct": "Ousmane Sembène",
+"wrong": [
+"Cheikh Hamidou Kane",
+"Camara Laye",
+"Seydou Badian"
+],
+"explain": "Il est aussi l’un des pères du cinéma africain.",
+"anchor": "intl"
+},
+{
+"id": "livres-004",
+"difficulty": "medium",
+"q": "Qui a écrit « La Grève des bàttu » ?",
+"correct": "Aminata Sow Fall",
+"wrong": [
+"Mariama Bâ",
+"Ken Bugul",
+"Nafissatou Dia Diouf"
+],
+"explain": "Les mendiants de la ville y cessent de mendier.",
+"anchor": "intl"
+},
+{
+"id": "livres-005",
+"difficulty": "medium",
+"q": "Quel auteur sénégalais a reçu le prix Goncourt en 2021 ?",
+"correct": "Mohamed Mbougar Sarr",
+"wrong": [
+"David Diop",
+"Boubacar Boris Diop",
+"Felwine Sarr"
+],
+"explain": "Pour « La Plus Secrète Mémoire des hommes ».",
+"anchor": "intl"
+},
+{
+"id": "livres-006",
+"difficulty": "medium",
+"q": "Qui a écrit « Le Ventre de l’Atlantique » ?",
+"correct": "Fatou Diome",
+"wrong": [
+"Mariama Bâ",
+"Marie NDiaye",
+"Aminata Sow Fall"
+],
+"explain": "L’histoire relie l’île de Niodior à la France.",
+"anchor": "intl"
+},
+{
+"id": "livres-007",
+"difficulty": "medium",
+"q": "Qui a écrit « Les Contes d’Amadou Koumba » ?",
+"correct": "Birago Diop",
+"wrong": [
+"Cheikh Anta Diop",
+"David Diop",
+"Ousmane Socé"
+],
+"explain": "Il était aussi vétérinaire.",
+"anchor": "intl"
+},
+{
+"id": "livres-008",
+"difficulty": "medium",
+"q": "Quel est le premier roman publié par Ousmane Sembène ?",
+"correct": "Le Docker noir",
+"wrong": [
+"Xala",
+"Le Mandat",
+"Ô pays, mon beau peuple !"
+],
+"explain": "Il l’a publié en 1956, après avoir travaillé au port de Marseille.",
+"anchor": "intl"
+},
+{
+"id": "livres-009",
+"difficulty": "medium",
+"q": "Qui a écrit « L’Enfant noir » ?",
+"correct": "Camara Laye",
+"wrong": [
+"Ahmadou Kourouma",
+"Seydou Badian",
+"Mongo Beti"
+],
+"explain": "L’auteur guinéen y raconte son enfance à Kouroussa.",
+"anchor": "intl"
+},
+{
+"id": "livres-010",
+"difficulty": "medium",
+"q": "Qui a écrit « Tout s’effondre » (« Things Fall Apart ») ?",
+"correct": "Chinua Achebe",
+"wrong": [
+"Wole Soyinka",
+"Ngũgĩ wa Thiong’o",
+"Ben Okri"
+],
+"explain": "C’est l’un des romans africains les plus lus au monde.",
+"anchor": "intl"
+},
+{
+"id": "livres-011",
+"difficulty": "medium",
+"q": "Qui a écrit « Cahier d’un retour au pays natal » ?",
+"correct": "Aimé Césaire",
+"wrong": [
+"Léon-Gontran Damas",
+"Édouard Glissant",
+"Frantz Fanon"
+],
+"explain": "Césaire a fondé la négritude avec Senghor et Damas.",
+"anchor": "intl"
+},
+{
+"id": "livres-012",
+"difficulty": "medium",
+"q": "Qui a écrit « Amkoullel, l’enfant peul » ?",
+"correct": "Amadou Hampâté Bâ",
+"wrong": [
+"Camara Laye",
+"Djibril Tamsir Niane",
+"Seydou Badian"
+],
+"explain": "Ce sont les mémoires de sa jeunesse au Mali.",
+"anchor": "intl"
+},
+{
+"id": "livres-013",
+"difficulty": "medium",
+"q": "Qui a écrit « 1984 » ?",
+"correct": "George Orwell",
+"wrong": [
+"Aldous Huxley",
+"Ray Bradbury",
+"H. G. Wells"
+],
+"explain": "Le roman a été publié en 1949.",
+"anchor": "intl"
+},
+{
+"id": "livres-014",
+"difficulty": "medium",
+"q": "Qui a écrit « Cent ans de solitude » ?",
+"correct": "Gabriel García Márquez",
+"wrong": [
+"Mario Vargas Llosa",
+"Pablo Neruda",
+"Isabel Allende"
+],
+"explain": "L’auteur colombien a reçu le Nobel en 1982.",
+"anchor": "intl"
+},
+{
+"id": "livres-015",
+"difficulty": "hard",
+"q": "Comment s’appelle le héros de « L’Aventure ambiguë » ?",
+"correct": "Samba Diallo",
+"wrong": [
+"Amadou Koumba",
+"Oumar Faye",
+"Ibrahima Dieng"
+],
+"explain": "Il quitte le pays des Diallobé pour étudier à Paris.",
+"anchor": "intl"
+},
+{
+"id": "livres-016",
+"difficulty": "hard",
+"q": "Quel événement raconte « Les Bouts de bois de Dieu » ?",
+"correct": "La grève des cheminots du Dakar-Niger",
+"wrong": [
+"La fin de l’empire du Mali et de ses rois",
+"La révolte de Thiaroye",
+"L’indépendance du Sénégal"
+],
+"explain": "Cette grève a eu lieu en 1947 et 1948.",
+"anchor": "intl"
+},
+{
+"id": "livres-017",
+"difficulty": "hard",
+"q": "Avec quel roman David Diop a-t-il gagné le Booker International en 2021 ?",
+"correct": "Frère d’âme",
+"wrong": [
+"La Porte du voyage sans retour",
+"De purs hommes",
+"Terre ceinte"
+],
+"explain": "Il suit un tirailleur pendant la Première Guerre mondiale.",
+"anchor": "intl"
+},
+{
+"id": "livres-018",
+"difficulty": "hard",
+"q": "En quelle année Senghor a-t-il été élu à l’Académie française ?",
+"correct": "1983",
+"wrong": [
+"1960",
+"1976",
+"1996"
+],
+"explain": "Il est le premier Africain à y siéger.",
+"anchor": "intl"
+},
+{
+"id": "livres-019",
+"difficulty": "hard",
+"q": "Quel a été le premier auteur noir africain à recevoir le Nobel de littérature ?",
+"correct": "Wole Soyinka",
+"wrong": [
+"Naguib Mahfouz",
+"Nadine Gordimer",
+"Chinua Achebe"
+],
+"explain": "L’auteur nigérian l’a reçu en 1986.",
+"anchor": "intl"
+},
+{
+"id": "livres-020",
+"difficulty": "hard",
+"q": "Comment s’appelle le héros de « L’Étranger » d’Albert Camus ?",
+"correct": "Meursault",
+"wrong": [
+"Rieux",
+"Raskolnikov",
+"Roquentin"
+],
+"explain": "Rieux est le médecin de « La Peste ».",
+"anchor": "intl"
+},
+{
+"id": "livres-021",
+"difficulty": "hard",
+"q": "Comment s’appelle le village de « Cent ans de solitude » ?",
+"correct": "Macondo",
+"wrong": [
+"Comala",
+"Yoknapatawpha",
+"Umuofia"
+],
+"explain": "Umuofia est le village de « Tout s’effondre ».",
+"anchor": "intl"
+},
+{
+"id": "livres-022",
+"difficulty": "hard",
+"q": "Quel est l’autre roman de Mariama Bâ, publié après sa mort ?",
+"correct": "Un chant écarlate",
+"wrong": [
+"Le Baobab fou",
+"L’Appel des arènes",
+"La Bouche qui mange"
+],
+"explain": "Il raconte un couple entre une Française et un Sénégalais.",
+"anchor": "intl"
+},
+{
+"id": "livres-023",
+"difficulty": "hard",
+"q": "Dans quelle langue Boubacar Boris Diop a-t-il écrit « Doomi Golo » ?",
+"correct": "Le wolof",
+"wrong": [
+"Le pulaar",
+"Le français",
+"Le sérère"
+],
+"explain": "Il l’a ensuite adapté en français : « Les Petits de la guenon ».",
+"anchor": "intl"
+},
+{
+"id": "livres-024",
+"difficulty": "hard",
+"q": "Quel écrivain né à Zanzibar a reçu le Nobel de littérature en 2021 ?",
+"correct": "Abdulrazak Gurnah",
+"wrong": [
+"Ngũgĩ wa Thiong’o",
+"Nuruddin Farah",
+"Mia Couto"
+],
+"explain": "Il écrit en anglais et vit au Royaume-Uni.",
+"anchor": "intl"
+},
+{
+"id": "livres-025",
+"difficulty": "hard",
+"q": "Quel recueil de Senghor a été publié en 1945 ?",
+"correct": "Chants d’ombre",
+"wrong": [
+"Éthiopiques",
+"Nocturnes",
+"Hosties noires"
+],
+"explain": "« Hosties noires » a suivi en 1948.",
+"anchor": "intl"
+}
+]
+}

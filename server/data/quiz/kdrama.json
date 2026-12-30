@@ -1,0 +1,318 @@
+{
+"domain": "kdrama",
+"version": 1,
+"questions": [
+{
+"id": "kdrama-001",
+"difficulty": "medium",
+"q": "Dans « Squid Game », quel est le premier jeu ?",
+"correct": "Un, deux, trois, soleil",
+"wrong": [
+"Le tir à la corde géante",
+"Les billes de verre",
+"Le pont de verre suspendu"
+],
+"explain": "Une poupée géante surveille les joueurs.",
+"anchor": "intl"
+},
+{
+"id": "kdrama-002",
+"difficulty": "medium",
+"q": "Quel numéro porte Seong Gi-hun dans « Squid Game » ?",
+"correct": "456",
+"wrong": [
+"001",
+"067",
+"218"
+],
+"explain": "C’est le dernier joueur inscrit.",
+"anchor": "intl"
+},
+{
+"id": "kdrama-003",
+"difficulty": "medium",
+"q": "Dans « Crash Landing on You », où l’héroïne atterrit-elle ?",
+"correct": "En Corée du Nord",
+"wrong": [
+"Sur l’île de Jeju",
+"Au nord du Japon",
+"En Chine"
+],
+"explain": "Elle y rencontre un officier.",
+"anchor": "intl"
+},
+{
+"id": "kdrama-004",
+"difficulty": "medium",
+"q": "Quel est le métier de Yoo Si-jin dans « Descendants of the Sun » ?",
+"correct": "Militaire",
+"wrong": [
+"Médecin",
+"Avocat",
+"Pilote de ligne"
+],
+"explain": "L’héroïne, elle, est chirurgienne.",
+"anchor": "intl"
+},
+{
+"id": "kdrama-005",
+"difficulty": "medium",
+"q": "Dans « Boys Over Flowers », comment s’appelle le groupe des quatre garçons riches ?",
+"correct": "F4",
+"wrong": [
+"B4",
+"Big Four",
+"Les Héritiers"
+],
+"explain": "Lee Min-ho y joue leur chef.",
+"anchor": "intl"
+},
+{
+"id": "kdrama-006",
+"difficulty": "medium",
+"q": "Quel animal passionne l’héroïne de « Extraordinary Attorney Woo » ?",
+"correct": "La baleine",
+"wrong": [
+"Le panda",
+"Le chat",
+"Le tigre"
+],
+"explain": "Les baleines apparaissent quand elle a une idée.",
+"anchor": "intl"
+},
+{
+"id": "kdrama-007",
+"difficulty": "medium",
+"q": "Dans « Itaewon Class », qu’est-ce que le héros ouvre ?",
+"correct": "Un bar-restaurant",
+"wrong": [
+"Une boutique de mode",
+"Une salle de sport",
+"Un studio de musique"
+],
+"explain": "Il veut dépasser le géant de la restauration qui a brisé sa vie.",
+"anchor": "intl"
+},
+{
+"id": "kdrama-008",
+"difficulty": "medium",
+"q": "Que devient le héros de « Vincenzo » avant de rentrer en Corée ?",
+"correct": "Conseiller d’une famille mafieuse italienne",
+"wrong": [
+"Chef cuisinier dans un grand restaurant parisien",
+"Policier à New York",
+"Footballeur à Milan"
+],
+"explain": "On dit « consigliere ».",
+"anchor": "intl"
+},
+{
+"id": "kdrama-009",
+"difficulty": "medium",
+"q": "À quelle époque se passe la série « Kingdom » ?",
+"correct": "Sous la dynastie Joseon",
+"wrong": [
+"Pendant la guerre de Corée",
+"Dans les années 1980",
+"Dans un futur proche"
+],
+"explain": "Des morts-vivants y menacent le royaume.",
+"anchor": "intl"
+},
+{
+"id": "kdrama-010",
+"difficulty": "medium",
+"q": "Où commence l’épidémie de « All of Us Are Dead » ?",
+"correct": "Dans un lycée",
+"wrong": [
+"Dans un hôpital",
+"Dans un train",
+"Dans un aéroport"
+],
+"explain": "Le train, c’est dans le film « Dernier train pour Busan ».",
+"anchor": "intl"
+},
+{
+"id": "kdrama-011",
+"difficulty": "medium",
+"q": "De quoi l’héroïne de « The Glory » veut-elle se venger ?",
+"correct": "Du harcèlement subi à l’école",
+"wrong": [
+"D’un licenciement sans aucune raison",
+"D’un accident de voiture",
+"D’un vol d’héritage"
+],
+"explain": "Elle prépare son plan pendant des années.",
+"anchor": "intl"
+},
+{
+"id": "kdrama-012",
+"difficulty": "medium",
+"q": "Dans « My Love from the Star », qu’est-ce que le héros a de particulier ?",
+"correct": "C’est un extraterrestre",
+"wrong": [
+"C’est un prince resté caché",
+"C’est un fantôme",
+"C’est un robot"
+],
+"explain": "Il vit sur Terre depuis environ 400 ans.",
+"anchor": "intl"
+},
+{
+"id": "kdrama-013",
+"difficulty": "medium",
+"q": "Quel est le métier de l’héroïne de « Hometown Cha-Cha-Cha » ?",
+"correct": "Dentiste",
+"wrong": [
+"Avocate",
+"Journaliste",
+"Professeure"
+],
+"explain": "Elle ouvre son cabinet dans un village au bord de la mer.",
+"anchor": "intl"
+},
+{
+"id": "kdrama-014",
+"difficulty": "medium",
+"q": "En coréen, qui utilise le mot « oppa » ?",
+"correct": "Une femme pour un homme un peu plus âgé",
+"wrong": [
+"Un homme pour sa sœur",
+"Un enfant pour son père",
+"Un élève pour son professeur"
+],
+"explain": "Un homme dirait « hyung » à son aîné.",
+"anchor": "intl"
+},
+{
+"id": "kdrama-015",
+"difficulty": "medium",
+"q": "Que désigne le mot « Hallyu » ?",
+"correct": "La vague culturelle coréenne",
+"wrong": [
+"La danse des rois de l’ancienne Corée",
+"Un plat épicé",
+"Un type de scénario"
+],
+"explain": "Séries, films, musique : la culture coréenne dans le monde.",
+"anchor": "intl"
+},
+{
+"id": "kdrama-016",
+"difficulty": "medium",
+"q": "Quel alcool voit-on le plus souvent dans les K-dramas ?",
+"correct": "Le soju",
+"wrong": [
+"Le saké",
+"Le baijiu",
+"Le rhum"
+],
+"explain": "Il est vendu dans de petites bouteilles vertes.",
+"anchor": "intl"
+},
+{
+"id": "kdrama-017",
+"difficulty": "medium",
+"q": "Que font ensemble les médecins de « Hospital Playlist » sur leur temps libre ?",
+"correct": "Ils jouent dans un groupe de musique",
+"wrong": [
+"Ils tiennent un petit restaurant le soir",
+"Ils courent des marathons",
+"Ils écrivent un roman"
+],
+"explain": "Les cinq amis se connaissent depuis la faculté.",
+"anchor": "intl"
+},
+{
+"id": "kdrama-018",
+"difficulty": "hard",
+"q": "Qui a créé « Squid Game » ?",
+"correct": "Hwang Dong-hyuk",
+"wrong": [
+"Bong Joon-ho",
+"Park Chan-wook",
+"Yeon Sang-ho"
+],
+"explain": "Il avait commencé à écrire l’histoire plus de dix ans avant.",
+"anchor": "intl"
+},
+{
+"id": "kdrama-019",
+"difficulty": "hard",
+"q": "Quel sport pratique l’héroïne de « Twenty-Five Twenty-One » ?",
+"correct": "L’escrime",
+"wrong": [
+"Le judo",
+"Le tir à l’arc",
+"La natation"
+],
+"explain": "L’histoire se passe à la fin des années 1990.",
+"anchor": "intl"
+},
+{
+"id": "kdrama-020",
+"difficulty": "hard",
+"q": "Quelle actrice joue le rôle principal de « The Glory » ?",
+"correct": "Song Hye-kyo",
+"wrong": [
+"Jun Ji-hyun",
+"Son Ye-jin",
+"Kim Go-eun"
+],
+"explain": "Elle jouait déjà dans « Descendants of the Sun ».",
+"anchor": "intl"
+},
+{
+"id": "kdrama-021",
+"difficulty": "hard",
+"q": "Quel acteur joue le « Goblin » ?",
+"correct": "Gong Yoo",
+"wrong": [
+"Lee Dong-wook",
+"Hyun Bin",
+"Lee Min-ho"
+],
+"explain": "Lee Dong-wook y joue la Faucheuse.",
+"anchor": "intl"
+},
+{
+"id": "kdrama-022",
+"difficulty": "hard",
+"q": "Dans quel quartier de Séoul se passe « Reply 1988 » ?",
+"correct": "Ssangmun-dong",
+"wrong": [
+"Itaewon",
+"Gangnam",
+"Hongdae"
+],
+"explain": "On y suit cinq familles voisines.",
+"anchor": "intl"
+},
+{
+"id": "kdrama-023",
+"difficulty": "hard",
+"q": "Quelle série de 2002 a lancé la mode coréenne au Japon ?",
+"correct": "Winter Sonata",
+"wrong": [
+"Dae Jang Geum",
+"Autumn in My Heart",
+"Full House"
+],
+"explain": "Son acteur Bae Yong-joon y est devenu une immense vedette.",
+"anchor": "intl"
+},
+{
+"id": "kdrama-024",
+"difficulty": "hard",
+"q": "Que devient Jang-geum dans « Dae Jang Geum » ?",
+"correct": "Médecin du roi",
+"wrong": [
+"Reine",
+"Générale",
+"Espionne"
+],
+"explain": "La série s’inspire d’une femme qui a existé.",
+"anchor": "intl"
+}
+]
+}

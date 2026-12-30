@@ -92,12 +92,14 @@ const RAFALE_MS = 90 * 1000;        // garde-fou : au-delà de RAFALE_MAX signal
 const RAFALE_MAX = 3;
 const QUARANTAINE_MS = 30 * 60 * 1000; // …les suivants attendent une confirmation dans /admin pendant 30 min
 const SERIE_MAX = 3;                // 3 personnes différentes signalées d'affilée : priorité + bouton « Changer de salon »
-const BAN_IP = process.env.BAN_IP !== '0'; // ban aussi le hash salé de l'adresse IP (souvent partagée sur mobile) ; BAN_IP=0 pour couper
-const GROUPE_MAX = 5;               // Causerie : membres par room
+const BAN_IP = process.env.BAN_IP === '1'; // coupé : une IP est partagée par toute une maison ou un quartier (4G). BAN_IP=1 pour bloquer aussi l'adresse
+// Causerie : le nombre maximum de membres (5, 8 ou 10) se règle dans /admin → Réglages
+const GROUPE_VISE = 6;              // on remplit d'abord les rooms jusqu'à 6 ; au-delà, seulement si toutes celles du thème y sont
 const GROUPE_LARGE_MS = 20 * 1000;  // toujours seul après 20 s : une room d'un autre thème convient aussi
 const GROUPE_SEUL_MS = 12 * 1000;   // seul depuis 12 s : déplacé vers une room active qui a de la place
 const GROUPE_FLOOD_MS = 5 * 1000;   // Causerie : FLOOD_MAX messages max par fenêtre de 5 s
-const TEMOINS_REQUIS = 2;           // Causerie : signalements indépendants (appareils et adresses différents) pour exclure
+const TEMOINS_REQUIS = 2;           // Causerie : signalements indépendants (appareils et adresses différents) pour exclure…
+const TEMOINS_GRAND = 3;            // … et 3 à partir de 7 personnes
 const RECENT_MS = 5 * 60 * 1000;    // fenêtre pour retrouver la dernière personne (coupure, départ, sortie par erreur)
 const SAVE_DEMANDE_MS = 60 * 1000;  // une demande de sauvegarde expire après 60 s
 const ECOUTE_COMPTEURS_MS = 4000;   // salon Écoute : les compteurs des files sont diffusés au plus toutes les 4 s
@@ -120,23 +122,26 @@ const ADMIN_KEY = process.env.ADMIN_KEY || ''; // page /admin désactivée si ab
 const SEL = process.env.SALT_SECRET || crypto.randomBytes(32).toString('hex');
 
 const THEMES = {
-  conseils: ['Sur quoi aimerais-tu un avis en ce moment ?', 'Quel est le meilleur conseil qu’on t’ait donné ?', 'Une décision te fait hésiter ? Raconte.', 'Qu’aurais-tu aimé savoir à 20 ans ?', 'Comment gères-tu un désaccord en famille ?', 'Quel conseil donnerais-tu à quelqu’un qui doute de lui ?', 'Qu’est-ce qui t’aide quand la semaine est lourde ?', 'Quel projet hésites-tu à lancer ?'],
-  anime: ['Quel anime conseillerais-tu à un débutant ?', 'Quel personnage de manga te ressemble le plus ?', 'Quel arc t’a le plus marqué, sans divulgâcher la fin ?', 'Quel anime t’a fait pleurer ?', 'Opening ou ending : lequel écoutes-tu en boucle ?', 'Quel personnage aurais-tu voulu être ?', 'Sous-titré ou doublé : quel est ton camp ?', 'Quel anime mérite plus de succès ?'],
-  libre: ['Quel est ton meilleur souvenir de cette année ?', 'Ataya : plutôt le premier ou le troisième verre ?', 'Quel coin du Sénégal recommandes-tu ?', 'Quel plat te rappelle ton enfance ?', 'Quelle est la dernière chose qui t’a fait rire aux éclats ?', 'Quelle habitude sénégalaise ne changerais-tu jamais ?', 'Quel conseil aimerais-tu avoir reçu plus tôt ?', 'Si tu pouvais dîner avec quelqu’un, qui serait-ce ?'],
-  debats: ['Faut-il quitter son pays pour réussir ?', 'Les réseaux sociaux rapprochent-ils vraiment ?', 'Quelle mesure changerait le plus le quotidien ?', 'Réussir, est-ce gagner de l’argent ou être libre ?', 'Le téléphone nous isole-t-il ou nous connecte-t-il ?', 'Faut-il plus de place pour les jeunes en politique ?', 'Quelle tradition faut-il absolument garder ?', 'Le mariage est-il encore une priorité pour ta génération ?'],
-  culture: ['Quel fait historique t’a le plus surpris ?', 'Quel pays rêves-tu de découvrir, et pourquoi ?', 'Quel proverbe wolof te parle le plus ?', 'Quel livre t’a marqué, et pourquoi ?', 'Quelle personnalité africaine admires-tu ?', 'Quel film as-tu revu plusieurs fois ?', 'Quelle langue aimerais-tu apprendre ?', 'Quelle ville du Sénégal a le plus d’histoire selon toi ?'],
-  religion: ['Quel enseignement t’accompagne au quotidien ?', 'Comment prépares-tu les grandes fêtes ?', 'Quelle valeur spirituelle manque le plus aujourd’hui ?', 'Quel moment de recueillement te fait du bien ?', 'Quelle leçon de vie as-tu retenue de ta famille ?', 'Que signifie pour toi vivre avec sincérité ?', 'Quel conseil de sagesse t’a aidé dans une épreuve ?', 'Comment la foi t’aide-t-elle dans les moments difficiles ?'],
-  travail: ['Quel métier rêvais-tu de faire enfant ?', 'Salariat ou indépendance : ton choix ?', 'Quel conseil pour une première recherche d’emploi ?', 'Quelle compétence veux-tu développer cette année ?', 'Travailler au pays ou à l’étranger : où te vois-tu ?', 'Quel est le meilleur conseil de carrière reçu ?', 'Quel projet professionnel te fait peur et t’attire à la fois ?', 'Quel métier mériterait plus de respect ?'],
-  etudes: ['Quelle matière t’a le plus marqué ?', 'Comment tiens-tu en période d’examens ?', 'Quelle compétence l’école devrait-elle enseigner ?', 'Quelle filière conseillerais-tu aujourd’hui ?', 'Étudier au pays ou à l’étranger : ton avis ?', 'Quel professeur t’a le plus inspiré ?', 'Quelle astuce de révision marche vraiment pour toi ?', 'Quelle formation te ferait envie maintenant ?'],
-  sport: ['Ton meilleur souvenir des Lions de la Teranga ?', 'Lutte ou football : que regardes-tu en premier ?', 'Quel sport pratiques-tu vraiment ?', 'Qui est ton joueur sénégalais préféré, toutes époques ?', 'Quel lutteur te fait vibrer ?', 'Quel match mémorable as-tu suivi avec des amis ?', 'Quel sport aimerais-tu voir plus au Sénégal ?', 'Quel est ton rituel avant un grand match ?'],
-  gaming: ['Quel jeu t’a pris le plus d’heures ?', 'Mobile, console ou PC ?', 'Quel jeu devrait se dérouler à Dakar ?', 'Quel jeu te détend le plus ?', 'Quel jeu mérite d’être plus connu ?', 'Jeux en solo ou en équipe : ta préférence ?', 'Quel jeu de ton enfance te manque ?', 'Quel est ton meilleur souvenir de partie entre amis ?'],
-  musique: ['Quel morceau tourne en boucle chez toi ?', 'Mbalax, rap galsen ou autre ?', 'Quel artiste mérite plus de reconnaissance ?', 'Quelle chanson te rappelle un moment précis ?', 'Quel concert rêverais-tu de voir ?', 'Quel instrument aimerais-tu savoir jouer ?', 'Quelle musique écoutes-tu quand tu travailles ?', 'Quel artiste sénégalais te fait voyager ?'],
-  tech: ['Quelle application manque au Sénégal ?', 'Quel outil numérique t’a changé la vie ?', 'Quel projet lancerais-tu avec un petit budget ?', 'Quelle innovation africaine t’a impressionné ?', 'L’intelligence artificielle : chance ou danger pour les jeunes ?', 'Quelle application utilises-tu tous les jours ?', 'Quel métier du numérique te tente ?', 'Quel service numérique devrait être gratuit pour tous ?'],
-  sante: ['Quelle habitude simple t’aide à rester en forme ?', 'Comment gères-tu le stress au quotidien ?', 'Quel remède de grand-mère te réussit vraiment ?', 'Dors-tu assez, et comment améliores-tu ton sommeil ?', 'Quel sport ou activité te fait du bien ?', 'Comment prends-tu soin de ton moral ?', 'Quel plat sénégalais trouves-tu le plus équilibré ?', 'Quel conseil de bien-être donnerais-tu à un ami ?'],
-  business: ['Quelle activité lancerais-tu avec peu de moyens ?', 'Quel commerce marche bien dans ton quartier ?', 'Comment trouves-tu tes premiers clients ?', 'Mieux vaut-il vendre en ligne ou en boutique ?', 'Quel est ton meilleur conseil pour gérer son argent ?', 'Quel produit sénégalais mérite d’être exporté ?', 'Seul ou associé : que préfères-tu pour entreprendre ?', 'Quelle erreur de débutant faut-il éviter ?'],
-  elevage: ['Quels animaux élèves-tu ou aimerais-tu élever ?', 'Comment nourris-tu ton bétail en saison sèche ?', 'Quelle race te paraît la plus rentable ?', 'Mouton de Tabaski : comment bien le choisir ?', 'Poulets de chair ou pondeuses : ton choix ?', 'Quel est le plus grand défi de l’éleveur aujourd’hui ?', 'Comment protèges-tu tes animaux des maladies ?', 'Quel conseil donnerais-tu à un jeune éleveur ?'],
-  agriculture: ['Que cultives-tu ou aimerais-tu cultiver ?', 'Comment se passe ton hivernage cette année ?', 'Quelle culture est la plus rentable selon toi ?', 'Comment gères-tu l’eau et l’irrigation ?', 'Quel outil ou machine t’a changé la vie au champ ?', 'Quelle technique traditionnelle faut-il garder ?', 'Comment vends-tu ta récolte ?', 'Quel conseil donnerais-tu à un jeune qui veut se lancer ?'],
-  etranger: ['Dans quel pays vis-tu, et depuis quand ?', 'Qu’est-ce qui te manque le plus du Sénégal ?', 'Quel plat sénégalais cuisines-tu là-bas ?', 'Quelle a été ta plus grande surprise en arrivant ?', 'Comment gardes-tu le lien avec la famille ?', 'Quel conseil donnerais-tu à quelqu’un qui veut partir ?', 'Comptes-tu rentrer un jour au pays ?', 'Quelle différence de mentalité t’a le plus marqué ?']
+  conseils: ['Sur quoi aimerais-tu un avis en ce moment ?', 'Quel est le meilleur conseil qu’on t’ait donné ?', 'Une décision te fait hésiter ? Raconte.', 'Qu’aurais-tu aimé savoir à 20 ans ?', 'Comment gères-tu un désaccord en famille ?', 'Quel conseil donnerais-tu à quelqu’un qui doute de lui ?', 'Qu’est-ce qui t’aide quand la semaine est lourde ?', 'Quel projet hésites-tu à lancer ?', 'Quel défaut as-tu fini par accepter chez toi ?', 'Quel est le pire conseil qu’on t’ait donné ?', 'À quel moment as-tu eu raison de dire non ?', 'Comment sais-tu qu’il est temps d’arrêter quelque chose ?', 'Qu’est-ce que tu remets toujours à demain ?', 'Qui appelles-tu en premier quand ça va mal ?', 'Quelle dispute regrettes-tu, avec le recul ?', 'Qu’est-ce qui te rend fier de toi en ce moment ?'],
+  anime: ['Quel anime conseillerais-tu à un débutant ?', 'Quel personnage de manga te ressemble le plus ?', 'Quel arc t’a le plus marqué, sans divulgâcher la fin ?', 'Quel anime t’a fait pleurer ?', 'Opening ou ending : lequel écoutes-tu en boucle ?', 'Quel personnage aurais-tu voulu être ?', 'Sous-titré ou doublé : quel est ton camp ?', 'Quel anime mérite plus de succès ?', 'Quel méchant avait raison, au fond ?', 'Quel personnage survivrait une journée à Sandaga ?', 'Quel anime t’a déçu alors que tout le monde l’adore ?', 'Naruto, One Piece ou Dragon Ball : lequel sauves-tu ?', 'Quel pouvoir choisirais-tu pour éviter les bouchons ?', 'Quelle mort de personnage ne pardonnes-tu pas ?', 'Quel anime regardes-tu en cachette ?', 'Manga papier ou scan sur téléphone ?'],
+  libre: ['Quel est ton meilleur souvenir de cette année ?', 'Ataya : plutôt le premier ou le troisième verre ?', 'Quel coin du Sénégal recommandes-tu ?', 'Quel plat te rappelle ton enfance ?', 'Quelle est la dernière chose qui t’a fait rire aux éclats ?', 'Quelle habitude sénégalaise ne changerais-tu jamais ?', 'Quel conseil aimerais-tu avoir reçu plus tôt ?', 'Si tu pouvais dîner avec quelqu’un, qui serait-ce ?', 'Quelle est ta plus grosse honte en public ?', 'Tu gagnes un million aujourd’hui : première dépense ?', 'Quel talent inutile possèdes-tu ?', 'Quelle phrase ta mère répète-t-elle tout le temps ?', 'Quel mensonge d’enfance n’as-tu jamais avoué ?', 'Quelle odeur te ramène à la maison ?', 'Si ta vie était un plat, ce serait lequel ?', 'Qu’est-ce que les gens croient de toi, et qui est faux ?'],
+  debats: ['Faut-il quitter son pays pour réussir ?', 'Les réseaux sociaux rapprochent-ils vraiment ?', 'Quelle mesure changerait le plus le quotidien ?', 'Réussir, est-ce gagner de l’argent ou être libre ?', 'Le téléphone nous isole-t-il ou nous connecte-t-il ?', 'Faut-il plus de place pour les jeunes en politique ?', 'Quelle tradition faut-il absolument garder ?', 'Le mariage est-il encore une priorité pour ta génération ?', 'Peut-on être ami avec son ex ?', 'Faut-il tout dire à son conjoint ?', 'Les grandes cérémonies : solidarité ou gaspillage ?', 'Une amitié peut-elle survivre à une dette ?', 'Les enfants doivent-ils soutenir leurs parents toute leur vie ?', 'Vaut-il mieux être aimé ou respecté ?', 'Qui devrait payer au premier rendez-vous ?', 'La politesse nous empêche-t-elle de dire la vérité ?'],
+  culture: ['Quel fait historique t’a le plus surpris ?', 'Quel pays rêves-tu de découvrir, et pourquoi ?', 'Quel proverbe wolof te parle le plus ?', 'Quel livre t’a marqué, et pourquoi ?', 'Quelle personnalité africaine admires-tu ?', 'Quel film as-tu revu plusieurs fois ?', 'Quelle langue aimerais-tu apprendre ?', 'Quelle ville du Sénégal a le plus d’histoire selon toi ?', 'Quel mot wolof est impossible à traduire ?', 'Quel personnage historique inviterais-tu à prendre l’ataya ?', 'Quelle légende te racontait-on enfant ?', 'Quelle invention aurait dû venir de chez nous ?', 'Quel monument du Sénégal mérite plus de visiteurs ?', 'Quelle époque aimerais-tu visiter pendant une semaine ?', 'Qu’as-tu appris trop tard à l’école de la vie ?', 'Quelle idée reçue sur l’Afrique t’énerve le plus ?'],
+  religion: ['Quel enseignement t’accompagne au quotidien ?', 'Comment prépares-tu les grandes fêtes ?', 'Quelle valeur spirituelle manque le plus aujourd’hui ?', 'Quel moment de recueillement te fait du bien ?', 'Quelle leçon de vie as-tu retenue de ta famille ?', 'Que signifie pour toi vivre avec sincérité ?', 'Quel conseil de sagesse t’a aidé dans une épreuve ?', 'Comment la foi t’aide-t-elle dans les moments difficiles ?', 'Quel est ton plus beau souvenir de Ramadan, de Noël ou de Magal ?', 'Comment la foi change-t-elle ta façon de pardonner ?', 'Qu’est-ce que les autres religions t’ont appris ?', 'Quel geste simple te rapproche des autres ?', 'Comment parles-tu de spiritualité avec tes amis ?', 'Quelle question te poses-tu encore ?', 'Quel lieu te donne la paix ?', 'Comment gardes-tu l’essentiel quand tout va vite ?'],
+  travail: ['Quel métier rêvais-tu de faire enfant ?', 'Salariat ou indépendance : ton choix ?', 'Quel conseil pour une première recherche d’emploi ?', 'Quelle compétence veux-tu développer cette année ?', 'Travailler au pays ou à l’étranger : où te vois-tu ?', 'Quel est le meilleur conseil de carrière reçu ?', 'Quel projet professionnel te fait peur et t’attire à la fois ?', 'Quel métier mériterait plus de respect ?', 'Quelle est ta pire anecdote d’entretien ?', 'Quel collègue as-tu vraiment envie d’éviter ?', 'Accepterais-tu un travail ennuyeux mais très bien payé ?', 'Ton rêve d’enfant et ton métier : quel rapport ?', 'Quelle est la réunion la plus inutile que tu aies vécue ?', 'Comment annonces-tu que tu veux partir ?', 'Que ferais-tu si l’argent ne comptait pas ?', 'Quel mensonge écrit-on toujours sur un CV ?'],
+  etudes: ['Quelle matière t’a le plus marqué ?', 'Comment tiens-tu en période d’examens ?', 'Quelle compétence l’école devrait-elle enseigner ?', 'Quelle filière conseillerais-tu aujourd’hui ?', 'Étudier au pays ou à l’étranger : ton avis ?', 'Quel professeur t’a le plus inspiré ?', 'Quelle astuce de révision marche vraiment pour toi ?', 'Quelle formation te ferait envie maintenant ?', 'Quelle excuse as-tu inventée pour un devoir non rendu ?', 'Quelle matière ne t’a jamais servi depuis ?', 'Réviser la nuit ou à l’aube ?', 'Quel surnom donnait-on à ton prof le plus sévère ?', 'L’école t’a-t-elle appris à penser ou à réciter ?', 'Que dirais-tu à toi-même le jour du bac ?', 'Quelle étude ferais-tu juste pour le plaisir ?', 'Travail de groupe : tu portes ou on te porte ?'],
+  sport: ['Ton meilleur souvenir des Lions de la Teranga ?', 'Lutte ou football : que regardes-tu en premier ?', 'Quel sport pratiques-tu vraiment ?', 'Qui est ton joueur sénégalais préféré, toutes époques ?', 'Quel lutteur te fait vibrer ?', 'Quel match mémorable as-tu suivi avec des amis ?', 'Quel sport aimerais-tu voir plus au Sénégal ?', 'Quel est ton rituel avant un grand match ?', 'Quelle défaite n’as-tu toujours pas digérée ?', 'Quel joueur aurait dû gagner le Ballon d’or ?', 'Messi, Ronaldo ou un autre : tranche.', 'Quel est ton plus beau but, même en navétane ?', 'La lutte avec ou sans frappe ?', 'Quel sportif inviterais-tu à dîner ?', 'Quel commentateur te fait rire ?', 'Que donnerais-tu pour revivre la finale de la CAN 2022 ?'],
+  gaming: ['Quel jeu t’a pris le plus d’heures ?', 'Mobile, console ou PC ?', 'Quel jeu devrait se dérouler à Dakar ?', 'Quel jeu te détend le plus ?', 'Quel jeu mérite d’être plus connu ?', 'Jeux en solo ou en équipe : ta préférence ?', 'Quel jeu de ton enfance te manque ?', 'Quel est ton meilleur souvenir de partie entre amis ?', 'Quel boss t’a fait jeter la manette ?', 'Contre qui n’acceptes-tu jamais de perdre ?', 'Quel jeu as-tu acheté et jamais fini ?', 'FIFA entre amis : qui triche ?', 'Quel personnage de jeu te ressemble ?', 'Quel jeu ferais-tu découvrir à tes parents ?', 'Les jeux vidéo rendent-ils plus patient ou plus nerveux ?', 'Quelle est ta pire excuse après une défaite ?'],
+  musique: ['Quel morceau tourne en boucle chez toi ?', 'Mbalax, rap galsen ou autre ?', 'Quel artiste mérite plus de reconnaissance ?', 'Quelle chanson te rappelle un moment précis ?', 'Quel concert rêverais-tu de voir ?', 'Quel instrument aimerais-tu savoir jouer ?', 'Quelle musique écoutes-tu quand tu travailles ?', 'Quel artiste sénégalais te fait voyager ?', 'Quelle chanson as-tu honte d’aimer ?', 'Quel morceau mets-tu à un mariage pour remplir la piste ?', 'Quelle chanson te fait penser à quelqu’un que tu ne vois plus ?', 'Écoutes-tu d’abord les paroles ou le rythme ?', 'Quel duo impossible rêves-tu d’entendre ?', 'Quel son te met en colère dès la première note ?', 'Youssou, Baaba Maal ou Omar Pène ?', 'Quelle chanson raconterait ta vie en ce moment ?'],
+  tech: ['Quelle application manque au Sénégal ?', 'Quel outil numérique t’a changé la vie ?', 'Quel projet lancerais-tu avec un petit budget ?', 'Quelle innovation africaine t’a impressionné ?', 'L’intelligence artificielle : chance ou danger pour les jeunes ?', 'Quelle application utilises-tu tous les jours ?', 'Quel métier du numérique te tente ?', 'Quel service numérique devrait être gratuit pour tous ?', 'Combien d’onglets as-tu ouverts, là, maintenant ?', 'Quelle application supprimerais-tu de la planète ?', 'L’IA va-t-elle changer ton métier ?', 'Quel bug t’a fait perdre une journée entière ?', 'Apprendre à coder : utile à tous ou à la mode ?', 'Pourrais-tu vivre un mois sans téléphone ?', 'Quelle idée d’application gardes-tu secrète ?', 'Ton pire message envoyé à la mauvaise personne ?'],
+  sante: ['Quelle habitude simple t’aide à rester en forme ?', 'Comment gères-tu le stress au quotidien ?', 'Quel remède de grand-mère te réussit vraiment ?', 'Dors-tu assez, et comment améliores-tu ton sommeil ?', 'Quel sport ou activité te fait du bien ?', 'Comment prends-tu soin de ton moral ?', 'Quel plat sénégalais trouves-tu le plus équilibré ?', 'Quel conseil de bien-être donnerais-tu à un ami ?', 'Quelle est ta vraie dernière séance de sport ?', 'Quel aliment sain détestes-tu ?', 'Qu’est-ce qui te vide le plus d’énergie ?', 'Comment te reposes-tu vraiment ?', 'Marcher ou rester assis : combien de pas aujourd’hui ?', 'À qui parles-tu quand tu es fatigué moralement ?', 'Quelle petite habitude veux-tu tenir un mois ?', 'Le café : plaisir ou besoin ?'],
+  business: ['Quelle activité lancerais-tu avec peu de moyens ?', 'Quel commerce marche bien dans ton quartier ?', 'Comment trouves-tu tes premiers clients ?', 'Mieux vaut-il vendre en ligne ou en boutique ?', 'Quel est ton meilleur conseil pour gérer son argent ?', 'Quel produit sénégalais mérite d’être exporté ?', 'Seul ou associé : que préfères-tu pour entreprendre ?', 'Quelle erreur de débutant faut-il éviter ?', 'Quelle est ton idée de business la plus folle ?', 'Comment réagis-tu quand un ami demande un prix d’ami ?', 'Quel client impossible n’oublieras-tu jamais ?', 'Prêter de l’argent à la famille : oui ou non ?', 'Quel métier de rue admires-tu le plus ?', 'Que ferais-tu avec 100 000 F et un mois ?', 'Vaut-il mieux échouer vite ou attendre d’être prêt ?', 'Quel commerce manque dans ta ville ?'],
+  elevage: ['Quels animaux élèves-tu ou aimerais-tu élever ?', 'Comment nourris-tu ton bétail en saison sèche ?', 'Quelle race te paraît la plus rentable ?', 'Mouton de Tabaski : comment bien le choisir ?', 'Poulets de chair ou pondeuses : ton choix ?', 'Quel est le plus grand défi de l’éleveur aujourd’hui ?', 'Comment protèges-tu tes animaux des maladies ?', 'Quel conseil donnerais-tu à un jeune éleveur ?', 'Quel est le prix le plus fou entendu pour un mouton ?', 'As-tu déjà donné un prénom à un animal ?', 'Ladoum, Touabire ou Peul-peul ?', 'Quel animal a le plus sale caractère ?', 'Élever sur la terrasse : bonne ou mauvaise idée ?', 'Quelle erreur de débutant t’a coûté cher ?', 'Le métier d’éleveur attire-t-il encore les jeunes ?', 'Quel souvenir gardes-tu des animaux de ton enfance ?'],
+  agriculture: ['Que cultives-tu ou aimerais-tu cultiver ?', 'Comment se passe ton hivernage cette année ?', 'Quelle culture est la plus rentable selon toi ?', 'Comment gères-tu l’eau et l’irrigation ?', 'Quel outil ou machine t’a changé la vie au champ ?', 'Quelle technique traditionnelle faut-il garder ?', 'Comment vends-tu ta récolte ?', 'Quel conseil donnerais-tu à un jeune qui veut se lancer ?', 'Quel légume est impossible à réussir chez toi ?', 'Aurais-tu envie de quitter la ville pour cultiver ?', 'Mil, riz ou maïs : que devrait-on manger plus ?', 'Quelle odeur de la terre préfères-tu ?', 'Que peut-on faire pousser sur un balcon ?', 'Peut-on vraiment vivre de la terre aujourd’hui ?', 'Quel fruit d’ici mérite d’être connu partout ?', 'Quel conseil de grand-père marche encore ?'],
+  etranger: ['Dans quel pays vis-tu, et depuis quand ?', 'Qu’est-ce qui te manque le plus du Sénégal ?', 'Quel plat sénégalais cuisines-tu là-bas ?', 'Quelle a été ta plus grande surprise en arrivant ?', 'Comment gardes-tu le lien avec la famille ?', 'Quel conseil donnerais-tu à quelqu’un qui veut partir ?', 'Comptes-tu rentrer un jour au pays ?', 'Quelle différence de mentalité t’a le plus marqué ?', 'Quel malentendu drôle as-tu vécu en arrivant ?', 'Qu’as-tu emporté dans ta valise d’inutile ?', 'Combien de kilos de thiakry dans ta dernière valise ?', 'Te sens-tu d’ici, de là-bas ou des deux ?', 'Qu’est-ce que la famille ne comprend pas de ta vie là-bas ?', 'Quel est le pire hiver que tu aies connu ?', 'Rentrer : rêve, projet ou peur ?', 'Quelle habitude d’ailleurs as-tu adoptée ?'],
+  films: ['Quel film peux-tu revoir dix fois ?', 'Quel film t’a fait pleurer sans que tu l’avoues ?', 'Quelle fin de film changerais-tu ?', 'Quel film t’a fait dormir alors que tout le monde l’adore ?', 'Quel acteur jouerait ta vie ?', 'Quelle réplique cites-tu tout le temps ?', 'Quel film sénégalais conseillerais-tu à un étranger ?', 'Regarder un film au téléphone : crime ou pratique ?', 'Quel méchant préfères-tu au héros ?', 'Quel film t’a fait changer d’avis sur quelque chose ?', 'Film d’horreur : seul dans le noir ou jamais ?', 'Quelle histoire de ton quartier mériterait un film ?', 'Le livre est-il toujours meilleur que le film ?', 'Quelle série as-tu regrettée de commencer ?', 'Version française ou version originale ?', 'Qui parle pendant le film chez toi ?'],
+  livres: ['Quel livre t’a empêché de dormir ?', 'Quel livre as-tu fait semblant d’avoir lu ?', 'Quel personnage de roman aimerais-tu rencontrer ?', 'Quel livre lu à l’école as-tu fini par aimer ?', 'Papier, téléphone ou audio ?', 'Quel livre offrirais-tu à quelqu’un qui ne lit jamais ?', '« Une si longue lettre » : que t’en reste-t-il ?', 'Quelle première phrase t’a marqué ?', 'Quel livre a changé ta façon de voir la famille ?', 'Abandonnes-tu un livre ennuyeux ou vas-tu au bout ?', 'Quel auteur africain faut-il lire en premier ?', 'Si tu écrivais un livre, quel en serait le titre ?', 'Quel livre relis-tu quand ça ne va pas ?', 'Prêter un livre : le revoit-on un jour ?', 'Lire en wolof ou en pulaar : as-tu essayé ?', 'Quel livre mériterait un film ?'],
+  kdrama: ['Quel K-drama t’a fait passer une nuit blanche ?', 'Second rôle ou rôle principal : pour qui craques-tu ?', 'Quel K-drama conseillerais-tu à un débutant ?', 'Quelle fin t’a mis en colère ?', 'Quel plat coréen as-tu voulu goûter à cause d’une série ?', 'Quelle scène sous la pluie n’oublieras-tu jamais ?', 'Quel personnage a la pire belle-mère ?', 'Combien de mots coréens connais-tu grâce aux séries ?', 'Romance, thriller ou historique ?', 'Quelle musique de série écoutes-tu encore ?', 'Un K-drama tourné à Dakar : raconte l’histoire.', 'Quel couple aurait dû finir ensemble ?', 'Seize épisodes : trop long ou trop court ?', 'Quel méchant de K-drama t’a vraiment fait peur ?', 'Sous-titres ou doublage ?', 'Qui t’a fait découvrir les K-dramas ?']
 };
 
 /* ------------------------------------------------------------
@@ -991,6 +996,37 @@ setInterval(() => {
 }, 10000);
 
 /** Envoi confirmé : le message reste en attente tant que le destinataire ne l'a pas reçu. */
+const MODIF_MS = 15 * 60 * 1000; // un message reste modifiable 15 minutes
+/**
+ * Modifie un message de `user` dans un historique en RAM. Mêmes filtres qu'à l'envoi.
+ * L'ancien texte reste joint à un éventuel signalement : modifier n'efface pas une insulte.
+ */
+function modifierMessage(user, historique, donnees, contactsLibres, texteContact) {
+  const m = donnees && typeof donnees.text === 'string' && historique.find((x) => x.id === donnees.id && x.de === user.id);
+  const maintenant = Date.now();
+  if (!m || maintenant - m.t > MODIF_MS) return { ok: false, raison: 'delai' };
+  user.horodatages = user.horodatages.filter((t) => maintenant - t < FLOOD_FENETRE_MS);
+  if (user.horodatages.length >= FLOOD_MAX) return { ok: false, raison: 'vite' };
+  const propre = nettoyerTexte(donnees.text).slice(0, MAX_MESSAGE);
+  if (!propre) return { ok: false, raison: 'vide' };
+  user.horodatages.push(maintenant);
+  if (tableau.reglages.filtreMots && contenuInterdit(propre)) { // comme à l'envoi : l'auteur voit son texte, l'autre garde l'ancien
+    tableau.noter('filtre');
+    m.vuAuteur = propre;
+    return { ok: true };
+  }
+  if (tableau.reglages.filtreContacts && !contactsLibres && contientContact(texteContact ? texteContact(propre) : propre, user)) return { ok: false, bloque: true };
+  delete m.vuAuteur;
+  if (m.texte === propre) return { ok: true };
+  if (!m.prive) { m.avant = [...(m.avant || []), m.texte].slice(-5); m.modifie = true; }
+  m.texte = propre;
+  return { ok: true, message: m.prive ? null : m };
+}
+const texteVu = (m, user) => (m.de === user.id && m.vuAuteur) || m.texte;
+const pieceJointe = (m, de) => ({ de, texte: m.texte, t: m.t, avant: m.avant });
+/** Messages modifiés d'un fil : renvoyés au retour d'une coupure, pour corriger ce qui était déjà affiché. */
+const modifies = (liste, user) => liste.filter((m) => m.modifie || (m.de === user.id && m.vuAuteur)).map((m) => ({ id: m.id, text: echapperHtml(texteVu(m, user)) }));
+
 function livrer(dest, message) {
   dest.attente.set(message.id, message);
   if (dest.attente.size > 50) dest.attente.delete(dest.attente.keys().next().value);
@@ -1003,7 +1039,8 @@ const LIBELLES_THEMES = {
   libre: 'Discussion libre', conseils: 'Conseils & Vie', anime: 'Anime & Manga', debats: 'Débats & Société', culture: 'Culture générale',
   religion: 'Religion & Spiritualité', travail: 'Travail & Carrière', etudes: 'Études & Formation',
   sport: 'Sport', gaming: 'Gaming', musique: 'Musique & Arts', tech: 'Tech & Entrepreneuriat',
-  sante: 'Santé & Bien-être', business: 'Business & Commerce', elevage: 'Élevage', agriculture: 'Agriculture', etranger: 'Vie à l’étranger'
+  sante: 'Santé & Bien-être', business: 'Business & Commerce', elevage: 'Élevage', agriculture: 'Agriculture', etranger: 'Vie à l’étranger',
+  films: 'Films & Séries', livres: 'Livres & Lecture', kdrama: 'K-drama'
 };
 for (const cle of Object.keys(LIBELLES_THEMES)) {
   if (!banqueQuiz.DOMAINES.includes(cle)) console.warn('[quiz] thème sans domaine de quiz : ' + cle);
@@ -1119,8 +1156,8 @@ function quitterPartenaire(user, prevenir) {
   if (user.partner && user.salle && user.salle.theme !== 'ecoute' && !(user.salle.signalePar && user.salle.signalePar.size)) { // ni après un signalement
     const fin = Date.now() + RECENT_MS;
     const historique = user.salle.historique;
-    recents.set(user.id, { avec: user.partner, theme: user.salle.theme, fin, propose: false, historique });
-    recents.set(user.partner, { avec: user.id, theme: user.salle.theme, fin, propose: false, historique });
+    recents.set(user.id, { avec: user.partner, theme: user.salle.theme, fin, propose: false, historique, noms: user.salle.noms });
+    recents.set(user.partner, { avec: user.id, theme: user.salle.theme, fin, propose: false, historique, noms: user.salle.noms });
     const voisin = users.get(user.partner);
     if (!user.absent && user.socket) user.socket.emit('reprise_dispo', { ms: RECENT_MS });
     if (voisin && !voisin.absent) voisin.socket.emit('reprise_dispo', { ms: RECENT_MS });
@@ -1149,7 +1186,23 @@ function quitterPartenaire(user, prevenir) {
   }
 }
 
-function associer(a, b, reprise, historique = []) {
+/* Pseudos des discussions à deux : tirés au hasard, neutres, nouveaux à chaque discussion. Jamais dans Confessions. */
+const NOMS_DUO = [['Lion', 'Baobab', 'Pélican', 'Dauphin', 'Flamant', 'Caméléon', 'Palmier', 'Éléphant', 'Buffle', 'Soleil', 'Aigle', 'Lamantin', 'Rônier', 'Colibri', 'Phare', 'Fromager'], ['vert', 'bleu', 'doré', 'rouge', 'orange', 'argenté', 'violet', 'blanc', 'malin', 'calme', 'rieur', 'discret', 'rêveur', 'curieux']];
+/** Deux pseudos sans mot commun, et que l'autre n'a pas déjà dans « Mes discussions ». */
+function tirerPseudos(a, b) {
+  const au = (t) => t[crypto.randomInt(t.length)];
+  const un = (pris, sauf) => {
+    let n = null;
+    for (let i = 0; i < 60; i++) { n = [au(NOMS_DUO[0]), au(NOMS_DUO[1])]; if (!pris.includes(n.join(' ')) && !(sauf && (n[0] === sauf[0] || n[1] === sauf[1]))) break; }
+    return n;
+  };
+  const connus = (u) => (u.appareil ? liens.nomsDe(cleDe(u)) : []);
+  const na = un(connus(b));
+  return { [a.id]: na.join(' '), [b.id]: un(connus(a), na).join(' ') };
+}
+const pseudosPour = (u) => (u.salle && u.salle.noms ? { moi: u.salle.noms[u.id], lui: u.salle.noms[u.salle.ids.find((id) => id !== u.id)] } : null);
+
+function associer(a, b, reprise, historique = [], lien, noms) {
   a.dernier = b.id;
   b.dernier = a.id;
   a.partner = b.id;
@@ -1162,7 +1215,7 @@ function associer(a, b, reprise, historique = []) {
   const salle = {
     id: crypto.randomUUID(), glace: reprise ? null : sujet,
     theme, usedQuestionIndices: new Set(), usedSujets: new Set([indexSujet]), dernierSujet: 0,
-    ids: [a.id, b.id], historique,
+    ids: [a.id, b.id], historique, noms: noms || tirerPseudos(a, b),
     envois: { [a.id]: historique.filter((m) => m.de === a.id && !m.prive).length, [b.id]: historique.filter((m) => m.de === b.id && !m.prive).length },
     save: { etat: 'off', par: null, minuteur: null } // sauvegarde locale : off | demande | on
   };
@@ -1172,10 +1225,10 @@ function associer(a, b, reprise, historique = []) {
   tableau.noter('disc');
   tableau.noterTheme(theme);
   if (reprise) tableau.noter('retr');
-  const charge = { salle: salle.id, room: salonCommun, theme, icebreaker: reprise ? null : sujet, reprise: Boolean(reprise) };
+  const charge = { salle: salle.id, room: salonCommun, theme, icebreaker: reprise ? null : sujet, reprise: Boolean(reprise), lien };
   for (const u of [a, b]) {
     for (const m of historique) if (!m.prive || m.de === u.id) u.messages.set(m.id, { text: m.texte.slice(0, 120), sender: m.de === u.id ? 'me' : 'them' }); // on peut répondre aux anciens messages
-    u.socket.emit('matched', reprise ? Object.assign({}, charge, { messages: filDuo(u), reactions: reactionsFil(u) }) : charge);
+    u.socket.emit('matched', Object.assign({}, charge, { pseudos: pseudosPour(u) }, reprise ? { messages: filDuo(u), reactions: reactionsFil(u) } : null));
   }
 }
 
@@ -1205,6 +1258,7 @@ function traiterFile(theme = null) {
       if (a.theme === b.theme && peuventMatcher(a, b)) {
         pris.add(ids[i]);
         pris.add(ids[j]);
+        for (const u of [a, b]) if (u.fileDepuis) tableau.noterAttente(Date.now() - u.fileDepuis);
         associer(a, b);
         break;
       }
@@ -1258,7 +1312,7 @@ const garder = (liste, message) => { liste.push(message); if (liste.length > REP
 function filDuo(user, depuis) {
   // `prive` : message masqué, que seul son auteur voit (il ne doit pas le voir disparaître après une actualisation).
   return apresDernier(user.salle.historique.filter((m) => !m.prive || m.de === user.id), depuis).map((m) => ({
-    id: m.id, moi: m.de === user.id, text: echapperHtml(m.texte),
+    id: m.id, moi: m.de === user.id, text: echapperHtml(texteVu(m, user)), modifie: Boolean(m.modifie),
     replyTo: m.cite ? { id: m.cite.id, text: echapperHtml(m.cite.texte), sender: m.cite.de === user.id ? 'me' : 'them' } : null
   }));
 }
@@ -1274,7 +1328,7 @@ function filGroupe(g, user, depuis) {
   // Uniquement ce qui a été écrit depuis son arrivée, sans les personnes signalées.
   const liste = g.historique.filter((m) => m.n > user.groupeN && (m.de === user.id || (!m.prive && visible(m.cle))));
   const messages = apresDernier(liste, depuis).map((m) => ({
-    id: m.id, moi: m.de === user.id, mid: m.mid, pseudo: m.pseudo, text: echapperHtml(m.texte),
+    id: m.id, moi: m.de === user.id, mid: m.mid, pseudo: m.pseudo, text: echapperHtml(texteVu(m, user)), modifie: Boolean(m.modifie),
     replyTo: m.cite && visible(m.cite.cle) ? { id: m.cite.id, mid: m.cite.mid, pseudo: m.cite.pseudo, text: echapperHtml(m.cite.texte) } : null
   }));
   const reactions = [];
@@ -1282,7 +1336,7 @@ function filGroupe(g, user, depuis) {
     const extrait = g.extraits.get(m.id);
     if (extrait && extrait.reactions.size) reactions.push(etatReactions(m.id, extrait, user));
   }
-  return { messages, reactions };
+  return { messages, reactions, modifies: modifies(liste, user) };
 }
 /** État complet d'une session : room en cours et messages manqués depuis `depuis`. */
 function etatSession(user, depuis) {
@@ -1292,6 +1346,7 @@ function etatSession(user, depuis) {
   return {
     state: autre ? 'matched' : 'none',
     salle: autre ? user.salle.id : null,
+    pseudos: autre ? pseudosPour(user) : null,
     theme: user.theme === 'libre' && autre ? user.salle.theme : user.theme,
     role: autre ? (user.role || '') : '',
     room: autre ? salonEffectif(user.salon, autre.salon) : user.salon,
@@ -1299,6 +1354,7 @@ function etatSession(user, depuis) {
     save: autre ? user.salle.save.etat : 'off',
     icebreaker: autre ? (user.salle.glace || null) : null,
     messages: autre ? filDuo(user, depuis) : [],
+    modifies: autre ? modifies(user.salle.historique.filter((m) => !m.prive || m.de === user.id), user) : [],
     reactions: autre ? reactionsFil(user) : [],
     causerie: g ? Object.assign(etatGroupe(g, user), filGroupe(g, user, depuis)) : null,
     reprise: recent && recent.fin > Date.now() ? recent.fin - Date.now() : 0
@@ -1310,6 +1366,7 @@ function synchroniser(user, depuis) {
   const partenaireActuel = user.partner && users.get(user.partner);
   socket.emit('session', etatSession(user, depuis));
   if (!partenaireActuel) livrerDemandeReprise(user);
+  livrerDemandesLiens(user);
   if (partenaireActuel && !partenaireActuel.absent) partenaireActuel.socket.emit('partner_back');
   for (const message of user.attente.values()) livrer(user, message);
   envoyerQuiz(user);
@@ -1339,6 +1396,7 @@ let compteurRapports = 0;
 const temoins = new Map();         // Causerie : clé signalée -> Map(clé du signaleur -> { emp, t, rapport })
 const MOTIFS = ['harcelement', 'sexuel', 'arnaque', 'mineur', 'autre', 'moquerie', 'drague', 'infos'];
 const LIBELLES_MOTIFS = { harcelement: 'Harcèlement / insultes', sexuel: 'Contenu sexuel', arnaque: 'Arnaque / spam', mineur: 'Possible mineur', autre: 'Autre',
+  comportement: 'Comportement ou signalements abusifs', // suspension d'un signaleur, décidée dans /admin
   moquerie: 'Moquerie / jugement', drague: 'Drague / déplacé', infos: 'Demande d’infos perso' };
 const hashCourt = (empreinte) => String(empreinte).slice(0, 8);
 
@@ -1427,11 +1485,13 @@ function sauverBientot() {
   if (!minuterieSauvegarde) minuterieSauvegarde = setTimeout(sauver, 500);
 }
 
+const liens = require('./liens')({ upstash, upstashActif: Boolean(UPSTASH_URL) }); // « Mes dernières discussions », 48 h
+
 function finBan(user) {
   const cles = [cleDe(user), cleSession(user)];
   // Un signaleur en série n'est jamais touché par le ban de son adresse IP (souvent partagée).
   const etat = signaleurs.get(cles[0]);
-  if (!(etat && etat.protegeJusqua > Date.now())) cles.push('i:' + user.empreinte);
+  if (BAN_IP && !(etat && etat.protegeJusqua > Date.now())) cles.push('i:' + user.empreinte);
   return finSanction(cles);
 }
 function signalerBan(user) {
@@ -1445,10 +1505,11 @@ function signalerBan(user) {
 }
 /** Suspend les identifiants donnés (2 h par défaut) ; coupe les discussions en cours et affiche la suspension. */
 function bannir(cles, motif, ms = BAN_MS) {
+  for (const cle of cles) liens.effacerDe(cle); // une personne suspendue ne peut plus être retrouvée
   const lot = crypto.randomBytes(6).toString('hex'); // une décision = une ligne dans « Suspensions »
   for (const cle of cles) poserSanction(cle, motif, ms, lot);
   for (const u of users.values()) {
-    if (cles.includes(cleDe(u)) || cles.includes(cleSession(u)) || cles.includes('i:' + u.empreinte)) {
+    if (cles.includes(cleDe(u)) || cles.includes(cleSession(u)) || (BAN_IP && cles.includes('i:' + u.empreinte))) {
       if (!finBan(u)) continue;
       retirerDeLaFile(u.id);
       quitterPartenaire(u, true);
@@ -1469,6 +1530,7 @@ function enregistrerSignalement(user, cible, motif, theme, messages) {
   const couple = paire(moi, lui);
   const dejaSignale = pairBloquee(couple);
   blockedPairs.set(couple, maintenant + BLOCAGE_MS);
+  liens.effacerEntre(moi, lui);
   if (moi === lui || dejaSignale) return { rapport: null, quarantaine: false, serie: false };
 
   let etat = signaleurs.get(moi);
@@ -1492,11 +1554,12 @@ function enregistrerSignalement(user, cible, motif, theme, messages) {
   // Gardé en mémoire vive 48 h au plus, jamais écrit sur disque.
   const rapport = {
     id: ++compteurRapports, date: maintenant, motif, theme,
-    rapporteur: hashCourt(user.empreinte), cible: hashCourt(cible.emp),
-    cles: [...cible.cles], statut: 'en attente', rafale: quarantaine, messages
+    rapporteur: hashCourt(user.empreinte), cible: hashCourt(lui.slice(2)), // l'appareil, pas l'adresse : deux voisins n'ont pas le même numéro
+    cles: [...cible.cles], clesSignaleur: [moi, cleSession(user)], signaleurSuspendu: '', statut: 'en attente', rafale: quarantaine, messages
   };
   rapports.unshift(rapport);
   tableau.noter('sig');
+  tableau.noterDans('mo', motif);
   setImmediate(() => tableau.alerter(motif, LIBELLES_MOTIFS[motif] || motif));
   if (rapports.length > RAPPORTS_MAX) rapports.length = RAPPORTS_MAX;
   return { rapport, quarantaine, serie };
@@ -1515,13 +1578,24 @@ const groupes = new Map(); // id -> { id, membres: Set, fiches: Map(mid -> fiche
 
 // Thèmes de la Causerie et questions brise-glace (une par room, choisie à sa création)
 const CZ_THEMES = {
-  foot: { nom: 'Foot', glaces: ['Ton meilleur souvenir avec les Lions ?', 'Quel joueur sénégalais te fait lever de ta chaise ?', 'Navétanes ou grands championnats : tu suis quoi ?', 'Quel est ton club, et pourquoi lui ?'] },
-  musique: { nom: 'Musique', glaces: ['Le morceau que tu écoutes en boucle en ce moment ?', 'Mbalax, rap galsen ou afrobeat ?', 'Quel artiste sénégalais mérite d’être plus connu ?', 'La chanson qui te rappelle la maison ?'] },
-  diaspora: { nom: 'Diaspora', glaces: ['Qu’est-ce qui te manque le plus du pays ?', 'Tu cuisines quoi quand le mal du pays arrive ?', 'La plus grande surprise en arrivant ailleurs ?', 'Un conseil pour quelqu’un qui vient de partir ?'] },
-  tech: { nom: 'Tech & Études', glaces: ['Tu étudies ou tu bosses sur quoi en ce moment ?', 'Quelle appli tu aimerais voir naître au Sénégal ?', 'Ton astuce pour réviser sans décrocher ?', 'Quelle compétence veux-tu apprendre cette année ?'] },
-  conseils: { nom: 'Conseils & Vie', glaces: ['Le meilleur conseil qu’on t’ait donné ?', 'Qu’est-ce qui t’a fait du bien cette semaine ?', 'Une habitude qui a changé tes journées ?', 'Sur quoi aimerais-tu un avis honnête ?'] },
-  libre: { nom: 'Libre', glaces: ['Ataya : le premier, le deuxième ou le troisième verre ?', 'Raconte ta journée en trois mots.', 'Le plat que tu ne refuses jamais ?', 'Dakar, ta région ou l’étranger : tu écris d’où ?'] }
+  foot: { nom: 'Foot', glaces: ['Ton meilleur souvenir avec les Lions ?', 'Quel joueur sénégalais te fait lever de ta chaise ?', 'Navétanes ou grands championnats : tu suis quoi ?', 'Quel est ton club, et pourquoi lui ?', 'Quel match t’a fait pleurer ?', 'Tu es sélectionneur : qui laisses-tu sur le banc ?', 'Quelle est la pire équipe à supporter, et pourquoi la tienne ?', 'Quel but n’oublieras-tu jamais ?'] },
+  musique: { nom: 'Musique', glaces: ['Le morceau que tu écoutes en boucle en ce moment ?', 'Mbalax, rap galsen ou afrobeat ?', 'Quel artiste sénégalais mérite d’être plus connu ?', 'La chanson qui te rappelle la maison ?', 'Quel morceau est interdit chez toi ?', 'Tu choisis la musique du mariage : premier titre ?', 'Quelle chanson as-tu honte de connaître par cœur ?', 'Quel artiste est trop surcoté ?'] },
+  diaspora: { nom: 'Diaspora', glaces: ['Qu’est-ce qui te manque le plus du pays ?', 'Tu cuisines quoi quand le mal du pays arrive ?', 'La plus grande surprise en arrivant ailleurs ?', 'Un conseil pour quelqu’un qui vient de partir ?', 'Quel malentendu drôle t’est arrivé là-bas ?', 'Qu’y a-t-il toujours dans ta valise retour ?', 'Rentrer un jour : oui, non, peut-être ?', 'Qu’est-ce qui t’a rendu fier d’être sénégalais loin du pays ?'] },
+  tech: { nom: 'Tech & Études', glaces: ['Tu étudies ou tu bosses sur quoi en ce moment ?', 'Quelle appli tu aimerais voir naître au Sénégal ?', 'Ton astuce pour réviser sans décrocher ?', 'Quelle compétence veux-tu apprendre cette année ?', 'Quelle application supprimerais-tu de la planète ?', 'L’IA va-t-elle nous rendre plus malins ou plus paresseux ?', 'Ta pire excuse pour un devoir ou un projet en retard ?', 'Ton pire message envoyé à la mauvaise personne ?'] },
+  conseils: { nom: 'Conseils & Vie', glaces: ['Le meilleur conseil qu’on t’ait donné ?', 'Qu’est-ce qui t’a fait du bien cette semaine ?', 'Une habitude qui a changé tes journées ?', 'Sur quoi aimerais-tu un avis honnête ?', 'Quel est le pire conseil qu’on t’ait donné ?', 'Une amitié peut-elle survivre à une dette ?', 'À quoi reconnais-tu un vrai ami ?', 'Qu’est-ce que tu remets toujours à demain ?'] },
+  films: { nom: 'Films & Séries', glaces: ['Quel film peux-tu revoir dix fois ?', 'Quel film t’a fait pleurer sans que tu l’avoues ?', 'Quelle fin de film changerais-tu ?', 'Quel film t’a fait dormir alors que tout le monde l’adore ?', 'Quel acteur jouerait ta vie ?', 'Quelle réplique cites-tu tout le temps ?', 'Quel film sénégalais conseillerais-tu à un étranger ?', 'Regarder un film au téléphone : crime ou pratique ?', 'Quel méchant préfères-tu au héros ?', 'Quel film t’a fait changer d’avis sur quelque chose ?', 'Film d’horreur : seul dans le noir ou jamais ?', 'Quelle histoire de ton quartier mériterait un film ?'] },
+  livres: { nom: 'Livres', glaces: ['Quel livre t’a empêché de dormir ?', 'Quel livre as-tu fait semblant d’avoir lu ?', 'Quel personnage de roman aimerais-tu rencontrer ?', 'Quel livre lu à l’école as-tu fini par aimer ?', 'Papier, téléphone ou audio ?', 'Quel livre offrirais-tu à quelqu’un qui ne lit jamais ?', '« Une si longue lettre » : que t’en reste-t-il ?', 'Quelle première phrase t’a marqué ?', 'Quel livre a changé ta façon de voir la famille ?', 'Abandonnes-tu un livre ennuyeux ou vas-tu au bout ?', 'Quel auteur africain faut-il lire en premier ?', 'Si tu écrivais un livre, quel en serait le titre ?'] },
+  kdrama: { nom: 'K-drama', glaces: ['Quel K-drama t’a fait passer une nuit blanche ?', 'Second rôle ou rôle principal : pour qui craques-tu ?', 'Quel K-drama conseillerais-tu à un débutant ?', 'Quelle fin t’a mis en colère ?', 'Quel plat coréen as-tu voulu goûter à cause d’une série ?', 'Quelle scène sous la pluie n’oublieras-tu jamais ?', 'Quel personnage a la pire belle-mère ?', 'Combien de mots coréens connais-tu grâce aux séries ?', 'Romance, thriller ou historique ?', 'Quelle musique de série écoutes-tu encore ?', 'Un K-drama tourné à Dakar : raconte l’histoire.', 'Quel couple aurait dû finir ensemble ?'] },
+  libre: { nom: 'Libre', glaces: ['Ataya : le premier, le deuxième ou le troisième verre ?', 'Raconte ta journée en trois mots.', 'Le plat que tu ne refuses jamais ?', 'Dakar, ta région ou l’étranger : tu écris d’où ?', 'Quelle phrase ta mère répète-t-elle tout le temps ?', 'Quel talent inutile possèdes-tu ?', 'Un million tombe du ciel : première dépense ?', 'Quel mensonge d’enfance n’as-tu jamais avoué ?'] }
 };
+const jeux = require('./jeux')({ users, groupes, bloques: (a, b) => pairBloquee(paire(cleDe(a), cleDe(b))),
+  signalerQuestion(question, reponse) { // arrive dans /admin → Suggestions, sans dire qui l'a signalée
+    const texte = ('Question de quiz à vérifier : « ' + question + ' » Réponse donnée : ' + reponse).slice(0, SUGG_MAX);
+    if (suggestions.some((x) => x.texte === texte)) return;
+    suggestions.unshift({ id: ++compteurSuggestions, date: Date.now(), categorie: 'probleme', texte, emp: '' });
+    if (suggestions.length > SUGG_MEMOIRE_MAX) suggestions.length = SUGG_MEMOIRE_MAX;
+  }
+}); // quiz, devinettes, « Tu préfères », mot mystère
 const themeCauserie = (t) => (typeof t === 'string' && Object.prototype.hasOwnProperty.call(CZ_THEMES, t) ? t : 'libre');
 const REACTIONS = ['👍', '❤️', '😂', '🔥'];
 
@@ -1536,16 +1610,17 @@ function pseudoValide(brut, user) {
   return p;
 }
 
+const groupeMax = () => tableau.reglages.causerieMax;
 const fichesPresentes = (g) => [...g.fiches.values()].filter((f) => g.membres.has(f.userId) && f.present);
 function etatGroupe(g, user) {
-  return { max: GROUPE_MAX, theme: g.theme, themeNom: CZ_THEMES[g.theme].nom, briseGlace: g.briseGlace, moi: { mid: user.mid, pseudo: user.pseudo }, membres: fichesPresentes(g).map((f) => ({ mid: f.mid, pseudo: f.pseudo })) };
+  return { max: Math.max(groupeMax(), g.membres.size), theme: g.theme, themeNom: CZ_THEMES[g.theme].nom, briseGlace: g.briseGlace, moi: { mid: user.mid, pseudo: user.pseudo }, membres: fichesPresentes(g).map((f) => ({ mid: f.mid, pseudo: f.pseudo })), jeu: jeux.vue(g, user) };
 }
 function diffuserGroupe(g, info, sauf) {
   for (const id of g.membres) {
     const u = users.get(id);
     if (!u || u.absent || id === sauf) continue;
     u.socket.emit('causerie_etat', etatGroupe(g, u));
-    if (info) u.socket.emit('causerie_info', { texte: info });
+    if (info) u.socket.emit('causerie_info', typeof info === 'string' ? { texte: info } : info);
   }
 }
 function compatibleGroupe(user, g) {
@@ -1562,12 +1637,15 @@ function compatibleGroupe(user, g) {
  */
 function meilleurGroupe(user, sauf, large) {
   const theme = themeCauserie(user.themeGroupe);
+  const max = groupeMax();
+  const vise = Math.min(GROUPE_VISE, max);
+  // La plus remplie sous 6 ; à défaut (toutes à 6 ou plus), la moins remplie.
+  const mieux = (a, b) => (!b ? true : (a.membres.size < vise) !== (b.membres.size < vise) ? a.membres.size < vise : a.membres.size < vise ? a.membres.size > b.membres.size : a.membres.size < b.membres.size);
   let choix = null;
   let secours = null;
   for (const g of groupes.values()) {
-    if (g.id === sauf || !g.membres.size || g.membres.size >= GROUPE_MAX || !compatibleGroupe(user, g)) continue;
-    if (g.theme === theme) { if (!choix || g.membres.size > choix.membres.size) choix = g; }
-    else if (!secours || g.membres.size > secours.membres.size) secours = g;
+    if (g.id === sauf || !g.membres.size || g.membres.size >= max || !compatibleGroupe(user, g)) continue;
+    if (g.theme === theme) { if (mieux(g, choix)) choix = g; } else if (mieux(g, secours)) secours = g;
   }
   return choix || (large || theme === 'libre' ? secours : null);
 }
@@ -1589,6 +1667,7 @@ function entrerGroupe(user, sauf, info, large) {
   user.aSignaleDansGroupe = false;
   g.membres.add(user.id);
   tableau.noter('cz');
+  tableau.noterDans('czt', g.theme);
   g.fiches.set(user.mid, { mid: user.mid, userId: user.id, pseudo, emp: user.empreinte, cles: [cleDe(user), cleSession(user)], present: true });
   if (g.fiches.size > 30) g.fiches.delete(g.fiches.keys().next().value);
   g.seulDepuis = g.membres.size === 1 ? Date.now() : 0;
@@ -1596,7 +1675,7 @@ function entrerGroupe(user, sauf, info, large) {
     user.socket.emit('causerie_etat', etatGroupe(g, user));
     if (info) user.socket.emit('causerie_info', { texte: info });
   }
-  diffuserGroupe(g, '@' + pseudo + ' a rejoint la causerie.', user.id);
+  diffuserGroupe(g, { texte: '@' + pseudo + ' a rejoint la causerie.', entre: pseudo }, user.id);
   return g;
 }
 function sortirGroupe(user, annonce) {
@@ -1614,8 +1693,9 @@ function sortirGroupe(user, annonce) {
   if (!g.membres.size) groupes.delete(g.id); // 0/5 : supprimée immédiatement
   else {
     g.seulDepuis = g.membres.size === 1 ? Date.now() : 0;
-    diffuserGroupe(g, annonce === undefined ? '@' + user.pseudo + ' est parti.' : annonce);
+    diffuserGroupe(g, annonce === undefined ? { texte: '@' + user.pseudo + ' est parti.', part: user.pseudo } : annonce);
   }
+  jeux.depart(g);
   return g.id;
 }
 /** Retire les mentions des membres présents avant de chercher un réseau social ou un numéro. */
@@ -1635,6 +1715,8 @@ function etatReactions(id, message, pour) {
 /** « @pseudo écrit… » : relayé aux autres membres, sauf entre deux personnes dont l'une a signalé l'autre. */
 function signalerEcriture(g, user, actif) {
   user.ecritGroupe = actif;
+  // À partir de 7, la page écrit « Plusieurs personnes écrivent… » : inutile d'en annoncer plus de trois à la fois.
+  if (actif && g.membres.size > GROUPE_VISE && [...g.membres].filter((id) => id !== user.id && users.has(id) && users.get(id).ecritGroupe && Date.now() - (users.get(id).ecritDepuis || 0) < 4000).length >= 3) return;
   for (const id of g.membres) {
     const autre = users.get(id);
     if (!autre || autre.absent || id === user.id || pairBloquee(paire(cleDe(autre), cleDe(user)))) continue;
@@ -1785,7 +1867,37 @@ function conclureReprise(a, idB, quitterSiOccupe) {
   recents.delete(b.id);
   reprises.delete(a.id);
   reprises.delete(b.id);
-  associer(a, b, true, r.historique);
+  associer(a, b, true, r.historique, undefined, r.noms); // mêmes pseudos qu'avant
+}
+
+/** Chacun a envoyé 5 messages : les deux téléphones reçoivent de quoi se redemander pendant 48 h. */
+function creerLien(a, b) {
+  const salle = a.salle;
+  if (!salle || salle.lien || salle.theme === 'ecoute' || !a.appareil || !b.appareil) return;
+  const code = liens.creer(cleDe(a), cleDe(b), salle.theme, salle.noms[a.id], salle.noms[b.id]);
+  if (!code) return;
+  salle.lien = code;
+  tableau.noter('lc');
+  for (const u of [a, b]) if (!u.absent) u.socket.emit('lien_cree', liens.vue(code, cleDe(u)));
+}
+const sessionsDe = (cle) => [...users.values()].filter((u) => !u.absent && u.appareil && cleDe(u) === cle);
+function livrerDemandesLiens(u) { if (u.appareil) for (const d of liens.demandesPour(cleDe(u))) u.socket.emit('lien_demande', d); }
+/** `a` dit oui. Si l'autre est libre, ils se retrouvent ; sinon il recevra la réponse et confirmera (on ne coupe jamais sa discussion). */
+function conclureLien(a, code, x) {
+  const b = sessionsDe(liens.autre(x, cleDe(a))).find((u) => !u.partner && !u.groupe && !finBan(u));
+  if (!b) {
+    liens.retourner(code, x, cleDe(a));
+    for (const u of sessionsDe(liens.autre(x, cleDe(a)))) u.socket.emit('lien_demande', { ...liens.vue(code, cleDe(u)), oui: true });
+    return a.socket.emit('lien_etat', { code, etat: 'attente' });
+  }
+  sortirGroupe(a);
+  if (a.partner) quitterPartenaire(a, true);
+  for (const u of [a, b]) { retirerDeLaFile(u.id); reprises.delete(u.id); u.theme = normaliserTheme(x.theme); }
+  x.demande = null;
+  const r = [recents.get(a.id), recents.get(b.id)].find((s, i) => s && s.avec === (i ? a.id : b.id) && s.fin > Date.now());
+  recents.delete(a.id); recents.delete(b.id);
+  const p = liens.pseudos(x, cleDe(a));
+  associer(a, b, true, r ? r.historique : [], code, p.moi && p.lui ? { [a.id]: p.moi, [b.id]: p.lui } : undefined); // moins de 5 min après : les messages sont encore là
 }
 
 /** État de la sauvegarde envoyé à un des deux participants (par : 'moi' ou 'lui'). */
@@ -1894,6 +2006,7 @@ const tableau = creerAdmin({
   io, cleAdmin: ADMIN_KEY, sel: SEL, echapper: echapperHtml, autorise: adminAutorise, normaliser: normaliserModeration,
   rapports, suggestions, sanctions, motifs: LIBELLES_MOTIFS, categories: CATEGORIES_SUGGESTION,
   salons: [['ecoute', 'Confessions'], ...Object.entries(LIBELLES_THEMES)],
+  themesCauserie: Object.fromEntries(Object.entries(CZ_THEMES).map(([cle, x]) => [cle, x.nom])),
   upstash, upstashActif: Boolean(UPSTASH_URL), emailActif: Boolean(RESEND_API_KEY), envoyerEmail, banIp: BAN_IP,
   enLigne, sessions: () => users.size, originesRefusees: () => [...originesRefuseesVues],
   soiree: soireeActive, soireeProgrammee, diffuserSoiree, bannir,
@@ -1923,7 +2036,9 @@ const tableau = creerAdmin({
     for (const u of users.values()) if (u.partner && u.salle && !vues.has(u.salle)) { vues.add(u.salle); de(u.salle.theme).discussions += 1; }
     for (const id of file) { const u = users.get(id); if (u && !u.absent) de(u.theme).attente += 1; }
     const presents = (liste) => liste.filter((id) => users.has(id) && !users.get(id).absent).length;
-    return { salons, confier: presents(queue_ecoute_speaker), ecouter: presents(queue_ecoute_listener), groupes: groupes.size, causeurs: [...groupes.values()].reduce((n, g) => n + g.membres.size, 0) };
+    const causerie = {};
+    for (const g of groupes.values()) { const c = (causerie[g.theme] = causerie[g.theme] || { groupes: 0, membres: 0 }); c.groupes += 1; c.membres += g.membres.size; }
+    return { causerie, salons, confier: presents(queue_ecoute_speaker), ecouter: presents(queue_ecoute_listener), groupes: groupes.size, causeurs: [...groupes.values()].reduce((n, g) => n + g.membres.size, 0) };
   }
 });
 tableau.installer(app);
@@ -2197,10 +2312,45 @@ io.on('connection', (socket) => {
     ack({ ok: true, id });
     if (envois) {
       envois[user.id] += 1;
+      if (envois[user.id] >= CONTACTS_APRES && envois[partenaire.id] >= CONTACTS_APRES) creerLien(user, partenaire);
       if (tableau.reglages.filtreContacts && !libre && envois[user.id] >= CONTACTS_APRES && envois[partenaire.id] >= CONTACTS_APRES) {
         for (const u of [user, partenaire]) if (!u.absent) u.socket.emit('contacts_ouverts');
       }
     }
+  });
+
+  /* --- Modifier un de ses messages (1-à-1, puis Causerie) --- */
+  socket.on('modifier_message', (donnees, repondre) => {
+    const ack = typeof repondre === 'function' ? repondre : () => {};
+    const partenaire = user.partner && users.get(user.partner);
+    if (!partenaire || !user.salle || !user.salle.historique) return ack({ ok: false, raison: 'delai' });
+    const envois = user.salle.envois;
+    const libre = envois && envois[user.id] >= CONTACTS_APRES && envois[partenaire.id] >= CONTACTS_APRES;
+    const { message: m, ...suite } = modifierMessage(user, user.salle.historique, donnees, libre);
+    if (m) {
+      for (const liste of [user.messages, partenaire.messages]) { const x = liste.get(m.id); if (x) x.text = m.texte.slice(0, 120); }
+      const enAttente = partenaire.attente.get(m.id);
+      if (enAttente) enAttente.text = echapperHtml(m.texte);
+      if (!partenaire.absent) partenaire.socket.emit('message_modifie', { id: m.id, text: echapperHtml(m.texte) });
+    }
+    ack(suite);
+  });
+  socket.on('causerie_modifier', (donnees, repondre) => {
+    const ack = typeof repondre === 'function' ? repondre : () => {};
+    const g = user.groupe && groupes.get(user.groupe);
+    if (!g) return ack({ ok: false, raison: 'delai' });
+    if (jeux.trahit(g, user, String(donnees && donnees.text || ''))) return ack({ ok: false, bloque: true, motif: 'mot' });
+    const { message: m, ...suite } = modifierMessage(user, g.historique, donnees, false, (t) => sansMentions(g, t));
+    if (m) {
+      const extrait = g.extraits.get(m.id);
+      if (extrait) extrait.texte = m.texte.slice(0, 120);
+      for (const autreId of g.membres) {
+        const autre = users.get(autreId);
+        if (!autre || autre.absent || autreId === user.id || pairBloquee(paire(cleDe(autre), cleDe(user)))) continue;
+        autre.socket.emit('causerie_modifie', { id: m.id, text: echapperHtml(m.texte) });
+      }
+    }
+    ack(suite);
   });
 
   /* --- Réaction à un message (1-à-1) : une par personne, la même la retire. En RAM avec le fil, jamais écrite. --- */
@@ -2239,7 +2389,7 @@ io.on('connection', (socket) => {
     const motif = donnees && typeof donnees.motif === 'string' && MOTIFS.includes(donnees.motif) ? donnees.motif : 'autre';
     const theme = salle.theme;
     const cible = { emp: partenaire.empreinte, cles: [cleDe(partenaire), cleSession(partenaire)] };
-    const messages = theme !== 'ecoute' ? salle.historique.filter((m) => !m.prive).slice(-HIST_MAX).map((m) => ({ de: m.de === user.id ? 'signaleur' : 'signalé', texte: m.texte, t: m.t })) : [];
+    const messages = theme !== 'ecoute' ? salle.historique.filter((m) => !m.prive).slice(-HIST_MAX).map((m) => pieceJointe(m, m.de === user.id ? 'signaleur' : 'signalé')) : [];
     const { rapport, serie } = enregistrerSignalement(user, cible, motif, theme, messages);
 
     quitterPartenaire(user, true);
@@ -2252,7 +2402,7 @@ io.on('connection', (socket) => {
     if (rapport) rapport.cles = clesDeBan(cible, [user.empreinte]);
   });
 
-  /* --- Causerie (max 5) --- */
+  /* --- Causerie (5, 8 ou 10 personnes, selon /admin) --- */
   socket.on('causerie_rejoindre', (donnees) => {
     if (signalerBan(user)) return;
     const g = user.groupe && groupes.get(user.groupe);
@@ -2279,8 +2429,9 @@ io.on('connection', (socket) => {
     const g = user.groupe && groupes.get(user.groupe);
     if (!g) return ack({ ok: false });
     const maintenant = Date.now();
-    user.horodatages = user.horodatages.filter((t) => maintenant - t < GROUPE_FLOOD_MS);
-    if (user.horodatages.length >= FLOOD_MAX) {
+    const nombreux = g.membres.size > GROUPE_VISE; // à 7 et plus : 4 messages en 6 s, sinon 5 en 5 s
+    user.horodatages = user.horodatages.filter((t) => maintenant - t < (nombreux ? 6000 : GROUPE_FLOOD_MS));
+    if (user.horodatages.length >= (nombreux ? 4 : FLOOD_MAX)) {
       socket.emit('flood_warning', { message: 'Doucement, tu écris trop vite.' });
       return ack({ ok: false });
     }
@@ -2302,6 +2453,7 @@ io.on('connection', (socket) => {
       return ack({ ok: true, id });
     }
     if (tableau.reglages.filtreContacts && contientContact(sansMentions(g, propre), user)) return ack({ ok: false, bloque: true, motif: 'contact' });
+    if (jeux.trahit(g, user, propre)) return ack({ ok: false, bloque: true, motif: 'mot' });
     // La citation est reconstruite ici : le client ne peut pas inventer un texte cité.
     const idCite = typeof donnees.replyTo === 'string' ? donnees.replyTo : '';
     const cite = g.extraits.get(idCite);
@@ -2322,6 +2474,32 @@ io.on('connection', (socket) => {
     }
     tableau.noter('msg');
     ack({ ok: true, id });
+    jeux.essai(g, user, propre);
+  });
+
+  /* --- Jeux de la Causerie : un seul à la fois par groupe --- */
+  socket.on('causerie_jeu_lancer', (type, repondre) => {
+    const ack = typeof repondre === 'function' ? repondre : () => {};
+    const g = user.groupe && groupes.get(user.groupe);
+    if (!g || signalerBan(user)) return ack({ ok: false });
+    const r = jeux.lancer(g, user, String(type));
+    if (r && r.ok) tableau.noterDans('jt', String(type));
+    ack(r);
+  });
+  socket.on('causerie_jeu_repondre', (d) => {
+    const g = user.groupe && groupes.get(user.groupe);
+    if (g && d) jeux.repondre(g, user, d.tour, d.i);
+  });
+  socket.on('causerie_jeu_signaler', (tour, repondre) => {
+    const g = user.groupe && groupes.get(user.groupe);
+    if (Date.now() - (user.dernierSignalQuestion || 0) < 3000) return;
+    user.dernierSignalQuestion = Date.now();
+    const ok = Boolean(g && jeux.signaler(g, tour));
+    if (typeof repondre === 'function') repondre({ ok });
+  });
+  socket.on('causerie_jeu_arreter', () => {
+    const g = user.groupe && groupes.get(user.groupe);
+    if (g) jeux.arreter(g, user);
   });
 
   // Une réaction par personne et par message ; en toucher une autre la remplace, la même la retire.
@@ -2358,7 +2536,7 @@ io.on('connection', (socket) => {
     if (Date.now() - (user.dernierReport || 0) < 1500) return;
     user.dernierReport = Date.now();
     const motif = typeof donnees.motif === 'string' && MOTIFS.includes(donnees.motif) ? donnees.motif : 'autre';
-    const messages = g.historique.filter((m) => !m.prive).slice(-HIST_MAX).map((m) => ({ de: m.de === user.id ? 'signaleur' : m.de === fiche.userId ? 'signalé' : '@' + m.pseudo, texte: m.texte, t: m.t }));
+    const messages = g.historique.filter((m) => !m.prive).slice(-HIST_MAX).map((m) => pieceJointe(m, m.de === user.id ? 'signaleur' : m.de === fiche.userId ? 'signalé' : '@' + m.pseudo));
     const { rapport, quarantaine, serie } = enregistrerSignalement(user, fiche, motif, 'causerie', messages);
     user.aSignaleDansGroupe = true;
     socket.emit('causerie_signale', { membre: fiche.mid });
@@ -2366,7 +2544,7 @@ io.on('connection', (socket) => {
     if (rapport) rapport.cles = clesDeBan(fiche, [user.empreinte]);
     if (!rapport || quarantaine) return;
 
-    // Causerie : pour sortir quelqu'un du groupe, il faut 2 signalements indépendants (appareils et adresses différents) en 24 h.
+    // Causerie : pour sortir quelqu'un du groupe, il faut 2 signalements indépendants (3 à partir de 7 personnes), appareils et adresses différents, en 24 h.
     const maintenant = Date.now();
     const lui = fiche.cles[0];
     let avis = temoins.get(lui);
@@ -2374,7 +2552,7 @@ io.on('connection', (socket) => {
     for (const [cle, a] of avis) if (maintenant - a.t > BLOCAGE_MS) avis.delete(cle);
     avis.set(cleDe(user), { emp: user.empreinte, t: maintenant, rapport });
     const adresses = [...new Set([...avis.values()].map((a) => a.emp))];
-    if (adresses.length < TEMOINS_REQUIS) return;
+    if (adresses.length < (g.membres.size > GROUPE_VISE ? TEMOINS_GRAND : TEMOINS_REQUIS)) return;
     const cles = clesDeBan(fiche, adresses);
     for (const a of avis.values()) a.rapport.cles = cles;
     temoins.delete(lui);
@@ -2420,6 +2598,33 @@ io.on('connection', (socket) => {
     if ((recents.get(p.de) || {}).avec === user.id) recents.delete(p.de);
     const demandeur = users.get(p.de);
     if (demandeur && !demandeur.absent) demandeur.socket.emit('reprise_etat', { etat: 'refusee' });
+  });
+
+  /* --- Mes dernières discussions : redemander quelqu'un pendant 48 h --- */
+  socket.on('lien_demander', (donnees) => {
+    const code = donnees && donnees.code;
+    if (typeof code !== 'string' || Date.now() - (user.dernierLien || 0) < 1000) return;
+    user.dernierLien = Date.now();
+    if (signalerBan(user)) return;
+    if (tableau.reglages.pause) return socket.emit('etat_site', tableau.etatPublic());
+    const r = user.appareil ? liens.demander(code, cleDe(user)) : { etat: 'indispo' };
+    if (r.etat === 'reciproque') return conclureLien(user, code, r.x); // il me l'avait déjà demandé
+    if (r.etat === 'envoyee') tableau.noter('ld');
+    socket.emit('lien_etat', { code, etat: r.etat });
+    if (r.etat === 'envoyee') for (const u of sessionsDe(liens.autre(r.x, cleDe(user)))) u.socket.emit('lien_demande', { ...liens.vue(code, cleDe(u)), oui: false });
+  });
+  socket.on('lien_repondre', (donnees) => {
+    if (!donnees || !user.appareil || signalerBan(user)) return;
+    const moi = cleDe(user);
+    const x = liens.lire(donnees.code, moi);
+    if (!x || !liens.demandesPour(moi).some((d) => d.code === donnees.code)) return socket.emit('lien_etat', { code: String(donnees.code), etat: 'expire' });
+    if (donnees.accepte === true) return tableau.reglages.pause ? socket.emit('etat_site', tableau.etatPublic()) : conclureLien(user, donnees.code, x);
+    const lui = liens.autre(x, moi);
+    liens.effacer(donnees.code);
+    for (const u of sessionsDe(lui)) u.socket.emit('lien_etat', { code: donnees.code, etat: 'indispo' });
+  });
+  socket.on('lien_effacer', (donnees) => {
+    if (donnees && user.appareil && liens.lire(donnees.code, cleDe(user))) liens.effacer(donnees.code);
   });
 
   /* --- Sauvegarde locale : mode éphémère par défaut, il faut l'accord des deux --- */
@@ -2491,7 +2696,7 @@ function nettoyerMemoire() {
 
     // 2. Données par utilisateur : cadence d'envoi, dernier partenaire, références orphelines
     for (const u of users.values()) {
-      u.horodatages = u.horodatages.filter((t) => maintenant - t < GROUPE_FLOOD_MS);
+      u.horodatages = u.horodatages.filter((t) => maintenant - t < 6000);
       if (u.dernier && !users.has(u.dernier)) u.dernier = null;
       if (u.partner && !users.has(u.partner)) {
         u.partner = null;
@@ -2532,7 +2737,7 @@ function nettoyerMemoire() {
     }
     for (const g of groupes.values()) {
       for (const id of g.membres) if (!users.has(id)) g.membres.delete(id);
-      if (!g.membres.size) groupes.delete(g.id);
+      if (!g.membres.size) { jeux.depart(g); groupes.delete(g.id); }
     }
 
     // 4. File d'attente et journal des origines refusées
@@ -2560,9 +2765,9 @@ setInterval(nettoyerMemoire, 60 * 1000);
  * ---------------------------------------------------------- */
 // Render envoie SIGTERM avant de redéployer : on enregistre les sanctions avant de s'arrêter.
 for (const signal of ['SIGTERM', 'SIGINT']) {
-  process.once(signal, () => { Promise.all([sauver(), tableau.enregistrer()]).finally(() => process.exit(0)); setTimeout(() => process.exit(0), 8000).unref(); });
+  process.once(signal, () => { Promise.all([sauver(), tableau.enregistrer(), liens.enregistrer()]).finally(() => process.exit(0)); setTimeout(() => process.exit(0), 8000).unref(); });
 }
-Promise.all([chargerSanctions(), tableau.demarrer()]).finally(() => server.listen(PORT, () => {
+Promise.all([chargerSanctions(), tableau.demarrer(), liens.charger()]).finally(() => server.listen(PORT, () => {
   console.log(`Waxtaan est lancé sur http://localhost:${PORT}`);
   console.log(`Origines autorisées : ${ORIGINES_AUTORISEES.length ? ORIGINES_AUTORISEES.join(', ') : '(aucune, localhost uniquement)'}`);
 }));
