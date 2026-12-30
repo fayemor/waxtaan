@@ -879,7 +879,7 @@
       border: 1px solid rgba(110, 231, 183, .5);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 10px 26px -12px rgba(16, 185, 129, .7);
       transform: translateX(calc(var(--i) * (100% + 4px)));
-      transition: transform .3s cubic-bezier(.4, 0, .2, 1);
+      transition: transform .42s cubic-bezier(.32, .72, 0, 1);
     }
 
     .hm-tabs.suit-doigt .hm-glider {
@@ -896,6 +896,30 @@
     #mode-parle,
     #mode-fixe {
       display: inline-block;
+    }
+
+    .hm-panel.change-taille {
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    /* Le titre garde la même hauteur d'un onglet à l'autre : rien ne descend d'un coup */
+    .hm-titre {
+      min-height: 2lh;
+    }
+
+    .hm-titre.court br.hm-large {
+      display: none;
+    }
+
+    @media (min-width: 900px) {
+      .hm-titre {
+        min-height: 3lh;
+      }
+    }
+
+    #mode-intro {
+      min-height: 1lh;
     }
 
     .hm-pan.pan-sort {
@@ -4037,7 +4061,7 @@
               class="hm-large"> &middot; Pays &amp; diaspora</span></p>
           <h1 class="font-display hm-titre hm-in text-white" style="--n:2"><span id="mode-parle">Parle à</span> <span
               id="mode-avant" class="fondu">un</span> <br class="hm-large"><span id="mode-fixe"
-              class="text-emerald-400">Sénégalais</span><br><span id="mode-apres" class="fondu">au hasard.</span></h1>
+              class="fondu text-emerald-400">Sénégalais</span><br><span id="mode-apres" class="fondu">au hasard.</span></h1>
           <p id="mode-intro" class="hm-sub hm-in fondu" style="--n:3">Du pays ou de la diaspora. Au suivant quand tu
             veux.</p>
         </div>
@@ -5068,9 +5092,9 @@
         $('tab-hasard').parentElement.style.setProperty('--i', String(['hasard', 'salons', 'ecoute'].indexOf(onglet)));
         majMode();
       }
-      /* Changement de mode : un seul mouvement de 300 ms pour tout l'écran (opacité et transform uniquement). */
-      const MODE_MS = 300;
-      const MODE_COURBE = 'cubic-bezier(.4, 0, .2, 1)';
+      /* Changement de mode : un seul mouvement doux pour tout l'écran. */
+      const MODE_MS = 420;
+      const MODE_COURBE = 'cubic-bezier(.32, .72, 0, 1)'; // part tout de suite, se pose lentement
       const moinsDeMouvement = window.matchMedia('(prefers-reduced-motion: reduce)');
       const peutAnimer = (el) => Boolean(el.animate) && !document.hidden && !viewHome.classList.contains('hidden') && el.offsetParent !== null;
       const textes = new Map(); // texte affiché, sans l'ancien encore en train de s'effacer
@@ -5085,6 +5109,7 @@
         fantome.className = 'fantome';
         fantome.setAttribute('aria-hidden', 'true');
         fantome.textContent = ancien;
+        fantome.style.color = getComputedStyle(el).color; // l'ancien texte garde sa couleur en s'effaçant
         // Le nouveau texte est mis dans un span pour apparaître sans rendre transparent l'ancien.
         const neuf = document.createElement('span');
         neuf.textContent = texte;
@@ -5095,7 +5120,7 @@
       }
       /** Applique un changement, puis fait glisser les éléments fixes de leur ancienne à leur nouvelle place (au lieu de sauter). */
       function sansSaut(changer) {
-        const fixes = [$('mode-parle'), $('mode-fixe'), $('cta-fleche')].filter((el) => peutAnimer(el) && !moinsDeMouvement.matches);
+        const fixes = [$('mode-parle'), $('cta-fleche')].filter((el) => peutAnimer(el) && !moinsDeMouvement.matches);
         const avant = fixes.map((el) => el.getBoundingClientRect());
         changer();
         fixes.map((el) => el.getBoundingClientRect()).forEach((r, k) => {
@@ -5124,19 +5149,23 @@
         const salon = salonDe(theme)[1];
         const choixCz = document.querySelector('#cz-themes [aria-checked="true"]');
         const themeCz = choixCz && choixCz.dataset.theme !== 'libre' ? ' ' + choixCz.textContent.trim() : '';
-        const [avant, apres, intro, bouton] = {
-          hasard: ['un', 'au hasard.', 'Du pays ou de la diaspora. Au suivant quand tu veux.', 'Lancer le waxtaan'],
-          salons: ['un', 'sur ton thème.', 'Tu tombes sur quelqu’un qui a choisi le même salon.', theme === 'libre' ? 'Lancer une discussion libre' : 'Discuter : ' + salon],
-          ecoute: ['plusieurs', 'en causerie.', 'En petit groupe, un pseudo et un thème.', 'Rejoindre la causerie' + themeCz]
+        const [avant, qui, apres, intro, bouton] = {
+          hasard: ['un', 'Sénégalais', 'au hasard.', 'Du pays ou de la diaspora. Au suivant quand tu veux.', 'Lancer le waxtaan'],
+          salons: ['un', 'Sénégalais', 'sur ton thème.', 'Tu tombes sur quelqu’un qui a choisi le même salon.', theme === 'libre' ? 'Lancer une discussion libre' : 'Discuter : ' + salon],
+          ecoute: ['plusieurs', '', 'personnes.', '', 'Rejoindre la causerie' + themeCz]
         }[onglet];
         sansSaut(() => {
           changerTexte($('mode-avant'), avant);
+          changerTexte($('mode-fixe'), qui);
           changerTexte($('mode-apres'), apres);
+          $('mode-apres').classList.toggle('text-emerald-400', onglet === 'ecoute');
+          $('mode-apres').parentElement.classList.toggle('court', onglet === 'ecoute');
           changerTexte($('mode-intro'), intro);
           changerTexte($('cta-texte'), bouton);
         });
         if (socket.connected) btnStart.setAttribute('aria-label', bouton);
       }
+      let tailleEnCours = null; // animation de hauteur de la carte
       let panSortant = null; // panneau de l'onglet précédent, en train de s'effacer
       function rangerSortant() {
         if (!panSortant) return;
@@ -5153,26 +5182,43 @@
         rangerSortant();
         const panneau = document.querySelector('.hm-panel');
         const anime = peutAnimer(panneau);
-        const hAvant = anime ? panneau.offsetHeight : 0;
+        const hAvant = anime ? panneau.getBoundingClientRect().height : 0;
+        const suiveurs = anime && !moinsDeMouvement.matches ? [...document.querySelectorAll('.hm-actions, .hm-tabs, .hm-panel')] : [];
+        const hauts = suiveurs.map((el) => el.getBoundingClientRect().top);
         const ancien = $('pan-' + onglet);
+        const sens = Math.sign(ONGLETS.indexOf(o) - ONGLETS.indexOf(onglet));
         onglet = o;
         if (o === 'salons') montrerSalonChoisi();
         majOnglets();
         if (!anime) return;
-        const plus = panneau.offsetHeight - hAvant;
+        const hApres = panneau.getBoundingClientRect().height;
         const balaye = dx && !moinsDeMouvement.matches;
-        const opts = { duration: MODE_MS, easing: balaye ? 'cubic-bezier(.22, 1, .36, 1)' : MODE_COURBE };
+        const opts = { duration: MODE_MS, easing: MODE_COURBE };
         // Fondu enchaîné : l'ancien contenu s'efface par-dessus le nouveau, la carte n'est jamais vide.
         ancien.classList.add('pan-sort');
         ancien.classList.remove('hidden');
         ancien.inert = true;
         panSortant = ancien;
+        const glisse = moinsDeMouvement.matches ? 0 : 18 * sens; // le contenu suit le sens de l'onglet vert
         const l = panneau.offsetWidth * Math.sign(dx || 1);
-        ancien.animate(balaye ? [{ opacity: opaciteGeste(dx), transform: 'translateX(' + dx + 'px)' }, { opacity: 0, transform: 'translateX(' + l + 'px)' }] : [{ opacity: 1 }, { opacity: 0, offset: .5 }, { opacity: 0 }], Object.assign({ fill: 'forwards' }, opts)).onfinish = () => { if (panSortant === ancien) rangerSortant(); };
-        $('pan-' + o).animate(balaye ? [{ opacity: 0, transform: 'translateX(' + (dx - l) * .6 + 'px)' }, { opacity: 1, transform: 'none' }] : [{ opacity: 0 }, { opacity: 0, offset: .32 }, { opacity: 1 }], opts);
-        document.querySelector('.hm-foot').animate([{ opacity: 0 }, { opacity: 0, offset: .3 }, { opacity: 1 }], opts);
-        // La carte s'ouvre vers le bas au lieu de grandir d'un coup.
-        if (plus > 0 && !moinsDeMouvement.matches) panneau.animate([{ clipPath: 'inset(-4px -40px ' + plus + 'px -40px round 22px)' }, { clipPath: 'inset(-4px -40px -60px -40px round 22px)' }], opts);
+        ancien.animate(balaye ? [{ opacity: opaciteGeste(dx), transform: 'translateX(' + dx + 'px)' }, { opacity: 0, transform: 'translateX(' + l + 'px)' }]
+          : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(' + -glisse + 'px)' }], Object.assign({ fill: 'forwards' }, opts, balaye ? {} : { duration: MODE_MS * .55, easing: 'ease-out' })).onfinish = () => { if (panSortant === ancien) rangerSortant(); };
+        $('pan-' + o).animate(balaye ? [{ opacity: 0, transform: 'translateX(' + (dx - l) * .6 + 'px)' }, { opacity: 1, transform: 'none' }]
+          : [{ opacity: 0, transform: 'translateX(' + glisse + 'px)' }, { opacity: 1, transform: 'none' }], opts);
+        if (moinsDeMouvement.matches) return;
+        // Ce qui change de place glisse jusqu'à sa nouvelle position au lieu de sauter.
+        suiveurs.forEach((el, k) => {
+          const dy = hauts[k] - el.getBoundingClientRect().top;
+          if (Math.abs(dy) > .5) el.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], opts);
+        });
+        // La carte passe doucement d'une hauteur à l'autre, et le bas de page la suit.
+        if (Math.abs(hApres - hAvant) > .5) {
+          panneau.classList.add('change-taille');
+          const a = panneau.animate([{ height: hAvant + 'px' }, { height: hApres + 'px' }], opts);
+          a.onfinish = a.oncancel = () => { if (tailleEnCours === a) { tailleEnCours = null; panneau.classList.remove('change-taille'); } };
+          if (tailleEnCours) tailleEnCours.cancel();
+          tailleEnCours = a;
+        }
       }
       /* Balayer vers la gauche ou la droite passe à l'onglet voisin ; le contenu et l'onglet vert suivent le doigt. */
       const ONGLETS = ['hasard', 'salons', 'ecoute'];
