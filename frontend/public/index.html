@@ -5146,13 +5146,10 @@
       }
       /** Titre, texte d'intro et bouton principal suivent l'onglet actif et le thème choisi. */
       function majMode() {
-        const salon = salonDe(theme)[1];
-        const choixCz = document.querySelector('#cz-themes [aria-checked="true"]');
-        const themeCz = choixCz && choixCz.dataset.theme !== 'libre' ? ' ' + choixCz.textContent.trim() : '';
-        const [avant, qui, apres, intro, bouton] = {
-          hasard: ['un', 'Sénégalais', 'au hasard.', 'Du pays ou de la diaspora. Au suivant quand tu veux.', 'Lancer le waxtaan'],
-          salons: ['un', 'Sénégalais', 'sur ton thème.', 'Tu tombes sur quelqu’un qui a choisi le même salon.', theme === 'libre' ? 'Lancer une discussion libre' : 'Discuter : ' + salon],
-          ecoute: ['plusieurs', '', 'personnes.', '', 'Rejoindre la causerie' + themeCz]
+        const [avant, qui, apres, intro] = {
+          hasard: ['un', 'Sénégalais', 'au hasard.', 'Du pays ou de la diaspora. Au suivant quand tu veux.'],
+          salons: ['un', 'Sénégalais', 'sur ton thème.', 'Tu tombes sur quelqu’un qui a choisi le même salon.'],
+          ecoute: ['plusieurs', '', 'personnes.', '']
         }[onglet];
         sansSaut(() => {
           changerTexte($('mode-avant'), avant);
@@ -5161,9 +5158,7 @@
           $('mode-apres').classList.toggle('text-emerald-400', onglet === 'ecoute');
           $('mode-apres').parentElement.classList.toggle('court', onglet === 'ecoute');
           changerTexte($('mode-intro'), intro);
-          changerTexte($('cta-texte'), bouton);
         });
-        if (socket.connected) btnStart.setAttribute('aria-label', bouton);
       }
       let tailleEnCours = null; // animation de hauteur de la carte
       let panSortant = null; // panneau de l'onglet précédent, en train de s'effacer
