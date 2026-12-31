@@ -3380,6 +3380,168 @@
       display: none;
     }
 
+    /* ===== Réveillon (31 décembre 2026, 20 h, au 1er janvier 2027, 6 h, heure de Dakar) ===== */
+    #rv-bande {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      width: calc(100% - 28px);
+      max-width: 1100px;
+      margin: 10px auto 0;
+      padding: 10px 16px;
+      border-radius: 18px 18px 18px 6px;
+      background: #fbbf24;
+      color: #1c1302;
+    }
+
+    #rv-bande[hidden],
+    #rv-pastille[hidden],
+    #rv-fete[hidden] {
+      display: none;
+    }
+
+    #rv-bande b {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    #rv-bande small {
+      display: block;
+      margin-top: 1px;
+      font-size: 12.5px;
+      line-height: 1.3;
+    }
+
+    #rv-compte {
+      flex: none;
+      font-size: 22px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    #rv-compte:empty {
+      display: none;
+    }
+
+    .rv-carte {
+      width: 100%;
+      max-width: 24rem;
+      margin: 12px auto;
+      padding: 16px;
+      border: 1px solid rgba(251, 191, 36, .4);
+      border-radius: 18px;
+      background: #17130a;
+      text-align: center;
+    }
+
+    .rv-carte p {
+      color: #f4f4f5;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .rv-carte small {
+      display: block;
+      margin-top: 12px;
+      color: #a1a1aa;
+      font-size: 12px;
+    }
+
+    .rv-phrases {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .rv-phrases button {
+      min-height: 44px;
+      padding: 9px 14px;
+      border: 1px solid rgba(251, 191, 36, .45);
+      border-radius: 14px;
+      background: transparent;
+      color: #fde68a;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.3;
+      transition: background .2s ease, transform .15s ease;
+    }
+
+    .rv-phrases button.plein {
+      border-color: #fbbf24;
+      background: #fbbf24;
+      color: #1c1302;
+      font-weight: 700;
+    }
+
+    .rv-phrases button:active {
+      transform: scale(.98);
+    }
+
+    /* Tout ce qui s'affiche par-dessus laisse passer les touches : on peut continuer d'écrire. */
+    #rv-pastille {
+      position: fixed;
+      top: calc(env(safe-area-inset-top) + 72px);
+      left: 50%;
+      z-index: 85;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: #fbbf24;
+      color: #1c1302;
+      font-size: 14px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    #rv-fete {
+      position: fixed;
+      inset: 0;
+      z-index: 86;
+      display: grid;
+      place-items: center;
+      background: rgba(4, 21, 15, .72);
+      transition: opacity .8s ease, background .8s ease;
+      pointer-events: none;
+    }
+
+    #rv-fete.leger {
+      background: transparent;
+    }
+
+    #rv-fete.fin {
+      opacity: 0;
+    }
+
+    #rv-fete canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    #rv-fete p {
+      position: relative;
+      color: #fbbf24;
+      font-size: clamp(52px, 17vw, 128px);
+      font-weight: 800;
+      letter-spacing: -.04em;
+      line-height: 1;
+      text-align: center;
+    }
+
+    #rv-fete.leger p {
+      font-size: clamp(120px, 44vw, 300px);
+      opacity: .85;
+    }
+
     /* Carte du salon Confessions : première, sur toute la largeur, aux couleurs de la soirée */
     #salons-grille .salon-soiree {
       grid-column: 1 / -1;
@@ -4052,6 +4214,11 @@
 
     <div id="annonce" class="relative z-10" role="status"><span id="annonce-texte"></span><button id="annonce-fermer" type="button" aria-label="Fermer l’annonce"><i data-lucide="x"></i></button></div>
 
+    <div id="rv-bande" class="relative z-10" hidden>
+      <div><b id="rv-titre" class="font-display"></b><small id="rv-sous"></small></div>
+      <span id="rv-compte" class="font-display" role="timer" aria-live="off"></span>
+    </div>
+
     <div class="hm-main relative z-10">
       <!-- Colonne 1 : promesse + action principale -->
       <div class="hm-left">
@@ -4511,6 +4678,10 @@
       </form>
     </footer>
   </main>
+
+  <!-- Réveillon : dernière minute, compte à rebours et feux d'artifice (vides le reste du temps) -->
+  <div id="rv-pastille" class="font-display" aria-hidden="true" hidden></div>
+  <div id="rv-fete" hidden><p id="rv-texte" class="font-display"></p></div>
 
   <div id="charte" role="dialog" aria-modal="true" aria-labelledby="charte-titre"
     class="fixed inset-0 z-40 hidden items-center justify-center overflow-y-auto bg-black/70 p-4">
@@ -6117,7 +6288,8 @@
         afficherVue('chat'); // depuis l'accueil, la reprise ouvre directement la discussion
         ouvrirSalle(data);
         if (pseudos.lui && !data.reprise) ajouterNoteSysteme('Tu es ' + pseudos.moi + '. Tu parles avec ' + pseudos.lui + '.');
-        if (data.icebreaker) ajouterCarteBriseGlace(data.icebreaker);
+        if (data.icebreaker && data.theme === 'libre' && rvEnCours()) rvPhrases();
+        else if (data.icebreaker) ajouterCarteBriseGlace(data.icebreaker);
         if (data.theme === 'ecoute') {
           ajouterNoteSysteme(data.role === 'listener'
             ? 'Cette personne a besoin d’être écoutée. Laisse-lui le temps, sans juger ni demander d’informations personnelles.'
@@ -8289,6 +8461,190 @@
       ['view-chat', 'view-causerie', 'confirm-suppr', 'archives', 'suggestion', 'charte', 'ecoute-entree', 'confirm-quitter', 'confirm-report', 'cz-suggestions', 'themes', 'ban-ecran']
         .map($).concat([...document.querySelectorAll('.cz-dialogue')])
         .forEach((n) => guetteur.observe(n, { attributes: true, attributeFilter: ['class', 'hidden'] }));
+
+      /* ---------- Réveillon : du 31 décembre 2026, 20 h, au 1er janvier 2027, 6 h (heure de Dakar) ----------
+         S'allume et s'éteint tout seul. À minuit : feux d'artifice, puis un message de bonne année à envoyer d'un clic.
+         Essai en local seulement : http://localhost:5500/?reveillon=20 → minuit dans 20 secondes. */
+      const rvEssai = ['localhost', '127.0.0.1'].includes(location.hostname) ? Number(new URLSearchParams(location.search).get('reveillon')) || 0 : 0;
+      const RV_MINUIT = rvEssai ? Date.now() + rvEssai * 1000 : Date.UTC(2027, 0, 1); // Dakar est à l'heure UTC
+      const RV_DEBUT = RV_MINUIT - 4 * 3600000;
+      const RV_FIN = RV_MINUIT + 6 * 3600000;
+      const RV_CLE = 'waxtaan:bonne-annee-2027';
+      const RV_AVANT = ['Ton meilleur moment de 2026 ?', 'Une chose que tu laisses en 2026 ?', 'Ton vœu pour 2027 ?', 'Qu’est-ce que 2026 t’a appris ?', 'Ton plus grand fou rire de l’année ?', 'Ta chanson de l’année ?', 'Tu fêtes ce soir ou tu restes tranquille ?', 'Quelqu’un que tu veux remercier cette année ?'];
+      const RV_APRES = ['Bonne année ! Ton premier vœu pour 2027 ?', 'Bonne année ! Tu faisais quoi à minuit ?', 'Ta résolution pour 2027 ?', 'Une chose que tu veux réussir cette année ?', 'Tu veux garder quoi de 2026 ?', 'Où tu te vois à la fin de 2027 ?'];
+      let rvDecalage = 0;       // correction si l'heure du téléphone est fausse
+      let rvFete = false;       // les feux d'artifice sont déjà passés sur ce téléphone
+      let rvDiaspora = false;
+      try { rvFete = !rvEssai && localStorage.getItem(RV_CLE) === '1'; } catch (e) { /* indisponible */ }
+      function rvMaintenant() { return Date.now() + rvDecalage; }
+      function rvEnCours() { const t = rvMaintenant(); return t >= RV_DEBUT && t < RV_FIN; }
+
+      /** Envoie une phrase toute prête sans perdre ce que la personne était en train d'écrire. */
+      function rvEnvoyer(texte) {
+        if (!socket.connected) { toast('Reconnexion en cours, réessaie dans un instant.', 2500); return false; }
+        if (enCauserie) {
+          if (czModif) czAnnulerReponse();
+          const brouillon = czChamp.value;
+          czChamp.value = texte;
+          $('cz-form').requestSubmit();
+          if (brouillon) { czChamp.value = brouillon; czAjuster(); }
+          return true;
+        }
+        if (etat !== 'connected') return false;
+        if (modifA) annulerReponse();
+        const brouillon = input.value;
+        input.value = texte;
+        envoyerMessage();
+        if (brouillon) { input.value = brouillon; ajusterChamp(); }
+        return true;
+      }
+      function rvCarte(titre, phrases, plein) {
+        const carte = document.createElement('div');
+        carte.className = 'rv-carte bulle-in';
+        const p = document.createElement('p');
+        p.textContent = titre;
+        const zone = document.createElement('div');
+        zone.className = 'rv-phrases';
+        phrases.forEach((texte) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = texte.replace(/ ([?!])/g, '\u00a0$1'); // le « ? » ne passe jamais seul à la ligne
+          b.classList.toggle('plein', Boolean(plein));
+          b.addEventListener('click', () => { if (rvEnvoyer(texte)) carte.remove(); });
+          zone.appendChild(b);
+        });
+        carte.append(p, zone);
+        return carte;
+      }
+      /** Début d'une discussion libre : trois phrases au choix, envoyées d'un seul geste. */
+      function rvPhrases() {
+        const apres = rvMaintenant() >= RV_MINUIT;
+        const liste = [...(apres ? RV_APRES : RV_AVANT)];
+        const choix = [];
+        while (choix.length < 3) choix.push(liste.splice(Math.floor(Math.random() * liste.length), 1)[0]);
+        const carte = rvCarte(apres ? 'Un de tes premiers waxtaan de 2027. Commence par une question :' : 'Le dernier waxtaan de l’année. Commence par une question :', choix);
+        const regle = document.createElement('small');
+        regle.textContent = 'Échange amical et culturel, pas un site de rencontre. Restez courtois.';
+        carte.appendChild(regle);
+        messagesEl.appendChild(carte);
+        scrollerEnBas();
+      }
+
+      function rvFeux(toile, duree) {
+        const c = toile.getContext('2d');
+        const l = toile.width = window.innerWidth;
+        const h = toile.height = window.innerHeight;
+        const couleurs = ['#fbbf24', '#10b981', '#ef4444', '#f7faf9'];
+        const debut = performance.now();
+        let points = [];
+        let prochain = 0;
+        let avant = debut;
+        function image(t) {
+          const dt = Math.min(50, t - avant) / 1000;
+          avant = t;
+          if (t - debut < duree - 1800 && t >= prochain) {
+            prochain = t + 420 + Math.random() * 260;
+            const x = l * (.12 + Math.random() * .76);
+            const y = h * (.1 + Math.random() * .42);
+            const couleur = couleurs[Math.floor(Math.random() * couleurs.length)];
+            const force = Math.min(l, 700) * (.3 + Math.random() * .22);
+            for (let i = 0; i < 34; i += 1) {
+              const a = Math.PI * 2 * i / 34;
+              const v = force * (i % 2 ? .62 : 1);
+              points.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vie: 1, couleur });
+            }
+          }
+          c.clearRect(0, 0, l, h);
+          c.lineCap = 'round';
+          c.lineWidth = 3;
+          points = points.filter((p) => p.vie > 0);
+          for (const p of points) {
+            p.vie -= dt / 1.7;
+            p.vx *= 1 - 1.5 * dt;
+            p.vy = p.vy * (1 - 1.5 * dt) + 70 * dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            c.globalAlpha = Math.max(0, p.vie);
+            c.strokeStyle = p.couleur;
+            c.beginPath();
+            c.moveTo(p.x, p.y);
+            c.lineTo(p.x - p.vx * .07, p.y - p.vy * .07);
+            c.stroke();
+          }
+          if (t - debut < duree && toile.isConnected) requestAnimationFrame(image);
+        }
+        requestAnimationFrame(image);
+      }
+      function rvMinuit() {
+        rvFete = true;
+        try { localStorage.setItem(RV_CLE, '1'); } catch (e) { /* indisponible */ }
+        const fete = $('rv-fete');
+        fete.classList.remove('leger', 'fin');
+        fete.hidden = false;
+        $('rv-texte').innerHTML = 'Bonne<br>année<br>2027';
+        const doux = moinsDeMouvement.matches;
+        const duree = doux ? 3500 : 8000;
+        if (!doux) {
+          const toile = document.createElement('canvas');
+          fete.prepend(toile);
+          rvFeux(toile, duree);
+          if (navigator.vibrate) { try { navigator.vibrate([60, 80, 60]); } catch (e) { /* non pris en charge */ } }
+        }
+        setTimeout(() => fete.classList.add('fin'), duree - 800);
+        setTimeout(() => { fete.hidden = true; fete.querySelectorAll('canvas').forEach((n) => n.remove()); $('rv-texte').textContent = ''; }, duree);
+        document.querySelectorAll('.rv-carte').forEach((n) => n.remove()); // les questions sur 2026 n'ont plus lieu d'être
+        if (enCauserie) {
+          $('cz-fil').appendChild(rvCarte('Il est minuit à Dakar. Bonne année 2027 !', ['Bonne année à tous ! On commence 2027 ensemble.'], true));
+          $('cz-fil').scrollTop = $('cz-fil').scrollHeight;
+        } else if (etat === 'connected') {
+          messagesEl.appendChild(rvCarte('Il est minuit à Dakar. Bonne année 2027 !', ['Bonne année ! Tu es la première personne à qui je la souhaite.'], true));
+          scrollerEnBas(true);
+        }
+      }
+
+      function rvBattement() {
+        const t = rvMaintenant();
+        const reste = RV_MINUIT - t;
+        const actif = rvEnCours();
+        const bande = $('rv-bande');
+        bande.hidden = !actif;
+        if (t >= RV_FIN) return; // terminé : plus rien ne tourne
+        if (actif) {
+          const s = Math.max(0, Math.ceil(reste / 1000));
+          const deux = (n) => String(n).padStart(2, '0');
+          const ecrire = (id, texte) => { if ($(id).textContent !== texte) $(id).textContent = texte; };
+          ecrire('rv-titre', reste > 0 ? 'Le dernier waxtaan de l’année' : 'Bonne année 2027 !');
+          ecrire('rv-sous', reste > 0 ? 'Reste jusqu’à minuit. Tu verras.' : 'Commence-la par un waxtaan.');
+          ecrire('rv-compte', reste > 0 ? (s >= 3600 ? deux(Math.floor(s / 3600)) + ':' : '') + deux(Math.floor(s / 60) % 60) + ':' + deux(s % 60) : '');
+          // La diaspora d'Europe fête avant Dakar.
+          if (!rvDiaspora && reste <= 3600000 && reste > 3540000) {
+            rvDiaspora = true;
+            toast('Bonne année à ceux de Paris, Rome et Madrid ! À Dakar, c’est dans une heure.', 6000);
+          }
+          // Dernière minute : une pastille, puis les dix derniers chiffres en grand.
+          $('rv-pastille').hidden = !(s > 10 && s <= 60) || $('view-home').getClientRects().length > 0; // l'accueil a déjà son compte à rebours
+          if (s > 10 && s <= 60) ecrire('rv-pastille', '2027 dans ' + s + ' s');
+          if (s > 0 && s <= 10) { $('rv-fete').classList.add('leger'); $('rv-fete').hidden = false; ecrire('rv-texte', String(s)); }
+          // Téléphone en veille à minuit : la fête attend le retour, pendant dix minutes.
+          if (reste <= 0) {
+            if (!rvFete && reste > -600000) { if (!document.hidden) rvMinuit(); }
+            else if ($('rv-fete').classList.contains('leger')) $('rv-fete').hidden = true;
+          }
+        }
+        setTimeout(rvBattement, actif ? 1000 - ((t - RV_MINUIT) % 1000 + 1000) % 1000 + 5 : Math.min(60000, Math.max(1000, RV_DEBUT - t)));
+      }
+      if (rvMaintenant() < RV_FIN) {
+        rvBattement();
+        document.addEventListener('visibilitychange', () => {
+          const reste = RV_MINUIT - rvMaintenant();
+          if (!document.hidden && !rvFete && reste <= 0 && reste > -600000) rvMinuit();
+        });
+        // Heure du site : corrige un téléphone mal réglé (écart de plus de 3 secondes).
+        if (!rvEssai) fetch('/', { method: 'HEAD', cache: 'no-store' }).then((rep) => {
+          const ecart = Date.parse(rep.headers.get('date') || '') - Date.now();
+          if (Math.abs(ecart) > 3000) rvDecalage = ecart;
+        }).catch(() => { /* on garde l'heure du téléphone */ });
+      }
 
       /* ---------- Initialisation ---------- */
       let filAuDepart = null;
